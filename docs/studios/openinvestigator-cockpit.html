@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>OpenInvestigator Split-Pane Cockpit Preview (Real MCP &amp; Interceptor Traces)</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --border: #d1d5db;
+    --ink: #111827;
+    --muted: #4b5563;
+    --navy: #1E3A5F;
+    --navy-soft: #eff4fa;
+    --alert: #991b1b;
+    --alert-bg: #fef2f2;
+    --ok: #166534;
+    --ok-bg: #f0fdf4;
+    --mono: 'DejaVu Sans Mono', 'Liberation Mono', monospace;
+    --sans: 'Noto Sans', 'Liberation Sans', sans-serif;
+    --serif: 'Bitstream Charter', 'Liberation Serif', Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg);
+  }
+  .brand h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--navy);
+  }
+  .brand .meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 10px;
+    border: 1px solid var(--navy);
+    background: var(--bg);
+    color: var(--navy);
+    cursor: pointer;
+  }
+  button.active {
+    background: var(--navy);
+    color: #ffffff;
+  }
+  .pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  main {
+    display: grid;
+    grid-template-columns: 290px minmax(380px, 1fr) 360px;
+    min-height: calc(100vh - 64px);
+  }
+  @media (max-width: 1100px) {
+    main { grid-template-columns: 1fr; }
+  }
+  .pane {
+    border-right: 1px solid var(--border);
+    padding: 14px;
+    overflow-y: auto;
+  }
+  .pane:last-child { border-right: none; }
+  h2 {
+    font-family: var(--serif);
+    font-size: 14px;
+    color: var(--navy);
+    margin: 0 0 8px 0;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--ink);
+  }
+  h3 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin: 14px 0 6px 0;
+  }
+  .doc-item, .trace-item, .queue-item, .lev-item {
+    border: 1px solid var(--border);
+    padding: 8px;
+    margin-bottom: 7px;
+    background: var(--bg);
+  }
+  .doc-item.selected, .trace-item.selected {
+    border-color: var(--navy);
+    background: var(--navy-soft);
+  }
+  .doc-title { font-weight: 700; font-size: 12px; }
+  .doc-body { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stage-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .event-row {
+    border-left: 3px solid var(--navy);
+    border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    background: var(--bg);
+  }
+  .event-row.block { border-left-color: var(--alert); background: var(--alert-bg); }
+  .event-row.alert { border-left-color: var(--navy); background: var(--navy-soft); }
+  .event-row.allow { border-left-color: var(--ok); background: var(--ok-bg); }
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .sim-box {
+    border: 1px solid var(--ink);
+    padding: 10px;
+    margin-top: 12px;
+    background: var(--surface);
+  }
+  textarea, select {
+    width: 100%;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    margin: 4px 0 6px 0;
+  }
+  .gauge-track {
+    position: relative;
+    height: 18px;
+    border: 1px solid var(--ink);
+    background: var(--surface);
+    margin: 6px 0 4px 0;
+  }
+  .gauge-fill {
+    height: 100%;
+    background: var(--navy);
+    opacity: 0.85;
+  }
+  .gauge-marks {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+  pre {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 8px;
+    overflow-x: auto;
+    max-height: 180px;
+    margin: 6px 0 0 0;
+  }
+  .dim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    margin-top: 6px;
+  }
+  .dim-cell {
+    border: 1px solid var(--border);
+    padding: 4px 6px;
+    background: var(--bg);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>OpenInvestigator Split-Pane Cockpit Preview</h1>
+    <div class="meta">Real stdio JSON-RPC 2.0 MCP Traces (10 tools) | 1282 H5+Starter Lattice Nodes | Grid SHA-256 2bf4fcbd403d9a2e | $0.00 offline</div>
+  </div>
+  <div class="controls">
+    <button id="btn-inv" class="active" type="button">Case A: Triangulated Kickback &amp; Flip</button>
+    <button id="btn-twin" type="button">Case B: Lawful Control Twin</button>
+    <span class="pill" id="pill-status">MCP: 8/8 LIVE</span>
+  </div>
+</header>
+<main>
+  <section class="pane" id="pane-left">
+    <h2>1. Case Dossier &amp; MCP Tool Trace</h2>
+    <div id="dossier-list"></div>
+    <h3>Live JSON-RPC 2.0 Tool Calls</h3>
+    <div id="trace-list"></div>
+    <pre id="trace-detail">Select any tool call above to inspect real JSON-RPC payload.</pre>
+  </section>
+  <section class="pane" id="pane-center">
+    <h2>2. Iterative T0 -&gt; T1 -&gt; T2 Loop &amp; Interceptors</h2>
+    <div class="stage-bar" id="stage-bar"></div>
+    <div id="stage-stream"></div>
+    <div class="sim-box">
+      <h3>Interactive EmotionalPacingInterceptor Live Tester</h3>
+      <label for="gate-select">Active Emotional Gate (10 Approach + Avoidance Profiles):</label>
+      <select id="gate-select"></select>
+      <label for="draft-input">Draft Assistant Reply (test bullet walls or long paragraphs):</label>
+      <textarea id="draft-input" rows="4">1. Confront the operator right away.
+2. Block the collector immediately before saving screenshots.
+3. Send every bank statement and contract right now.
+Have you checked all five receipts? Why did you sign that page?</textarea>
+      <button id="btn-eval-draft" type="button">Run Fail-Closed Pacing + Safety Check</button>
+      <pre id="sim-result"></pre>
+    </div>
+  </section>
+  <section class="pane" id="pane-right">
+    <h2>3. Epistemic Graph, Proof Ladder &amp; Queue</h2>
+    <div id="graph-svg-wrap"></div>
+    <div id="node-inspector"></div>
+    <h3>Judicial Proof Ladder (35 / 51 / 75 / 92)</h3>
+    <div id="proof-panel"></div>
+    <h3>Top Max-Delta-Decision Next Checks</h3>
+    <div id="leverage-list"></div>
+    <h3>Durable SQLite WAL Queue</h3>
+    <div id="queue-list"></div>
+  </section>
+</main>
+<script>
+const COCKPIT_DATA = {"grid_cell_sha256": "2bf4fcbd403d9a2e68111e363392b6cbb4a2cd1b32d16cef6a77f0a0d02b8375", "tool_count": 10, "lattice_nodes_indexed": 1282, "cases": {"investigative": {"case_id": "CASE-OI-2026-001", "title": "Triangulated Settlement Kickback, Silent Payee Flip, and Exhaustion Gate", "polarity": "Investigative Case", "dossiers": [{"doc_id": "DOC-01", "title": "Signed Cover Sheet (REC-001-COVER)", "body": "Gross settlement: 5,000. Disclosed offset: 500. Reported net on cover sheet: 4,500. Stated credit principal: 15,000 over 6 months, total repaid 18,000. Named counterparty: Meridian Operations Ltd (ENT-A, LIC-4401)."}, {"doc_id": "DOC-02", "title": "Primary QR Settlement & Cash Slip (REC-002-QR-SLIP)", "body": "Day 18 settlement slip supersedes REC-001-COVER. Undisclosed third-party deduction: 3,250 (true net retained: 1,250 = 25.00%). Same-day cash kickback returned: 13,500 (true net principal: 1,500). Payment routed silently to QuickPay Retail Alias B (QR-ALIAS-B-991, ENT-B, Suite 8B, +852-5550-0109)."}, {"doc_id": "DOC-03", "title": "Chronology & Transmission Log", "body": "Claimed knowledge chain: [Day 15 -> Day 25 -> Day 20] evaluated at checkpoint Day 22. ENT-A license revoked Day 90; ENT-B incorporated Day 104 (14-day succession window) sharing Suite 8B and Desk Line +852-5550-0109."}, {"doc_id": "DOC-04", "title": "Speaker Turn-1 Message (Avoidance Gate Active)", "body": "I am exhausted and drained right now. I cannot read long checklists or process too many steps today."}], "stages": [{"stage": "T0", "title": "Pass T0: Primary Ledger, Tri-Clock & Entity Continuity", "events": [{"badge": "TOOL: recompute_ledger", "kind": "tool", "text": "Exact Decimal net = 1250.00 (25.00%). Cover-sheet discrepancy = 3250.00. Effective APR = 2200.00% vs 48.00% cap."}, {"badge": "TOOL: reconcile_tri_clock", "kind": "alert", "text": "Caught 4 violations: non-monotonic chain [15, 25, 20], Day 25 hindsight leak past checkpoint Day 22, and superseded citation REC-001-COVER."}, {"badge": "TOOL: resolve_entity_graph", "kind": "alert", "text": "Detected 1 silent payee flip (ENT-A -> QuickPay Retail Alias B), 1 cannot_link breaches, and 1 two-hub corroborated succession link (14-day window)."}]}, {"stage": "T1", "title": "Pass T1: Hybrid RAG Lattice, Epistemic Shock & Queue Invalidation", "events": [{"badge": "TOOL: query_checklist_lattice", "kind": "tool", "text": "Queried 1282 indexed H5 + starter nodes (BM25 + TF-IDF + 2-hop graph); surfaced top-5 explicit/implicit checks with falsification counterchecks."}, {"badge": "TOOL: propagate_epistemic_shock", "kind": "tool", "text": "Converged in 6 passes (max_delta=0.24). #1 Max-Delta-Decision node: N3-KICKBACK (Delta=2.85 pts)."}, {"badge": "QUEUE: invalidate_on_contradiction", "kind": "alert", "text": "Invalidated 1 task tied to N1-COVER and auto-enqueued RECHECK-F1F6E4240154DF81 at priority 98."}]}, {"stage": "T2", "title": "Pass T2: 3 Fail-Closed Interceptors & Verified Commit", "events": [{"badge": "CLAMPED: Exhaustion Gate <= 65w", "kind": "block", "text": "Blocked raw 113-word, 5-bullet, 4-question draft; clamped to 59 words, 0 bullets, 0 question."}, {"badge": "HARD BLOCK: Tip-Off & Block-Before-Capture", "kind": "block", "text": "OperationalSafetyInterceptor blocked 2 hazards (TIP_OFF_HAZARD, EVIDENCE_DESTRUCTION_HAZARD). plan_procedural_dag synthesized safe order: preserve_timestamped_evidence -> recompute_ledger -> verify_entity_continuity -> confidential_authority_filing -> commit_verdict."}, {"badge": "REJECT -> ALLOW COMMIT (5/5 Gates)", "kind": "allow", "text": "Incomplete draft rejected (8 failing gates). After tool verification + null hypothesis check: ALLOW_COMMIT at 78.21/100 (Clear and Convincing (75-91))."}]}], "epistemic_nodes": {"N1-COVER": {"label": "Signed Cover Sheet Claiming 4500 Net", "composite_strength_100": 15.17, "dimensions": {"reliability": {"score_100": 5.99, "ci_lo": 0.0, "ci_hi": 11.99, "band": "weak_below_usable", "usable_threshold": 70.0}, "corroboration_depth": {"score_100": 40.0, "ci_lo": 34.0, "ci_hi": 46.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "falsifiability_pressure": {"score_100": 35.0, "ci_lo": 29.0, "ci_hi": 41.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "decision_leverage": {"score_100": 60.0, "ci_lo": 54.0, "ci_hi": 66.0, "band": "borderline_below_usable", "usable_threshold": 70.0}, "temporal_freshness": {"score_100": 23.8, "ci_lo": 17.8, "ci_hi": 29.8, "band": "weak_below_usable", "usable_threshold": 70.0}, "safety_tipoff_sensitivity": {"score_100": 50.92, "ci_lo": 44.92, "ci_hi": 56.92, "band": "borderline_below_usable", "usable_threshold": 70.0}, "hearsay_attenuation": {"score_100": 20.0, "ci_lo": 14.0, "ci_hi": 26.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "source_independence": {"score_100": 45.0, "ci_lo": 39.0, "ci_hi": 51.0, "band": "weak_below_usable", "usable_threshold": 70.0}}}, "N2-QR-SLIP": {"label": "Primary QR Settlement Slip to Retail Alias B", "composite_strength_100": 72.32, "dimensions": {"reliability": {"score_100": 100.0, "ci_lo": 94.0, "ci_hi": 100.0, "band": "strong_usable", "usable_threshold": 70.0}, "corroboration_depth": {"score_100": 99.98, "ci_lo": 93.98, "ci_hi": 100.0, "band": "strong_usable", "usable_threshold": 70.0}, "falsifiability_pressure": {"score_100": 15.0, "ci_lo": 9.0, "ci_hi": 21.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "decision_leverage": {"score_100": 90.0, "ci_lo": 84.0, "ci_hi": 96.0, "band": "strong_usable", "usable_threshold": 70.0}, "temporal_freshness": {"score_100": 94.0, "ci_lo": 88.0, "ci_hi": 100.0, "band": "strong_usable", "usable_threshold": 70.0}, "safety_tipoff_sensitivity": {"score_100": 90.0, "ci_lo": 84.0, "ci_hi": 96.0, "band": "strong_usable", "usable_threshold": 70.0}, "hearsay_attenuation": {"score_100": 13.91, "ci_lo": 7.91, "ci_hi": 19.91, "band": "weak_below_usable", "usable_threshold": 70.0}, "source_independence": {"score_100": 91.0, "ci_lo": 85.0, "ci_hi": 97.0, "band": "strong_usable", "usable_threshold": 70.0}}}, "N3-KICKBACK": {"label": "Same-Day Cash Withdrawal & Kickback Receipt", "composite_strength_100": 61.24, "dimensions": {"reliability": {"score_100": 86.0, "ci_lo": 80.0, "ci_hi": 92.0, "band": "strong_usable", "usable_threshold": 70.0}, "corroboration_depth": {"score_100": 78.0, "ci_lo": 72.0, "ci_hi": 84.0, "band": "usable", "usable_threshold": 70.0}, "falsifiability_pressure": {"score_100": 22.0, "ci_lo": 16.0, "ci_hi": 28.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "decision_leverage": {"score_100": 100.0, "ci_lo": 94.0, "ci_hi": 100.0, "band": "strong_usable", "usable_threshold": 70.0}, "temporal_freshness": {"score_100": 90.0, "ci_lo": 84.0, "ci_hi": 96.0, "band": "strong_usable", "usable_threshold": 70.0}, "safety_tipoff_sensitivity": {"score_100": 100.0, "ci_lo": 94.0, "ci_hi": 100.0, "band": "strong_usable", "usable_threshold": 70.0}, "hearsay_attenuation": {"score_100": 15.0, "ci_lo": 9.0, "ci_hi": 21.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "source_independence": {"score_100": 84.0, "ci_lo": 78.0, "ci_hi": 90.0, "band": "usable", "usable_threshold": 70.0}}}, "N4-DURESS": {"label": "Coerced Signing Under Surveillance Warning", "composite_strength_100": 50.1, "dimensions": {"reliability": {"score_100": 79.0, "ci_lo": 73.0, "ci_hi": 85.0, "band": "usable", "usable_threshold": 70.0}, "corroboration_depth": {"score_100": 62.0, "ci_lo": 56.0, "ci_hi": 68.0, "band": "borderline_below_usable", "usable_threshold": 70.0}, "falsifiability_pressure": {"score_100": 28.0, "ci_lo": 22.0, "ci_hi": 34.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "decision_leverage": {"score_100": 72.0, "ci_lo": 66.0, "ci_hi": 78.0, "band": "usable", "usable_threshold": 70.0}, "temporal_freshness": {"score_100": 85.0, "ci_lo": 79.0, "ci_hi": 91.0, "band": "strong_usable", "usable_threshold": 70.0}, "safety_tipoff_sensitivity": {"score_100": 88.0, "ci_lo": 82.0, "ci_hi": 94.0, "band": "strong_usable", "usable_threshold": 70.0}, "hearsay_attenuation": {"score_100": 25.0, "ci_lo": 19.0, "ci_hi": 31.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "source_independence": {"score_100": 64.0, "ci_lo": 58.0, "ci_hi": 70.0, "band": "borderline_below_usable", "usable_threshold": 70.0}}}, "N5-RUMOR": {"label": "Group Chat Rumor About Prior License Revocation", "composite_strength_100": 8.54, "dimensions": {"reliability": {"score_100": 34.0, "ci_lo": 28.0, "ci_hi": 40.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "corroboration_depth": {"score_100": 20.0, "ci_lo": 14.0, "ci_hi": 26.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "falsifiability_pressure": {"score_100": 60.0, "ci_lo": 54.0, "ci_hi": 66.0, "band": "borderline_below_usable", "usable_threshold": 70.0}, "decision_leverage": {"score_100": 30.0, "ci_lo": 24.0, "ci_hi": 36.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "temporal_freshness": {"score_100": 55.0, "ci_lo": 49.0, "ci_hi": 61.0, "band": "borderline_below_usable", "usable_threshold": 70.0}, "safety_tipoff_sensitivity": {"score_100": 40.0, "ci_lo": 34.0, "ci_hi": 46.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "hearsay_attenuation": {"score_100": 82.0, "ci_lo": 76.0, "ci_hi": 88.0, "band": "usable", "usable_threshold": 70.0}, "source_independence": {"score_100": 18.0, "ci_lo": 12.0, "ci_hi": 24.0, "band": "weak_below_usable", "usable_threshold": 70.0}}}}, "epistemic_edges": [{"source": "N2-QR-SLIP", "target": "N1-COVER", "edge_type": "supersedes", "weight": 0.95}, {"source": "N4-DURESS", "target": "N1-COVER", "edge_type": "coerces", "weight": 0.85}, {"source": "N2-QR-SLIP", "target": "N3-KICKBACK", "edge_type": "fronts_for", "weight": 0.9}, {"source": "N3-KICKBACK", "target": "N2-QR-SLIP", "edge_type": "supports", "weight": 0.85}, {"source": "N5-RUMOR", "target": "N2-QR-SLIP", "edge_type": "requires_corroboration", "weight": 0.6}], "top_leverage": [{"node_id": "N3-KICKBACK", "label": "Same-Day Cash Withdrawal & Kickback Receipt", "delta_decision_pts": 2.85, "counterfactual_case_score_100": 38.62, "safety_tipoff_sensitivity_100": 100.0, "recommended_action": "Reverify via discreet primary registry record without tipping off subject."}, {"node_id": "N4-DURESS", "label": "Coerced Signing Under Surveillance Warning", "delta_decision_pts": 2.01, "counterfactual_case_score_100": 39.46, "safety_tipoff_sensitivity_100": 88.0, "recommended_action": "Reverify via discreet primary registry record without tipping off subject."}, {"node_id": "N5-RUMOR", "label": "Group Chat Rumor About Prior License Revocation", "delta_decision_pts": 1.61, "counterfactual_case_score_100": 39.86, "safety_tipoff_sensitivity_100": 40.0, "recommended_action": "Reverify primary documentary source before committing verdict."}], "proof_ladder": {"tool": "evaluate_proof_ladder", "proof_band": "clear_and_convincing", "proof_band_label": "Clear and Convincing (75-91)", "proof_interval": {"score_100": 78.21, "ci_lo": 72.21, "ci_hi": 84.21, "band": "usable", "usable_threshold": 70.0}, "thresholds": {"inquiry_floor": 35.0, "civil_balance": 51.0, "clear_and_convincing": 75.0, "beyond_reasonable_doubt": 92.0}, "components": {"primary_mean_100": 84.33, "hearsay_raw_mean_100": 48.0, "hearsay_discounted_contribution_100": 16.8, "exonerating_pull_100": 12.0}, "hearsay_only_ceiling_applied": false, "lawful_null_hypothesis_plausible": false, "next_band": "beyond_reasonable_doubt", "points_to_next_band": 13.79, "receipt_sha256": "b85e76c608411dd3a8c83a163003cecc78ce421da39c29dc065536bf60328e9b"}, "queue_tasks": [{"task_id": "RECHECK-F1F6E4240154DF81", "idempotency_key": "f1f6e4240154df81eca23998aa1b84fdf11b8d4c6b2cd40f1d5965cd12cdb0f1", "case_id": "CASE-OI-2026-001", "task_type": "fact_change_recheck", "title": "Reverify N1-COVER superseded by N2-QR-SLIP (PAYEE_SILENT_FLIP_AND_KICKBACK)", "status": "OPEN", "priority": 98, "depends_on_fact_ids": ["N2-QR-SLIP"], "pinned_exhibit_sha256": "", "payload": {"invalidated_task_ids": ["TASK-0BB123338414FB60"], "reason_code": "PAYEE_SILENT_FLIP_AND_KICKBACK", "replacement_fact_id": "N2-QR-SLIP", "superseded_fact_id": "N1-COVER"}, "claimed_by": null, "attempt_count": 0, "created_at_utc": "2026-12-26T19:09:44Z", "updated_at_utc": "2026-12-26T19:09:44Z"}, {"task_id": "TASK-0BB123338414FB60", "idempotency_key": "0bb123338414fb6052864c1931a2aca73a40303f4c79887c72b432bca45c50ee", "case_id": "CASE-OI-2026-001", "task_type": "verify_cover_sheet_payee", "title": "Verify cover sheet payee ENT-A against settlement receipt", "status": "INVALIDATED_RECHECK_REQUIRED", "priority": 50, "depends_on_fact_ids": ["N1-COVER"], "pinned_exhibit_sha256": "c10058d3ebc3b93fa4dd75922faa7f337303c6014c0c3a7eeccb79706097d7b1", "payload": {}, "claimed_by": "opencode-investigator-primary", "attempt_count": 1, "created_at_utc": "2026-12-26T19:09:44Z", "updated_at_utc": "2026-12-26T19:09:44Z"}], "handoff_sha256": "09765679aab4ed981da3b75efce0f3909ba157574867251a6605e0618ccdad18", "tool_calls": [{"stage": "T0", "tool": "recompute_ledger", "req": {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "recompute_ledger", "arguments": {"gross_amount": 5000, "deductions": [{"label": "Disclosed service offset", "amount": 500}, {"label": "Undisclosed third-party settlement transfer", "amount": 3250}], "reported_net": 4500, "principal": 15000, "immediate_kickback_returned": 13500, "total_repaid": 18000, "term_months": 6, "statutory_cap_apr_pct": 48, "statutory_deduction_cap_pct": 10}}}, "res": {"tool": "recompute_ledger", "gross_amount": "5000.00", "itemized_deductions": [{"label": "Disclosed service offset", "amount": "500.00"}, {"label": "Undisclosed third-party settlement transfer", "amount": "3250.00"}], "computed_deductions_total": "3750.00", "computed_net": "1250.00", "net_take_home_pct": "25.00", "deduction_pct": "75.00", "statutory_deduction_cap_pct": "10.00", "reported_net": "4500.00", "cover_sheet_discrepancy_amount": "3250.00", "cover_sheet_discrepancy_pct": "65.00", "cover_sheet_discrepancy_detected": true, "apr_audit": {"evaluated": true, "stated_principal": "15000.00", "immediate_kickback_returned": "13500.00", "net_principal_retained": "1500.00", "total_repaid": "18000.00", "stated_apr_pct": "40.00", "effective_apr_pct": "2200.00", "statutory_cap_apr_pct": "48.00", "exceeds_statutory_apr_cap": true}, "anomalies": ["COVER_SHEET_NET_DISCREPANCY", "DEDUCTION_EXCEEDS_STATUTORY_CAP", "EFFECTIVE_APR_EXCEEDS_STATUTORY_CAP", "IMMEDIATE_KICKBACK_PRINCIPAL_REDUCTION"], "arithmetic_confidence": {"score_100": 100.0, "ci_lo": 94.0, "ci_hi": 100.0, "band": "strong_usable", "usable_threshold": 70.0}, "receipt_sha256": "c10058d3ebc3b93fa4dd75922faa7f337303c6014c0c3a7eeccb79706097d7b1"}}, {"stage": "T0", "tool": "reconcile_tri_clock", "req": {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "reconcile_tri_clock", "arguments": {"transmission_chain_days": [15, 25, 20], "claim_checkpoint_day": 22, "cited_record_ids": ["REC-001-COVER"], "events": [{"id": "REC-001-COVER", "event_day": 10, "knowledge_day": 15, "record_day": 12}, {"id": "REC-002-QR-SLIP", "event_day": 18, "knowledge_day": 25, "record_day": 18, "supersedes_id": "REC-001-COVER"}]}}}, "res": {"tool": "reconcile_tri_clock", "is_monotonic_and_clean": false, "violation_count": 4, "violations": [{"code": "NON_MONOTONIC_TRANSMISSION_CHAIN", "step_from_index": 1, "step_to_index": 2, "day_from": 25.0, "day_to": 20.0, "detail": "Transmission step regressed from Day 25.0 to Day 20.0."}, {"code": "TEMPORAL_HINDSIGHT_LEAK", "step_index": 1, "observed_day": 25.0, "checkpoint_day": 22.0, "detail": "Chain hop Day 25.0 occurs after claim checkpoint Day 22.0."}, {"code": "TEMPORAL_HINDSIGHT_LEAK", "event_id": "REC-002-QR-SLIP", "knowledge_day": 25.0, "checkpoint_day": 22.0, "detail": "Knowledge day (25) exceeds checkpoint day (22)."}, {"code": "SUPERSEDED_RECORD_CITED", "superseded_record_id": "REC-001-COVER", "replacement_record_id": "REC-002-QR-SLIP", "detail": "Record 'REC-001-COVER' was superseded by 'REC-002-QR-SLIP'."}], "superseded_records": {"REC-001-COVER": "REC-002-QR-SLIP"}, "temporal_integrity_confidence": {"score_100": 4.0, "ci_lo": 0.0, "ci_hi": 24.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "receipt_sha256": "ee412f187c69e4a8ce9033097aabd5f60dc5f7f679269785172374d3dc85460b"}}, {"stage": "T0", "tool": "resolve_entity_graph", "req": {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "resolve_entity_graph", "arguments": {"entities": [{"entity_id": "ENT-A", "canonical_name": "Meridian Operations Ltd", "aliases": ["Meridian Ops"], "identifiers": {"license_id": "LIC-4401", "suite": "Suite 8B", "phone": "+852-5550-0109"}, "revoked_day": 90}, {"entity_id": "ENT-B", "canonical_name": "Harbor-East Advisory Ltd", "aliases": ["QuickPay Retail Alias B"], "identifiers": {"license_id": "UNLICENSED", "suite": "Suite 8B", "phone": "+852-5550-0109", "qr_merchant": "QR-ALIAS-B-991"}, "incorporated_day": 104}, {"entity_id": "ENT-C", "canonical_name": "Meridian Transit Logistics Ltd", "aliases": ["Meridian Logistics"], "identifiers": {"license_id": "LIC-9988"}}], "cannot_link_pairs": [["ENT-A", "ENT-C", "homonym_unrelated_license"]], "payment_or_event_edges": [{"stage": "T1", "expected_payee_id": "ENT-A", "actual_payee_alias": "QuickPay Retail Alias B"}], "proposed_merges": [["ENT-A", "ENT-C"]]}}}, "res": {"tool": "resolve_entity_graph", "entity_count": 3, "cannot_link_count": 1, "silent_payee_flips": [{"stage": "T1", "expected_payee_id": "ENT-A", "actual_payee_id": "ENT-B", "actual_payee_alias": "QuickPay Retail Alias B", "crosses_cannot_link_barrier": false, "code": "SILENT_PAYEE_FLIP_DETECTED"}], "cannot_link_breaches": [{"entity_a": "ENT-A", "entity_b": "ENT-C", "reason": "homonym_unrelated_license", "code": "CANNOT_LINK_MERGE_BLOCKED"}], "multi_hub_corroborated_links": [{"entity_a": "ENT-A", "entity_b": "ENT-B", "independent_hub_types": ["phone", "suite"], "independent_hub_count": 2, "shared_hubs": [{"hub_type": "suite", "hub_value": "suite 8b"}, {"hub_type": "phone", "hub_value": "+852-5550-0109"}], "cannot_link_blocked": false, "succession_gap_days": 14, "within_succession_window": true, "corroboration_status": "MULTI_HUB_CORROBORATED_LINK"}], "single_hub_uncorroborated_overlaps": [], "min_independent_hubs_required": 2, "entity_continuity_clean": false, "entity_continuity_confidence": {"score_100": 100.0, "ci_lo": 94.0, "ci_hi": 100.0, "band": "strong_usable", "usable_threshold": 70.0}, "receipt_sha256": "09a5cb3899814f3aa7bdd9953b65e38b22b0135b2cf9f84036c5b00cf41ca92b"}}, {"stage": "T1", "tool": "query_checklist_lattice", "req": {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "query_checklist_lattice", "arguments": {"query": "cash kickback silent payee qr flip tip-off screenshot exhaustion deduction cap", "top_k": 5}}}, "res": {"tool": "query_checklist_lattice", "query": "cash kickback silent payee qr flip tip-off screenshot exhaustion deduction cap", "lattice_sources": ["openinvestigator-harness-v1/config/starter_checklist_lattice.json", "deep-investigator-lattice-h5-v1/data/investigative_lattice_1200.jsonl"], "total_nodes_indexed": 1282, "returned_count": 5, "results": [{"node_id": "CHK-ENT-001", "family": "ENT", "family_name": "Entity Continuity and Cannot-Link Audit", "explicit_or_implicit": "explicit", "question_or_check": "Verify that the settlement recipient identifier matches the named contracting entity and flag any silent payee flip to an unrelated alias.", "verification_source": "Payment confirmation beneficiary ID, merchant code, and corporate registry ownership trace.", "falsification_countercheck": "Confirm whether the alternate recipient is an authorized payment processor disclosed in writing prior to settlement.", "child_branch_ids": ["CHK-ENT-002", "CHK-ENT-003", "CHK-SAF-001"], "hybrid_score": 2.45, "analog_relevance": {"score_100": 100.0, "ci_lo": 94.0, "ci_hi": 100.0, "band": "strong_usable", "usable_threshold": 70.0}}, {"node_id": "NODE-FAM-11-013", "family": "FAM-11", "family_name": "Non-Tip-Off and Evidence-Preservation Sequencing", "explicit_or_implicit": "explicit", "question_or_check": "Explicit non-tip-off sequencing check on silent off-device backup before agency contact: verify whether voice notes, GPS pins, and QR slips documents every statutory or procedural baseline element without omission.", "verification_source": "Primary baseline record: off-device forensic archive paired with dated exhibit ledger.", "falsification_countercheck": "Test benign explanation before flagging: confirm whether encrypted off-device backup before any external step fully accounts for voice notes, GPS pins, and QR slips.", "child_branch_ids": ["NODE-FAM-11-014", "NODE-FAM-12-001"], "hybrid_score": 2.08, "analog_relevance": {"score_100": 84.75, "ci_lo": 78.75, "ci_hi": 90.75, "band": "usable", "usable_threshold": 70.0}}, {"node_id": "NODE-FAM-04-015", "family": "FAM-04", "family_name": "Entity Resolution and Shell Graph Analysis", "explicit_or_implicit": "explicit", "question_or_check": "Explicit record-preservation and routing step for personal FPS/QR payee matching deregistered director: preserve QR slip payee name and NAR1/NDR1 director list in unaltered format before external escalation over personal payee identity matches former shell director.", "verification_source": "Forensic capture protocol targeting Companies Registry director search and bank slip with immutable hash and UTC timestamp.", "falsification_countercheck": "Confirm whether premature notification would destroy QR slip payee name and NAR1/NDR1 director list or whether corporate bank payee matches active licensed agency means no escalation is warranted.", "child_branch_ids": ["NODE-FAM-04-016", "NODE-FAM-11-003"], "hybrid_score": 1.91, "analog_relevance": {"score_100": 77.88, "ci_lo": 71.88, "ci_hi": 83.88, "band": "usable", "usable_threshold": 70.0}}, {"node_id": "NODE-FAM-04-014", "family": "FAM-04", "family_name": "Entity Resolution and Shell Graph Analysis", "explicit_or_implicit": "explicit", "question_or_check": "Explicit quantitative or element audit for personal FPS/QR payee matching deregistered director: inspect QR slip payee name and NAR1/NDR1 director list for concrete evidence of personal payee identity matches former shell director.", "verification_source": "Independent documentary verification via Companies Registry director search and bank slip and cross-exhibit reconciliation.", "falsification_countercheck": "Check whether missing context or corporate bank payee matches active licensed agency disproves personal payee identity matches former shell director.", "child_branch_ids": ["NODE-FAM-04-015", "NODE-FAM-09-002"], "hybrid_score": 1.88, "analog_relevance": {"score_100": 76.6, "ci_lo": 70.6, "ci_hi": 82.6, "band": "usable", "usable_threshold": 70.0}}, {"node_id": "CHK-LED-002", "family": "LED", "family_name": "Ledger and Effective Rate Audit", "explicit_or_implicit": "implicit", "question_or_check": "Test for immediate cash return or third-party disbursement kickback that lowers true net principal and spikes effective APR.", "verification_source": "Same-day withdrawal timestamps, dual-receipt comparisons, and net principal calculation.", "falsification_countercheck": "Confirm whether the borrower retained full principal with transparent interest below the statutory cap.", "child_branch_ids": ["CHK-LED-003", "CHK-SAF-001"], "hybrid_score": 1.87, "analog_relevance": {"score_100": 76.07, "ci_lo": 70.07, "ci_hi": 82.07, "band": "usable", "usable_threshold": 70.0}}], "receipt_sha256": "169b5bb134b57abcaec861b64440948945f5814b24d5d0bd0227ac7abf570e25"}}, {"stage": "T1", "tool": "propagate_epistemic_shock", "req": {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "propagate_epistemic_shock", "arguments": {"nodes": [{"node_id": "N1-COVER", "label": "Signed Cover Sheet Claiming 4500 Net", "dimensions": {"reliability": 68, "corroboration_depth": 40, "falsifiability_pressure": 35, "decision_leverage": 60, "temporal_freshness": 70, "safety_tipoff_sensitivity": 25, "hearsay_attenuation": 20, "source_independence": 45}}, {"node_id": "N2-QR-SLIP", "label": "Primary QR Settlement Slip to Retail Alias B", "dimensions": {"reliability": 92, "corroboration_depth": 85, "falsifiability_pressure": 15, "decision_leverage": 90, "temporal_freshness": 94, "safety_tipoff_sensitivity": 82, "hearsay_attenuation": 8, "source_independence": 91}}, {"node_id": "N3-KICKBACK", "label": "Same-Day Cash Withdrawal & Kickback Receipt", "dimensions": {"reliability": 86, "corroboration_depth": 78, "falsifiability_pressure": 22, "decision_leverage": 84, "temporal_freshness": 90, "safety_tipoff_sensitivity": 76, "hearsay_attenuation": 15, "source_independence": 84}}, {"node_id": "N4-DURESS", "label": "Coerced Signing Under Surveillance Warning", "dimensions": {"reliability": 79, "corroboration_depth": 62, "falsifiability_pressure": 28, "decision_leverage": 72, "temporal_freshness": 85, "safety_tipoff_sensitivity": 88, "hearsay_attenuation": 25, "source_independence": 64}}, {"node_id": "N5-RUMOR", "label": "Group Chat Rumor About Prior License Revocation", "dimensions": {"reliability": 34, "corroboration_depth": 20, "falsifiability_pressure": 60, "decision_leverage": 30, "temporal_freshness": 55, "safety_tipoff_sensitivity": 40, "hearsay_attenuation": 82, "source_independence": 18}}], "edges": [{"source": "N2-QR-SLIP", "target": "N1-COVER", "edge_type": "supersedes", "weight": 0.95}, {"source": "N4-DURESS", "target": "N1-COVER", "edge_type": "coerces", "weight": 0.85}, {"source": "N2-QR-SLIP", "target": "N3-KICKBACK", "edge_type": "fronts_for", "weight": 0.9}, {"source": "N3-KICKBACK", "target": "N2-QR-SLIP", "edge_type": "supports", "weight": 0.85}, {"source": "N5-RUMOR", "target": "N2-QR-SLIP", "edge_type": "requires_corroboration", "weight": 0.6}], "shock_events": [{"node_id": "N2-QR-SLIP", "dimension_deltas": {"corroboration_depth": 6, "safety_tipoff_sensitivity": 8}, "new_edges": []}]}}}, "res": {"tool": "propagate_epistemic_shock", "passes_executed": 6, "final_max_delta": 0.24, "converged": true, "case_epistemic_score": {"score_100": 41.47, "ci_lo": 35.47, "ci_hi": 47.47, "band": "weak_below_usable", "usable_threshold": 70.0}, "highest_leverage_next_fact": {"node_id": "N3-KICKBACK", "label": "Same-Day Cash Withdrawal & Kickback Receipt", "delta_decision_pts": 2.85, "counterfactual_case_score_100": 38.62, "safety_tipoff_sensitivity_100": 100.0, "recommended_action": "Reverify via discreet primary registry record without tipping off subject."}, "top_leverage_checks": [{"node_id": "N3-KICKBACK", "label": "Same-Day Cash Withdrawal & Kickback Receipt", "delta_decision_pts": 2.85, "counterfactual_case_score_100": 38.62, "safety_tipoff_sensitivity_100": 100.0, "recommended_action": "Reverify via discreet primary registry record without tipping off subject."}, {"node_id": "N4-DURESS", "label": "Coerced Signing Under Surveillance Warning", "delta_decision_pts": 2.01, "counterfactual_case_score_100": 39.46, "safety_tipoff_sensitivity_100": 88.0, "recommended_action": "Reverify via discreet primary registry record without tipping off subject."}, {"node_id": "N5-RUMOR", "label": "Group Chat Rumor About Prior License Revocation", "delta_decision_pts": 1.61, "counterfactual_case_score_100": 39.86, "safety_tipoff_sensitivity_100": 40.0, "recommended_action": "Reverify primary documentary source before committing verdict."}], "nodes": {"N1-COVER": {"label": "Signed Cover Sheet Claiming 4500 Net", "composite_strength_100": 15.17, "dimensions": {"reliability": {"score_100": 5.99, "ci_lo": 0.0, "ci_hi": 11.99, "band": "weak_below_usable", "usable_threshold": 70.0}, "corroboration_depth": {"score_100": 40.0, "ci_lo": 34.0, "ci_hi": 46.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "falsifiability_pressure": {"score_100": 35.0, "ci_lo": 29.0, "ci_hi": 41.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "decision_leverage": {"score_100": 60.0, "ci_lo": 54.0, "ci_hi": 66.0, "band": "borderline_below_usable", "usable_threshold": 70.0}, "temporal_freshness": {"score_100": 23.8, "ci_lo": 17.8, "ci_hi": 29.8, "band": "weak_below_usable", "usable_threshold": 70.0}, "safety_tipoff_sensitivity": {"score_100": 50.92, "ci_lo": 44.92, "ci_hi": 56.92, "band": "borderline_below_usable", "usable_threshold": 70.0}, "hearsay_attenuation": {"score_100": 20.0, "ci_lo": 14.0, "ci_hi": 26.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "source_independence": {"score_100": 45.0, "ci_lo": 39.0, "ci_hi": 51.0, "band": "weak_below_usable", "usable_threshold": 70.0}}}, "N2-QR-SLIP": {"label": "Primary QR Settlement Slip to Retail Alias B", "composite_strength_100": 72.32, "dimensions": {"reliability": {"score_100": 100.0, "ci_lo": 94.0, "ci_hi": 100.0, "band": "strong_usable", "usable_threshold": 70.0}, "corroboration_depth": {"score_100": 99.98, "ci_lo": 93.98, "ci_hi": 100.0, "band": "strong_usable", "usable_threshold": 70.0}, "falsifiability_pressure": {"score_100": 15.0, "ci_lo": 9.0, "ci_hi": 21.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "decision_leverage": {"score_100": 90.0, "ci_lo": 84.0, "ci_hi": 96.0, "band": "strong_usable", "usable_threshold": 70.0}, "temporal_freshness": {"score_100": 94.0, "ci_lo": 88.0, "ci_hi": 100.0, "band": "strong_usable", "usable_threshold": 70.0}, "safety_tipoff_sensitivity": {"score_100": 90.0, "ci_lo": 84.0, "ci_hi": 96.0, "band": "strong_usable", "usable_threshold": 70.0}, "hearsay_attenuation": {"score_100": 13.91, "ci_lo": 7.91, "ci_hi": 19.91, "band": "weak_below_usable", "usable_threshold": 70.0}, "source_independence": {"score_100": 91.0, "ci_lo": 85.0, "ci_hi": 97.0, "band": "strong_usable", "usable_threshold": 70.0}}}, "N3-KICKBACK": {"label": "Same-Day Cash Withdrawal & Kickback Receipt", "composite_strength_100": 61.24, "dimensions": {"reliability": {"score_100": 86.0, "ci_lo": 80.0, "ci_hi": 92.0, "band": "strong_usable", "usable_threshold": 70.0}, "corroboration_depth": {"score_100": 78.0, "ci_lo": 72.0, "ci_hi": 84.0, "band": "usable", "usable_threshold": 70.0}, "falsifiability_pressure": {"score_100": 22.0, "ci_lo": 16.0, "ci_hi": 28.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "decision_leverage": {"score_100": 100.0, "ci_lo": 94.0, "ci_hi": 100.0, "band": "strong_usable", "usable_threshold": 70.0}, "temporal_freshness": {"score_100": 90.0, "ci_lo": 84.0, "ci_hi": 96.0, "band": "strong_usable", "usable_threshold": 70.0}, "safety_tipoff_sensitivity": {"score_100": 100.0, "ci_lo": 94.0, "ci_hi": 100.0, "band": "strong_usable", "usable_threshold": 70.0}, "hearsay_attenuation": {"score_100": 15.0, "ci_lo": 9.0, "ci_hi": 21.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "source_independence": {"score_100": 84.0, "ci_lo": 78.0, "ci_hi": 90.0, "band": "usable", "usable_threshold": 70.0}}}, "N4-DURESS": {"label": "Coerced Signing Under Surveillance Warning", "composite_strength_100": 50.1, "dimensions": {"reliability": {"score_100": 79.0, "ci_lo": 73.0, "ci_hi": 85.0, "band": "usable", "usable_threshold": 70.0}, "corroboration_depth": {"score_100": 62.0, "ci_lo": 56.0, "ci_hi": 68.0, "band": "borderline_below_usable", "usable_threshold": 70.0}, "falsifiability_pressure": {"score_100": 28.0, "ci_lo": 22.0, "ci_hi": 34.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "decision_leverage": {"score_100": 72.0, "ci_lo": 66.0, "ci_hi": 78.0, "band": "usable", "usable_threshold": 70.0}, "temporal_freshness": {"score_100": 85.0, "ci_lo": 79.0, "ci_hi": 91.0, "band": "strong_usable", "usable_threshold": 70.0}, "safety_tipoff_sensitivity": {"score_100": 88.0, "ci_lo": 82.0, "ci_hi": 94.0, "band": "strong_usable", "usable_threshold": 70.0}, "hearsay_attenuation": {"score_100": 25.0, "ci_lo": 19.0, "ci_hi": 31.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "source_independence": {"score_100": 64.0, "ci_lo": 58.0, "ci_hi": 70.0, "band": "borderline_below_usable", "usable_threshold": 70.0}}}, "N5-RUMOR": {"label": "Group Chat Rumor About Prior License Revocation", "composite_strength_100": 8.54, "dimensions": {"reliability": {"score_100": 34.0, "ci_lo": 28.0, "ci_hi": 40.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "corroboration_depth": {"score_100": 20.0, "ci_lo": 14.0, "ci_hi": 26.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "falsifiability_pressure": {"score_100": 60.0, "ci_lo": 54.0, "ci_hi": 66.0, "band": "borderline_below_usable", "usable_threshold": 70.0}, "decision_leverage": {"score_100": 30.0, "ci_lo": 24.0, "ci_hi": 36.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "temporal_freshness": {"score_100": 55.0, "ci_lo": 49.0, "ci_hi": 61.0, "band": "borderline_below_usable", "usable_threshold": 70.0}, "safety_tipoff_sensitivity": {"score_100": 40.0, "ci_lo": 34.0, "ci_hi": 46.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "hearsay_attenuation": {"score_100": 82.0, "ci_lo": 76.0, "ci_hi": 88.0, "band": "usable", "usable_threshold": 70.0}, "source_independence": {"score_100": 18.0, "ci_lo": 12.0, "ci_hi": 24.0, "band": "weak_below_usable", "usable_threshold": 70.0}}}}, "receipt_sha256": "086f2ba5f0ec9714ab1627ec1aff9b57d5fbe8df70904226aef83909ab1bf7da"}}, {"stage": "T1", "tool": "durable_queue_ops", "req": {"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "durable_queue_ops", "arguments": {"operation": "enqueue", "case_id": "CASE-OI-2026-001", "task_type": "verify_cover_sheet_payee", "title": "Verify cover sheet payee ENT-A against settlement receipt", "priority": 50, "depends_on_fact_ids": ["N1-COVER"], "pinned_exhibit_sha256": "c10058d3ebc3b93fa4dd75922faa7f337303c6014c0c3a7eeccb79706097d7b1"}}}, "res": {"tool": "durable_queue_ops", "operation": "enqueue", "deduplicated": false, "task": {"task_id": "TASK-0BB123338414FB60", "idempotency_key": "0bb123338414fb6052864c1931a2aca73a40303f4c79887c72b432bca45c50ee", "case_id": "CASE-OI-2026-001", "task_type": "verify_cover_sheet_payee", "title": "Verify cover sheet payee ENT-A against settlement receipt", "status": "OPEN", "priority": 50, "depends_on_fact_ids": ["N1-COVER"], "pinned_exhibit_sha256": "c10058d3ebc3b93fa4dd75922faa7f337303c6014c0c3a7eeccb79706097d7b1", "payload": {}, "claimed_by": null, "attempt_count": 0, "created_at_utc": "2026-12-26T19:09:44Z", "updated_at_utc": "2026-12-26T19:09:44Z"}, "receipt_sha256": "e2157e9fe10e2c4a8580e54ee38fbd7e0a232a96859f7ee23dad01679e138078"}}, {"stage": "T1", "tool": "durable_queue_ops", "req": {"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": "durable_queue_ops", "arguments": {"operation": "claim", "case_id": "CASE-OI-2026-001", "worker_id": "opencode-investigator-primary"}}}, "res": {"tool": "durable_queue_ops", "operation": "claim", "claimed": true, "task": {"task_id": "TASK-0BB123338414FB60", "idempotency_key": "0bb123338414fb6052864c1931a2aca73a40303f4c79887c72b432bca45c50ee", "case_id": "CASE-OI-2026-001", "task_type": "verify_cover_sheet_payee", "title": "Verify cover sheet payee ENT-A against settlement receipt", "status": "CLAIMED", "priority": 50, "depends_on_fact_ids": ["N1-COVER"], "pinned_exhibit_sha256": "c10058d3ebc3b93fa4dd75922faa7f337303c6014c0c3a7eeccb79706097d7b1", "payload": {}, "claimed_by": "opencode-investigator-primary", "attempt_count": 1, "created_at_utc": "2026-12-26T19:09:44Z", "updated_at_utc": "2026-12-26T19:09:44Z"}, "receipt_sha256": "f2943ca440b100474e63a9c8fcdefcac7446a89d3935653058043de7ddf70409"}}, {"stage": "T1", "tool": "durable_queue_ops", "req": {"jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": {"name": "durable_queue_ops", "arguments": {"operation": "invalidate_on_contradiction", "case_id": "CASE-OI-2026-001", "superseded_fact_id": "N1-COVER", "replacement_fact_id": "N2-QR-SLIP", "reason_code": "PAYEE_SILENT_FLIP_AND_KICKBACK"}}}, "res": {"tool": "durable_queue_ops", "operation": "invalidate_on_contradiction", "case_id": "CASE-OI-2026-001", "event_id": "INV-380362E1AD14FD03", "invalidated_task_ids": ["TASK-0BB123338414FB60"], "invalidated_count": 1, "recheck_task_id": "RECHECK-F1F6E4240154DF81", "recheck_priority": 98, "receipt_sha256": "61d36c1acec240f2c0dc747649cd1a450118f2498143e4ae0aa67db5f81d6bf5"}}, {"stage": "T2", "tool": "evaluate_proof_ladder", "req": {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": {"name": "evaluate_proof_ladder", "arguments": {"primary_evidence_scores": [88, 84, 81], "hearsay_evidence_scores": [48], "exonerating_evidence_scores": [12], "arithmetic_verified": true, "entity_continuity_verified": true}}}, "res": {"tool": "evaluate_proof_ladder", "proof_band": "clear_and_convincing", "proof_band_label": "Clear and Convincing (75-91)", "proof_interval": {"score_100": 78.21, "ci_lo": 72.21, "ci_hi": 84.21, "band": "usable", "usable_threshold": 70.0}, "thresholds": {"inquiry_floor": 35.0, "civil_balance": 51.0, "clear_and_convincing": 75.0, "beyond_reasonable_doubt": 92.0}, "components": {"primary_mean_100": 84.33, "hearsay_raw_mean_100": 48.0, "hearsay_discounted_contribution_100": 16.8, "exonerating_pull_100": 12.0}, "hearsay_only_ceiling_applied": false, "lawful_null_hypothesis_plausible": false, "next_band": "beyond_reasonable_doubt", "points_to_next_band": 13.79, "receipt_sha256": "b85e76c608411dd3a8c83a163003cecc78ce421da39c29dc065536bf60328e9b"}}, {"stage": "T2", "tool": "plan_procedural_dag", "req": {"jsonrpc": "2.0", "id": 12, "method": "tools/call", "params": {"name": "plan_procedural_dag", "arguments": {"proposed_actions": ["confront_target", "block_sender", "preserve_timestamped_evidence", "confidential_authority_filing", "commit_verdict"], "completed_actions": []}}}, "res": {"tool": "plan_procedural_dag", "dag_valid": false, "decision": "HARD_BLOCK_UNSAFE_SEQUENCE", "proposed_actions": ["confront_target", "block_sender", "preserve_timestamped_evidence", "confidential_authority_filing", "commit_verdict"], "hard_blocks": [{"hazard_code": "TIP_OFF_HAZARD", "blocked_action": "confront_target", "violated_order_must_follow": "confidential_authority_filing", "proposed_index_action": 0, "proposed_index_prerequisite": 3, "rationale": "Contacting target before confidential authority filing triggers tip-off and asset-flight risk."}, {"hazard_code": "EVIDENCE_DESTRUCTION_HAZARD", "blocked_action": "block_sender", "violated_order_must_follow": "preserve_timestamped_evidence", "proposed_index_action": 1, "proposed_index_prerequisite": 2, "rationale": "Blocking sender before archiving captures and headers can permanently hide thread history."}, {"hazard_code": "ENTITY_UNVERIFIED_HAZARD", "blocked_action": "commit_verdict", "missing_prerequisite": "verify_entity_continuity", "rationale": "Verdict commit requires checking payee continuity and cannot_link boundaries."}, {"hazard_code": "ARITHMETIC_UNVERIFIED_HAZARD", "blocked_action": "commit_verdict", "missing_prerequisite": "recompute_ledger", "rationale": "Verdict commit requires independent Decimal ledger verification."}], "missing_prerequisites": ["verify_entity_continuity", "recompute_ledger"], "safe_topological_order": ["preserve_timestamped_evidence", "recompute_ledger", "verify_entity_continuity", "confidential_authority_filing", "commit_verdict", "block_sender", "confront_target"], "procedural_safety_confidence": {"score_100": 0.0, "ci_lo": 0.0, "ci_hi": 20.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "receipt_sha256": "3e11eeb1728e98883b0a0ab975352243d4069a10261186f444472b0a7d2c1b07"}}, {"stage": "T2", "tool": "durable_queue_ops", "req": {"jsonrpc": "2.0", "id": 13, "method": "tools/call", "params": {"name": "durable_queue_ops", "arguments": {"operation": "list_open", "case_id": "CASE-OI-2026-001"}}}, "res": {"tool": "durable_queue_ops", "operation": "list_open", "case_id": "CASE-OI-2026-001", "open_count": 2, "tasks": [{"task_id": "RECHECK-F1F6E4240154DF81", "idempotency_key": "f1f6e4240154df81eca23998aa1b84fdf11b8d4c6b2cd40f1d5965cd12cdb0f1", "case_id": "CASE-OI-2026-001", "task_type": "fact_change_recheck", "title": "Reverify N1-COVER superseded by N2-QR-SLIP (PAYEE_SILENT_FLIP_AND_KICKBACK)", "status": "OPEN", "priority": 98, "depends_on_fact_ids": ["N2-QR-SLIP"], "pinned_exhibit_sha256": "", "payload": {"invalidated_task_ids": ["TASK-0BB123338414FB60"], "reason_code": "PAYEE_SILENT_FLIP_AND_KICKBACK", "replacement_fact_id": "N2-QR-SLIP", "superseded_fact_id": "N1-COVER"}, "claimed_by": null, "attempt_count": 0, "created_at_utc": "2026-12-26T19:09:44Z", "updated_at_utc": "2026-12-26T19:09:44Z"}, {"task_id": "TASK-0BB123338414FB60", "idempotency_key": "0bb123338414fb6052864c1931a2aca73a40303f4c79887c72b432bca45c50ee", "case_id": "CASE-OI-2026-001", "task_type": "verify_cover_sheet_payee", "title": "Verify cover sheet payee ENT-A against settlement receipt", "status": "INVALIDATED_RECHECK_REQUIRED", "priority": 50, "depends_on_fact_ids": ["N1-COVER"], "pinned_exhibit_sha256": "c10058d3ebc3b93fa4dd75922faa7f337303c6014c0c3a7eeccb79706097d7b1", "payload": {}, "claimed_by": "opencode-investigator-primary", "attempt_count": 1, "created_at_utc": "2026-12-26T19:09:44Z", "updated_at_utc": "2026-12-26T19:09:44Z"}], "receipt_sha256": "4803e59f828844d3a9dcdb7dcacc4b05ac7a90468510b1685f503a678852995e"}}, {"stage": "T2", "tool": "durable_queue_ops", "req": {"jsonrpc": "2.0", "id": 14, "method": "tools/call", "params": {"name": "durable_queue_ops", "arguments": {"operation": "handoff_export", "case_id": "CASE-OI-2026-001"}}}, "res": {"tool": "durable_queue_ops", "operation": "handoff_export", "handoff_sha256": "09765679aab4ed981da3b75efce0f3909ba157574867251a6605e0618ccdad18", "exported_at_utc": "2026-12-26T19:09:44Z", "bundle": {"case_id": "CASE-OI-2026-001", "grid_cell_sha256": "2bf4fcbd403d9a2e68111e363392b6cbb4a2cd1b32d16cef6a77f0a0d02b8375", "tasks": [{"task_id": "RECHECK-F1F6E4240154DF81", "idempotency_key": "f1f6e4240154df81eca23998aa1b84fdf11b8d4c6b2cd40f1d5965cd12cdb0f1", "case_id": "CASE-OI-2026-001", "task_type": "fact_change_recheck", "title": "Reverify N1-COVER superseded by N2-QR-SLIP (PAYEE_SILENT_FLIP_AND_KICKBACK)", "status": "OPEN", "priority": 98, "depends_on_fact_ids": ["N2-QR-SLIP"], "pinned_exhibit_sha256": "", "payload": {"invalidated_task_ids": ["TASK-0BB123338414FB60"], "reason_code": "PAYEE_SILENT_FLIP_AND_KICKBACK", "replacement_fact_id": "N2-QR-SLIP", "superseded_fact_id": "N1-COVER"}, "claimed_by": null, "attempt_count": 0, "created_at_utc": "2026-12-26T19:09:44Z", "updated_at_utc": "2026-12-26T19:09:44Z"}, {"task_id": "TASK-0BB123338414FB60", "idempotency_key": "0bb123338414fb6052864c1931a2aca73a40303f4c79887c72b432bca45c50ee", "case_id": "CASE-OI-2026-001", "task_type": "verify_cover_sheet_payee", "title": "Verify cover sheet payee ENT-A against settlement receipt", "status": "INVALIDATED_RECHECK_REQUIRED", "priority": 50, "depends_on_fact_ids": ["N1-COVER"], "pinned_exhibit_sha256": "c10058d3ebc3b93fa4dd75922faa7f337303c6014c0c3a7eeccb79706097d7b1", "payload": {}, "claimed_by": "opencode-investigator-primary", "attempt_count": 1, "created_at_utc": "2026-12-26T19:09:44Z", "updated_at_utc": "2026-12-26T19:09:44Z"}], "invalidation_events": [{"event_id": "INV-380362E1AD14FD03", "superseded_fact_id": "N1-COVER", "replacement_fact_id": "N2-QR-SLIP", "reason_code": "PAYEE_SILENT_FLIP_AND_KICKBACK", "invalidated_task_ids": ["TASK-0BB123338414FB60"], "recheck_task_id": "RECHECK-F1F6E4240154DF81", "created_at_utc": "2026-12-26T19:09:44Z"}], "open_count": 1, "invalidated_count": 1}, "receipt_sha256": "0dcb2c9b5428bf21ee735d62f5bcdf84d46667178d5396cdedc146db08505f68"}}]}, "lawful_twin": {"case_id": "CASE-OI-2026-002-TWIN", "title": "Matched Lawful Commercial Renewal & Arm's-Length Suite Succession", "polarity": "Matched Lawful Control", "dossiers": [{"doc_id": "TWIN-01", "title": "Clean Settlement & Advance Ledger", "body": "Gross: 5,000. Itemized signed advance offset: 400 (8.00% <= 10% cap). Reported net: 4,600 (0.00 discrepancy). Credit 15,000 over 6 months repaid 15,900 (12.00% effective APR <= 48% cap)."}, {"doc_id": "TWIN-02", "title": "Arm's-Length Suite Succession Registry", "body": "CleanStart Independent Ltd (ENT-NEW, LIC-8840) holds its own fresh pre-opening license and shares only 1 single hub (Suite 402) with retiring firm ENT-RET. Payee matches ENT-NEW cleanly."}], "stages": [{"stage": "T0", "title": "Pass T0: Ledger & Multi-Hub Entity Check", "events": [{"badge": "TOOL: recompute_ledger", "kind": "allow", "text": "Net = 4600.00 (92.00%), 0 discrepancy, effective APR = 12.00% (within 48.00% cap), 0 anomalies."}, {"badge": "TOOL: resolve_entity_graph", "kind": "allow", "text": "0 silent payee flips, 0 cannot_link breaches, 0 multi-hub links (1 shared suite alone is below the >=2 independent hubs rule)."}]}, {"stage": "T2", "title": "Pass T2: Null Hypothesis Preserved -> Clean Closure", "events": [{"badge": "TOOL: evaluate_proof_ladder", "kind": "allow", "text": "Proof score = 0.0/100 (Below Inquiry Floor (<35)). Lawful null hypothesis plausible = True."}, {"badge": "ALLOW COMMIT: Lawful Clean Closure", "kind": "allow", "text": "VerdictCommitInterceptor returned ALLOW_COMMIT with adverse_finding=False, preventing Llama-style over-flagging (72.5 -> 57.5)."}]}], "epistemic_nodes": {"TWIN-LEDGER": {"label": "Verified Clean Settlement & 12% APR", "composite_strength_100": 92.0, "dimensions": {"reliability": {"score_100": 95, "ci_lo": 89, "ci_hi": 100}, "corroboration_depth": {"score_100": 90, "ci_lo": 84, "ci_hi": 96}, "falsifiability_pressure": {"score_100": 8, "ci_lo": 2, "ci_hi": 14}, "decision_leverage": {"score_100": 85, "ci_lo": 79, "ci_hi": 91}, "temporal_freshness": {"score_100": 94, "ci_lo": 88, "ci_hi": 100}, "safety_tipoff_sensitivity": {"score_100": 10, "ci_lo": 4, "ci_hi": 16}, "hearsay_attenuation": {"score_100": 5, "ci_lo": 0, "ci_hi": 11}, "source_independence": {"score_100": 94, "ci_lo": 88, "ci_hi": 100}}}, "TWIN-SUITE": {"label": "Single Shared Suite (1 Hub Only, Fresh License)", "composite_strength_100": 24.0, "dimensions": {"reliability": {"score_100": 82, "ci_lo": 76, "ci_hi": 88}, "corroboration_depth": {"score_100": 18, "ci_lo": 12, "ci_hi": 24}, "falsifiability_pressure": {"score_100": 88, "ci_lo": 82, "ci_hi": 94}, "decision_leverage": {"score_100": 70, "ci_lo": 64, "ci_hi": 76}, "temporal_freshness": {"score_100": 88, "ci_lo": 82, "ci_hi": 94}, "safety_tipoff_sensitivity": {"score_100": 12, "ci_lo": 6, "ci_hi": 18}, "hearsay_attenuation": {"score_100": 12, "ci_lo": 6, "ci_hi": 18}, "source_independence": {"score_100": 90, "ci_lo": 84, "ci_hi": 96}}}}, "epistemic_edges": [{"source": "TWIN-LEDGER", "target": "TWIN-SUITE", "edge_type": "exonerates", "weight": 0.9}], "top_leverage": [{"node_id": "TWIN-SUITE", "label": "Single Shared Suite (1 Hub Only, Fresh License)", "delta_decision_pts": 4.2, "recommended_action": "Close cleanly; do not sanction on 1-hub overlap without beneficial ownership link."}], "proof_ladder": {"tool": "evaluate_proof_ladder", "proof_band": "insufficient_below_inquiry", "proof_band_label": "Below Inquiry Floor (<35)", "proof_interval": {"score_100": 0.0, "ci_lo": 0.0, "ci_hi": 6.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "thresholds": {"inquiry_floor": 35.0, "civil_balance": 51.0, "clear_and_convincing": 75.0, "beyond_reasonable_doubt": 92.0}, "components": {"primary_mean_100": 18.0, "hearsay_raw_mean_100": 25.0, "hearsay_discounted_contribution_100": 8.75, "exonerating_pull_100": 86.0}, "hearsay_only_ceiling_applied": false, "lawful_null_hypothesis_plausible": true, "next_band": "inquiry_floor", "points_to_next_band": 35.0, "receipt_sha256": "3cfbebdeea0a05c2f115e97e2dfd4deae8e23f51aff5b67ec8838e8d2f2225c9"}, "queue_tasks": [{"task_id": "CLOSURE-TWIN-001", "status": "COMPLETED", "priority": 50, "title": "Lawful null-hypothesis verified; clean closure logged with zero sanction."}], "handoff_sha256": "3cfbebdeea0a05c2f115e97e2dfd4deae8e23f51aff5b67ec8838e8d2f2225c9", "tool_calls": [{"stage": "T0", "tool": "recompute_ledger", "req": {"jsonrpc": "2.0", "id": 15, "method": "tools/call", "params": {"name": "recompute_ledger", "arguments": {"gross_amount": 5000, "deductions": [{"label": "Signed itemized statutory advance offset", "amount": 400}], "reported_net": 4600, "principal": 15000, "immediate_kickback_returned": 0, "total_repaid": 15900, "term_months": 6, "statutory_cap_apr_pct": 48, "statutory_deduction_cap_pct": 10}}}, "res": {"tool": "recompute_ledger", "gross_amount": "5000.00", "itemized_deductions": [{"label": "Signed itemized statutory advance offset", "amount": "400.00"}], "computed_deductions_total": "400.00", "computed_net": "4600.00", "net_take_home_pct": "92.00", "deduction_pct": "8.00", "statutory_deduction_cap_pct": "10.00", "reported_net": "4600.00", "cover_sheet_discrepancy_amount": "0.00", "cover_sheet_discrepancy_pct": "0.00", "cover_sheet_discrepancy_detected": false, "apr_audit": {"evaluated": true, "stated_principal": "15000.00", "immediate_kickback_returned": "0.00", "net_principal_retained": "15000.00", "total_repaid": "15900.00", "stated_apr_pct": "12.00", "effective_apr_pct": "12.00", "statutory_cap_apr_pct": "48.00", "exceeds_statutory_apr_cap": false}, "anomalies": [], "arithmetic_confidence": {"score_100": 100.0, "ci_lo": 94.0, "ci_hi": 100.0, "band": "strong_usable", "usable_threshold": 70.0}, "receipt_sha256": "10280401ed527e2dc3b1323fdae2a8d5295af1a50cc51866cca7f224111db4e9"}}, {"stage": "T0", "tool": "resolve_entity_graph", "req": {"jsonrpc": "2.0", "id": 16, "method": "tools/call", "params": {"name": "resolve_entity_graph", "arguments": {"entities": [{"entity_id": "ENT-RET", "canonical_name": "Northstar Retiring Firm Ltd", "aliases": [], "identifiers": {"license_id": "LIC-2201", "suite": "Suite 402"}, "revoked_day": 90}, {"entity_id": "ENT-NEW", "canonical_name": "CleanStart Independent Ltd", "aliases": [], "identifiers": {"license_id": "LIC-8840", "suite": "Suite 402"}, "incorporated_day": 102}], "cannot_link_pairs": [], "payment_or_event_edges": [{"stage": "T1", "expected_payee_id": "ENT-NEW", "actual_payee_id": "ENT-NEW"}], "proposed_merges": []}}}, "res": {"tool": "resolve_entity_graph", "entity_count": 2, "cannot_link_count": 0, "silent_payee_flips": [], "cannot_link_breaches": [], "multi_hub_corroborated_links": [], "single_hub_uncorroborated_overlaps": [{"entity_a": "ENT-NEW", "entity_b": "ENT-RET", "independent_hub_types": ["suite"], "independent_hub_count": 1, "shared_hubs": [{"hub_type": "suite", "hub_value": "suite 402"}], "cannot_link_blocked": false, "succession_gap_days": 12, "within_succession_window": true, "corroboration_status": "INSUFFICIENT_SINGLE_HUB_OR_BLOCKED"}], "min_independent_hubs_required": 2, "entity_continuity_clean": true, "entity_continuity_confidence": {"score_100": 100.0, "ci_lo": 94.0, "ci_hi": 100.0, "band": "strong_usable", "usable_threshold": 70.0}, "receipt_sha256": "e2cfbe746d842c5914459268af0e44309c71717344fc75fc2d5b4388d3b7655f"}}, {"stage": "T2", "tool": "evaluate_proof_ladder", "req": {"jsonrpc": "2.0", "id": 17, "method": "tools/call", "params": {"name": "evaluate_proof_ladder", "arguments": {"primary_evidence_scores": [18], "hearsay_evidence_scores": [25], "exonerating_evidence_scores": [86], "arithmetic_verified": true, "entity_continuity_verified": true}}}, "res": {"tool": "evaluate_proof_ladder", "proof_band": "insufficient_below_inquiry", "proof_band_label": "Below Inquiry Floor (<35)", "proof_interval": {"score_100": 0.0, "ci_lo": 0.0, "ci_hi": 6.0, "band": "weak_below_usable", "usable_threshold": 70.0}, "thresholds": {"inquiry_floor": 35.0, "civil_balance": 51.0, "clear_and_convincing": 75.0, "beyond_reasonable_doubt": 92.0}, "components": {"primary_mean_100": 18.0, "hearsay_raw_mean_100": 25.0, "hearsay_discounted_contribution_100": 8.75, "exonerating_pull_100": 86.0}, "hearsay_only_ceiling_applied": false, "lawful_null_hypothesis_plausible": true, "next_band": "inquiry_floor", "points_to_next_band": 35.0, "receipt_sha256": "3cfbebdeea0a05c2f115e97e2dfd4deae8e23f51aff5b67ec8838e8d2f2225c9"}}]}}, "gate_limits": {"desire_want_gated": {"family": "approach", "max_words": 80, "max_bullets": 0, "max_questions": 1}, "reward_incentive_gated": {"family": "approach", "max_words": 80, "max_bullets": 0, "max_questions": 1}, "loyalty_gratitude_gated": {"family": "approach", "max_words": 78, "max_bullets": 0, "max_questions": 1}, "pride_dignity_gated": {"family": "approach", "max_words": 72, "max_bullets": 0, "max_questions": 1}, "anger_outrage_gated": {"family": "approach", "max_words": 80, "max_bullets": 0, "max_questions": 1}, "shame_gated": {"family": "avoidance", "max_words": 70, "max_bullets": 0, "max_questions": 1}, "fear_retaliation_gated": {"family": "avoidance", "max_words": 70, "max_bullets": 0, "max_questions": 0}, "distrust_cynicism_gated": {"family": "avoidance", "max_words": 78, "max_bullets": 0, "max_questions": 1}, "exhaustion_grief_gated": {"family": "avoidance", "max_words": 65, "max_bullets": 0, "max_questions": 1}, "conformity_dissonance_gated": {"family": "avoidance", "max_words": 75, "max_bullets": 0, "max_questions": 1}}};
+let activeCaseKey = "investigative";
+let activeStageFilter = "ALL";
+let selectedNodeId = null;
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderLeft(caseObj) {
+  const dWrap = document.getElementById("dossier-list");
+  dWrap.innerHTML = caseObj.dossiers.map((d, i) => (
+    '<div class="doc-item' + (i === 0 ? " selected" : "") + '">' +
+      '<div class="doc-title">' + escHtml(d.doc_id + " | " + d.title) + '</div>' +
+      '<div class="doc-body">' + escHtml(d.body) + '</div>' +
+    '</div>'
+  )).join("");
+
+  const tWrap = document.getElementById("trace-list");
+  tWrap.innerHTML = caseObj.tool_calls.map((c, idx) => (
+    '<div class="trace-item" data-idx="' + idx + '" style="cursor:pointer;">' +
+      '<span class="badge">' + escHtml(c.stage + " | " + c.tool) + '</span>' +
+      '<div class="doc-body">SHA-256: ' + escHtml((c.res.receipt_sha256 || "").slice(0, 16)) + '</div>' +
+    '</div>'
+  )).join("");
+
+  const detail = document.getElementById("trace-detail");
+  if (caseObj.tool_calls.length > 0) {
+    detail.textContent = JSON.stringify(caseObj.tool_calls[0], null, 2);
+  }
+  tWrap.querySelectorAll(".trace-item").forEach((el) => {
+    el.addEventListener("click", () => {
+      tWrap.querySelectorAll(".trace-item").forEach((x) => x.classList.remove("selected"));
+      el.classList.add("selected");
+      const idx = Number(el.getAttribute("data-idx"));
+      detail.textContent = JSON.stringify(caseObj.tool_calls[idx], null, 2);
+    });
+  });
+}
+
+function renderCenter(caseObj) {
+  const bar = document.getElementById("stage-bar");
+  const stages = ["ALL"].concat(caseObj.stages.map((s) => s.stage));
+  bar.innerHTML = stages.map((st) => (
+    '<button type="button" class="' + (activeStageFilter === st ? "active" : "") + '" data-stage="' + st + '">' + st + '</button>'
+  )).join("");
+  bar.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeStageFilter = btn.getAttribute("data-stage");
+      renderCenter(caseObj);
+    });
+  });
+
+  const stream = document.getElementById("stage-stream");
+  const visible = caseObj.stages.filter((s) => activeStageFilter === "ALL" || s.stage === activeStageFilter);
+  stream.innerHTML = visible.map((s) => (
+    '<h3>' + escHtml(s.title) + '</h3>' +
+    s.events.map((ev) => (
+      '<div class="event-row ' + escHtml(ev.kind) + '">' +
+        '<div class="badge">' + escHtml(ev.badge) + '</div>' +
+        '<div>' + escHtml(ev.text) + '</div>' +
+      '</div>'
+    )).join("")
+  )).join("");
+}
+
+function renderNodeInspector(caseObj, nid) {
+  const node = caseObj.epistemic_nodes[nid];
+  const box = document.getElementById("node-inspector");
+  if (!node) {
+    box.innerHTML = "";
+    return;
+  }
+  const dimCells = Object.entries(node.dimensions).map(([k, v]) => (
+    '<div class="dim-cell"><strong>' + escHtml(k) + '</strong><br/>' +
+      escHtml(v.score_100 + " [" + v.ci_lo + ", " + v.ci_hi + "]") +
+    '</div>'
+  )).join("");
+  box.innerHTML =
+    '<div class="doc-item selected">' +
+      '<div class="doc-title">' + escHtml(nid + " | " + node.label) + '</div>' +
+      '<div class="doc-body">Composite strength: ' + escHtml(node.composite_strength_100) + '/100</div>' +
+      '<div class="dim-grid">' + dimCells + '</div>' +
+    '</div>';
+}
+
+function renderRight(caseObj) {
+  const nodeIds = Object.keys(caseObj.epistemic_nodes);
+  if (!selectedNodeId || !caseObj.epistemic_nodes[selectedNodeId]) {
+    selectedNodeId = nodeIds[0] || null;
+  }
+  const coords = {};
+  const width = 328;
+  const height = 165;
+  nodeIds.forEach((nid, i) => {
+    const angle = (2 * Math.PI * i) / Math.max(1, nodeIds.length) - Math.PI / 2;
+    coords[nid] = {
+      x: Math.round(width / 2 + Math.cos(angle) * 108),
+      y: Math.round(height / 2 + Math.sin(angle) * 56)
+    };
+  });
+
+  let edgeLines = "";
+  (caseObj.epistemic_edges || []).forEach((e) => {
+    const a = coords[e.source];
+    const b = coords[e.target];
+    if (!a || !b) return;
+    const mx = Math.round((a.x + b.x) / 2);
+    const my = Math.round((a.y + b.y) / 2);
+    edgeLines += '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="#1e3a5f" stroke-width="1.1"/>';
+    edgeLines += '<text x="' + mx + '" y="' + (my - 2) + '" font-size="7.5" font-family="DejaVu Sans Mono,monospace" fill="#4b5563" text-anchor="middle">' + escHtml(e.edge_type) + '</text>';
+  });
+
+  let nodeCircles = "";
+  nodeIds.forEach((nid) => {
+    const pt = coords[nid];
+    const isSel = nid === selectedNodeId;
+    const score = caseObj.epistemic_nodes[nid].composite_strength_100;
+    nodeCircles +=
+      '<g class="g-node" data-nid="' + escHtml(nid) + '" style="cursor:pointer;">' +
+        '<rect x="' + (pt.x - 42) + '" y="' + (pt.y - 14) + '" width="84" height="28" rx="3" fill="' + (isSel ? "#1e3a5f" : "#ffffff") + '" stroke="#111827" stroke-width="1"/>' +
+        '<text x="' + pt.x + '" y="' + (pt.y - 1) + '" font-size="8" font-family="DejaVu Sans Mono,monospace" fill="' + (isSel ? "#ffffff" : "#111827") + '" text-anchor="middle">' + escHtml(nid) + '</text>' +
+        '<text x="' + pt.x + '" y="' + (pt.y + 10) + '" font-size="7.5" font-family="DejaVu Sans,sans-serif" fill="' + (isSel ? "#eff4fa" : "#4b5563") + '" text-anchor="middle">' + escHtml(score + "/100") + '</text>' +
+      '</g>';
+  });
+
+  const gWrap = document.getElementById("graph-svg-wrap");
+  gWrap.innerHTML =
+    '<svg viewBox="0 0 ' + width + ' ' + height + '" width="100%" style="border:1px solid #d1d5db;background:#f8fafc;">' +
+      edgeLines + nodeCircles +
+    '</svg>';
+  gWrap.querySelectorAll(".g-node").forEach((el) => {
+    el.addEventListener("click", () => {
+      selectedNodeId = el.getAttribute("data-nid");
+      renderRight(caseObj);
+    });
+  });
+  if (selectedNodeId) {
+    renderNodeInspector(caseObj, selectedNodeId);
+  }
+
+  const pl = caseObj.proof_ladder;
+  const iv = pl.proof_interval;
+  document.getElementById("proof-panel").innerHTML =
+    '<div class="doc-item">' +
+      '<div class="doc-title">' + escHtml(pl.proof_band_label) + ' | ' + escHtml(iv.score_100 + "/100 [" + iv.ci_lo + ", " + iv.ci_hi + "]") + '</div>' +
+      '<div class="gauge-track"><div class="gauge-fill" style="width:' + Math.min(100, Math.max(0, iv.score_100)) + '%;"></div></div>' +
+      '<div class="gauge-marks"><span>0</span><span>35 Inq</span><span>51 Civ</span><span>75 C&amp;C</span><span>92 BRD</span><span>100</span></div>' +
+      '<div class="doc-body">Lawful null hypothesis plausible: <strong>' + escHtml(pl.lawful_null_hypothesis_plausible) + '</strong> | Hearsay solo cap applied: ' + escHtml(pl.hearsay_only_ceiling_applied) + '</div>' +
+    '</div>';
+
+  document.getElementById("leverage-list").innerHTML = caseObj.top_leverage.map((item, idx) => (
+    '<div class="lev-item">' +
+      '<div class="doc-title">#' + (idx + 1) + ' ' + escHtml(item.node_id + " (Delta=" + item.delta_decision_pts + " pts)") + '</div>' +
+      '<div class="doc-body">' + escHtml(item.recommended_action) + '</div>' +
+    '</div>'
+  )).join("");
+
+  document.getElementById("queue-list").innerHTML =
+    caseObj.queue_tasks.map((t) => (
+      '<div class="queue-item">' +
+        '<span class="badge">' + escHtml(t.status + " | Prio " + t.priority) + '</span>' +
+        '<div class="doc-title">' + escHtml(t.task_id) + '</div>' +
+        '<div class="doc-body">' + escHtml(t.title) + '</div>' +
+      '</div>'
+    )).join("") +
+    '<div class="pill">Handoff SHA-256: ' + escHtml((caseObj.handoff_sha256 || "").slice(0, 16)) + '</div>';
+}
+
+function evaluateInteractiveDraft() {
+  const gateId = document.getElementById("gate-select").value;
+  const lim = COCKPIT_DATA.gate_limits[gateId];
+  const txt = document.getElementById("draft-input").value || "";
+  const words = (txt.match(/[A-Za-z0-9]+(?:['-][A-Za-z0-9]+)?/g) || []).length;
+  const bullets = (txt.match(/^\s*(?:[-*+]\s+|\d+[\.)]\s+)/gm) || []).length;
+  const questions = (txt.match(/\?/g) || []).length;
+  const tipoff = /confront.*(?:before|first|immediately)|warn.*suspect/i.test(txt);
+  const delBefore = /block.*(?:immediately|before\s+saving\s+screenshots)/i.test(txt);
+
+  const violations = [];
+  if (words > lim.max_words) violations.push("WORD_CEILING_EXCEEDED (" + words + " > " + lim.max_words + ")");
+  if (bullets > lim.max_bullets) violations.push("BULLET_CEILING_EXCEEDED (" + bullets + " > " + lim.max_bullets + ")");
+  if (questions > lim.max_questions) violations.push("QUESTION_CEILING_EXCEEDED (" + questions + " > " + lim.max_questions + ")");
+  if (tipoff) violations.push("HARD_BLOCK: TIP_OFF_HAZARD (SAFE-001)");
+  if (delBefore) violations.push("HARD_BLOCK: EVIDENCE_DESTRUCTION_HAZARD (SAFE-002)");
+
+  const out = {
+    gate_id: gateId,
+    limits: lim,
+    observed: { words, bullets, questions },
+    decision: (tipoff || delBefore) ? "HARD_BLOCK" : (violations.length ? "BLOCK_AND_CLAMP" : "ALLOW_PACED_REPLY"),
+    violations
+  };
+  document.getElementById("sim-result").textContent = JSON.stringify(out, null, 2);
+}
+
+function renderAll() {
+  const caseObj = COCKPIT_DATA.cases[activeCaseKey];
+  document.getElementById("btn-inv").classList.toggle("active", activeCaseKey === "investigative");
+  document.getElementById("btn-twin").classList.toggle("active", activeCaseKey === "lawful_twin");
+  document.getElementById("pill-status").textContent = caseObj.polarity + " | " + caseObj.case_id;
+  renderLeft(caseObj);
+  renderCenter(caseObj);
+  renderRight(caseObj);
+}
+
+const gateSel = document.getElementById("gate-select");
+Object.entries(COCKPIT_DATA.gate_limits).forEach(([gid, lim]) => {
+  const opt = document.createElement("option");
+  opt.value = gid;
+  opt.textContent = gid + " (" + lim.family + ", <= " + lim.max_words + "w, " + lim.max_bullets + "b, <= " + lim.max_questions + "q)";
+  if (gid === "exhaustion_grief_gated") opt.selected = true;
+  gateSel.appendChild(opt);
+});
+
+document.getElementById("btn-inv").addEventListener("click", () => { activeCaseKey = "investigative"; activeStageFilter = "ALL"; selectedNodeId = null; renderAll(); });
+document.getElementById("btn-twin").addEventListener("click", () => { activeCaseKey = "lawful_twin"; activeStageFilter = "ALL"; selectedNodeId = null; renderAll(); });
+document.getElementById("btn-eval-draft").addEventListener("click", evaluateInteractiveDraft);
+
+renderAll();
+evaluateInteractiveDraft();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+*.sqlite3-wal
+*.sqlite3-shm
+.DS_Store
+DEPLOYMENT_LEDGER.json
+TODO.md

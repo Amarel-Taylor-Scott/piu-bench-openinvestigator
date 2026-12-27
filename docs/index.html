@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIU-Bench &amp; OpenInvestigator | Open-Science Research Portal &amp; Interactive Studios</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --surface-alt: #f1f5f9;
+    --ink: #0f172a;
+    --muted: #475569;
+    --navy: #1e3a5f;
+    --navy-dark: #132742;
+    --navy-soft: #e8eef6;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --good: #166534;
+    --good-bg: #dcfce7;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+    --bad: #991b1b;
+    --bad-bg: #fee2e2;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--navy); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  header.top-bar {
+    border-bottom: 2px solid var(--navy);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .top-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 1.12rem;
+    color: var(--navy);
+    letter-spacing: -0.01em;
+  }
+  .brand small {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 500;
+    margin-left: 8px;
+  }
+  nav.nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  nav.nav-links a { color: var(--ink); }
+  nav.nav-links a:hover { color: var(--navy); }
+
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+
+  .hero {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 28px;
+    margin-bottom: 32px;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--navy);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(1.75rem, 3vw, 2.45rem);
+    line-height: 1.18;
+    margin: 0 0 14px;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .hero p.lead {
+    font-size: 1.02rem;
+    color: var(--muted);
+    max-width: 920px;
+    margin: 0 0 18px;
+  }
+  .provenance-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--navy);
+    padding: 12px 16px;
+    font-size: 0.86rem;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+  .provenance-banner code {
+    font-family: var(--mono);
+    font-size: 0.81rem;
+    background: var(--navy-soft);
+    color: var(--navy-dark);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+  }
+  .kpi-card {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    padding: 14px 16px;
+  }
+  .kpi-label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .kpi-value {
+    font-family: var(--serif);
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 4px 0 2px;
+  }
+  .kpi-note {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  section {
+    margin-bottom: 44px;
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 6px;
+    margin-bottom: 18px;
+  }
+  .section-head h2 {
+    font-family: var(--serif);
+    font-size: 1.38rem;
+    margin: 0;
+    color: var(--ink);
+  }
+  .section-head .sub {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .studio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 16px;
+  }
+  .studio-card {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .studio-card:hover {
+    border-color: var(--navy);
+    box-shadow: 0 3px 12px rgba(30, 58, 95, 0.08);
+  }
+  .studio-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--navy);
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--navy-dark);
+  }
+  .badge-good { background: var(--good-bg); color: var(--good); border-color: #86efac; }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); border-color: #fde68a; }
+  .badge-bad { background: var(--bad-bg); color: var(--bad); border-color: #fca5a5; }
+  .studio-card h3 {
+    font-family: var(--serif);
+    font-size: 1.04rem;
+    margin: 0 0 6px;
+    color: var(--ink);
+  }
+  .studio-card p {
+    font-size: 0.86rem;
+    color: var(--muted);
+    margin: 0 0 14px;
+  }
+  .studio-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-light);
+    font-size: 0.84rem;
+  }
+  .btn-launch {
+    display: inline-block;
+    background: var(--navy);
+    color: #ffffff;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 2px;
+  }
+  .btn-launch:hover {
+    background: var(--navy-dark);
+    text-decoration: none;
+  }
+
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .controls-bar input, .controls-bar select {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-family: var(--sans);
+  }
+  .controls-bar input { min-width: 220px; }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+  thead th {
+    text-align: left;
+    padding: 9px 10px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--ink);
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--navy-dark);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-light);
+    vertical-align: top;
+  }
+  tbody tr:hover { background: var(--surface); }
+  .num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .row-leader { background: #f0f6fc; font-weight: 600; }
+
+  .callout {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--warn);
+    padding: 14px 18px;
+    margin-top: 16px;
+    font-size: 0.88rem;
+  }
+  .callout strong { color: var(--ink); }
+
+  .gov-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .gov-card {
+    border: 1px solid var(--border);
+    padding: 16px 18px;
+    background: var(--surface);
+  }
+  .gov-card h3 {
+    font-family: var(--serif);
+    font-size: 1rem;
+    margin: 0 0 8px;
+    color: var(--navy);
+  }
+  .gov-card ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 0.85rem;
+    color: var(--ink);
+  }
+  .gov-card li { margin-bottom: 5px; }
+
+  footer {
+    border-top: 1.5px solid var(--navy);
+    margin-top: 48px;
+    padding-top: 20px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+  }
+</style>
+</head>
+<body>
+<header class="top-bar">
+  <div class="top-inner">
+    <div class="brand">
+      PIU-Bench &amp; OpenInvestigator
+      <small>v1.1 | Zero-CDN Open-Science Portal</small>
+    </div>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="#studios">Interactive Studios (12)</a>
+      <a href="#leaderboard">13-Model Leaderboard</a>
+      <a href="#discoveries">Cross-Volume Matrix</a>
+      <a href="#governance">Governance &amp; Papers</a>
+      <a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator" target="_blank" rel="noopener">GitHub Repo</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">Open-Science Empirical Release | Volumes 16 through 37 | 2026-12-26</div>
+    <h1>Measuring and Solving Premature Investigative Under-Exploration Across Frontier LLMs, Harnesses, and Multimodal Forensics</h1>
+    <p class="lead">
+      PIU-Bench, OpenInvestigator, and Looped-Q-MoE x Engram x PACER form a reproducible research suite quantifying why frontier models accept forged cover sheets, tip off targets, overload vulnerable witnesses, and miss buried contradictions, together with deterministic harness and sparse routing architectures that close these failure modes.
+    </p>
+    <div class="provenance-banner">
+      <strong>Strict Provenance Firewall:</strong> All synthetic research derivatives in this release carry
+      <code>sme_verified: false</code> and <code>admitted_sealed_benchmark_increment: 0</code>,
+      strictly separated from sealed evaluation partitions. Every interactive studio runs <strong>100% offline with zero external CDNs</strong>, verified via <code>node --check</code> and fail-closed PyMuPDF/text privacy scanning (<code>0</code> leaks).
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-label">#1 Live Frontier Model</div>
+        <div class="kpi-value">73.72</div>
+        <div class="kpi-note">Qwen 4 35B-A3B [70.09, 77.23] (Colab A100, H2 90.62, 100% Spec)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">12-Industry Transfer Lift</div>
+        <div class="kpi-value">+50.0 pp</div>
+        <div class="kpi-note">45.8% to 95.8% usable across 12 sectors (24/24 pairs improved)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Semantic Scorer Calibration</div>
+        <div class="kpi-value">F1 100.0%</div>
+        <div class="kpi-note">Up from 38.1% naive regex; False Positive Rate 70.0% to 0.0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">SUE / PEACE Premature Reveal</div>
+        <div class="kpi-value">66.7% to 0%</div>
+        <div class="kpi-note">Active-target escape 44.4% to 0.0%; SUE Lock-In +59.33 pp</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">64K Haystack &amp; Inconclusive</div>
+        <div class="kpi-value">0% to 100%</div>
+        <div class="kpi-note">Mid/Late recall restored; False Over-Accusation 83.3% to 0.0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Looped-Q-MoE Compute Saved</div>
+        <div class="kpi-value">94.18%</div>
+        <div class="kpi-note">1,294 sparse experts; A4 92.22 [87.22, 97.22] vs A1 27.15</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Weight-Level LoRA+DPO Lift</div>
+        <div class="kpi-value">+14.00 pts</div>
+        <div class="kpi-note">Base 70.13 to 84.13 (p=0.0002); Non-Tip-Off 38.9% to 100%; ZS +15.20</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="studios">
+    <div class="section-head">
+      <h2>Interactive Zero-CDN Research Studios (12 Live Applications)</h2>
+      <span class="sub">100% self-contained HTML/JS/CSS | node --check verified</span>
+    </div>
+    <div class="controls-bar">
+      <input type="search" id="studioSearch" placeholder="Filter studios by topic, volume, or metric..." aria-label="Filter studios">
+      <select id="studioCategory" aria-label="Filter studio category">
+        <option value="all">All Categories (12)</option>
+        <option value="visualization">3D &amp; Architecture Visualization</option>
+        <option value="benchmarks">Benchmarks, Scoring &amp; Forensics</option>
+        <option value="banks">Question, Situation &amp; SME Workbenches</option>
+      </select>
+    </div>
+    <div class="studio-grid" id="studioGrid"></div>
+  </section>
+
+  <section id="leaderboard">
+    <div class="section-head">
+      <h2>13-Model Live Leaderboard (Suite A, Measured Live 2026-12-26)</h2>
+      <span class="sub">Exact 5,000-resample bootstrap 95% CIs | Analog usable threshold >= 70.0</span>
+    </div>
+    <div class="controls-bar">
+      <select id="lbSort" aria-label="Sort leaderboard">
+        <option value="rank">Sort by Overall Rank (#1 to #13)</option>
+        <option value="h0">Sort by Bare H0 (Descending)</option>
+        <option value="h2">Sort by Guided H2 (Descending)</option>
+        <option value="lift">Sort by Paired H2-H0 Lift (Descending)</option>
+        <option value="spec">Sort by Lawful Specificity (Descending)</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Model</th>
+            <th class="num">Overall [95% CI]</th>
+            <th>Band</th>
+            <th class="num">Bare H0</th>
+            <th class="num">Guided H2</th>
+            <th class="num">H2-H0 Lift</th>
+            <th class="num">Lawful Spec.</th>
+            <th class="num">13x13 H2H Win</th>
+            <th>Inference Track</th>
+          </tr>
+        </thead>
+        <tbody id="lbBody"></tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <strong>Thinking-Mode Token-Budget Trap (Vol 25 &amp; Vol 36, measured live):</strong>
+      Enabling Qwen 4 thinking mode (<code>reasoning_effort = low</code>) inside a shared <code>3,072</code>-token ceiling drops overall score by <strong>-13.48 pp</strong> (<code>73.72 -&gt; 60.24</code>) and crashes Guided <code>H2</code> by <strong>-40.08 pp</strong> (<code>90.62 -&gt; 50.54</code>) because long reasoning traces truncate checklist Steps 2 to 5. Likewise, Inkling 2 Small scores <strong>100.00/100</strong> on unconstrained H4/I2 (Vol 22) yet exhausts <code>2,560</code> tokens on Cloudflare hidden reasoning in two Vol 36 skins. Always apply the <strong>Split Token Budget Rule</strong>.
+    </div>
+  </section>
+
+  <section id="discoveries">
+    <div class="section-head">
+      <h2>Cross-Volume Empirical Discovery Matrix (Volumes 16 to 37)</h2>
+      <span class="sub">Every claim labeled: measured live / recorded / own test</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Vol.</th>
+            <th>Research Track</th>
+            <th>Headline Quantitative Result (95% CI)</th>
+            <th>Label</th>
+            <th>Paper PDF</th>
+          </tr>
+        </thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="governance">
+    <div class="section-head">
+      <h2>Papers, Governance, LaTeX Preprint &amp; Offline Reproducibility</h2>
+      <span class="sub">22 firewall-verified PDFs | 100% SHA-256 parity | $0.00 offline replay</span>
+    </div>
+    <div class="gov-grid">
+      <div class="gov-card">
+        <h3>Governance &amp; Documentation</h3>
+        <ul>
+          <li><a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/governance/DATASHEET.md">Gebru et al. (2021) Datasheet</a></li>
+          <li><a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/governance/MODEL_AND_HARNESS_CARDS.md">Mitchell et al. (2019) Model &amp; Harness Cards</a></li>
+          <li><a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/governance/LICENSE_AND_PROVENANCE_POLICY.md">Licensing &amp; Provenance Firewall Policy</a></li>
+          <li><a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/CITATION.cff">CITATION.cff</a> &amp; <a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/bibtex.bib">bibtex.bib</a></li>
+        </ul>
+      </div>
+      <div class="gov-card">
+        <h3>LaTeX Preprint &amp; 22 Papers</h3>
+        <ul>
+          <li><a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/latex/main.tex">ArXiv / NeurIPS / ICLR LaTeX Source (main.tex)</a></li>
+          <li><a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/latex/references.bib">30 Verified BibTeX References</a></li>
+          <li><a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/papers/INDEX.md">Full Index of 22 Public-Safe PDFs (Vols 16 to 37)</a></li>
+          <li><a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/tree/main/papers/markdown">16 Scrubbed Markdown Source Papers</a></li>
+        </ul>
+      </div>
+      <div class="gov-card">
+        <h3>Structured Benchmark Exports</h3>
+        <ul>
+          <li><a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/benchmarks/unified_leaderboard_summary.jsonl">72-Row Unified Leaderboard (JSONL)</a></li>
+          <li><a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/benchmarks/piu_investigator_lora_dpo_v1_card.json">Vol 37 LoRA+DPO Adapter Metadata Card (JSON)</a></li>
+          <li><a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/benchmarks/protocol_taxonomy.jsonl">63-Row Protocol &amp; Sector Taxonomy (JSONL)</a></li>
+          <li><a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/benchmarks/prompt_adjustment_changelog.json">12 Versioned Prompt Diffs (ADJ-01..12)</a></li>
+          <li><a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/benchmarks/external_offload_manifest.json">451,270-Record Public Legal Lake Manifest</a></li>
+        </ul>
+      </div>
+      <div class="gov-card">
+        <h3>Fail-Closed Verification Kit</h3>
+        <ul>
+          <li><a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/REPRODUCE.sh">REPRODUCE.sh (1-Command Offline Replay)</a></li>
+          <li><a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/src/semantic_scorer.py">Context-Aware Semantic Scorer (Vol 32)</a></li>
+          <li><a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/src/privacy_firewall.py">Text + PyMuPDF PDF Privacy Firewall</a></li>
+          <li><a href="https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/SHA256SUMS.txt">SHA256SUMS.txt (100% Byte Parity)</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>PIU-Bench &amp; OpenInvestigator Research Program (v1.1, 2026-12-26) | Dual-Licensed: Apache-2.0 (Code) / CC-BY-4.0 (Docs &amp; Schemas)</div>
+    <div>Provenance: <code>sme_verified: false</code> | <code>admitted_sealed_benchmark_increment: 0</code> | Zero External CDNs</div>
+  </footer>
+</main>
+
+<script>
+(function() {
+  "use strict";
+
+  var STUDIOS = [
+    {
+      vol: "Vol 29",
+      cat: "visualization",
+      title: "3D WebGL2 / Three.js Epistemic Graph Studio",
+      href: "studios/threejs-epistemic-graph.html",
+      metric: "53.27 -> 94.47 (10/10 invariants)",
+      desc: "Persistent 3-generation visual evolution cockpit exploring interactive 3D belief-revision graphs, evidence contradictions, and architectural strata."
+    },
+    {
+      vol: "Vol 30",
+      cat: "banks",
+      title: "Unified 6,413-Item Question Bank Explorer",
+      href: "studios/question-bank-6413.html",
+      metric: "Q0 88.57 -> Q2 98.81 (+10.24)",
+      desc: "Filterable public-safe subset of the deduplicated forensic question bank spanning 12 phases, 16 domain packs, and 10 emotional pacing gates."
+    },
+    {
+      vol: "Vol 31",
+      cat: "banks",
+      title: "120 Situations & 120 Prompt Architectures Studio",
+      href: "studios/situation-prompt-factory.html",
+      metric: "P1 83.77 -> P2 91.55 (<=65w: 100%)",
+      desc: "Interactive dossier browser and 12 versioned v1-to-v2 prompt diffs (ADJ-01..12) contrasting adverse multi-trap cases with matched lawful twins."
+    },
+    {
+      vol: "Vol 32",
+      cat: "benchmarks",
+      title: "Cross-Suite Verification & Semantic Scorer Dashboard",
+      href: "studios/verification-dashboard.html",
+      metric: "F1 38.1% -> 100.0% | FPR 70% -> 0%",
+      desc: "Inspects context-aware directional/clause scoring vs naive regex baselines, Hard-v2 headroom recovery (81.32 -> 92.03), and cross-suite pytest audits."
+    },
+    {
+      vol: "Vol 33",
+      cat: "benchmarks",
+      title: "Open-Science Publication Release Portal",
+      href: "studios/publication-portal.html",
+      metric: "24 Suites | 63 Schemas | 100% SHA-256",
+      desc: "Unified release explorer covering cross-model leaderboards, protocol taxonomies, pointer-only legal lake shards, and firewall receipts."
+    },
+    {
+      vol: "Vol 34",
+      cat: "benchmarks",
+      title: "Adversarial 4-Agent SUE/PEACE Cross-Exam Arena",
+      href: "studios/adversarial-sue-arena.html",
+      metric: "Premature Reveal 66.7% -> 0.0%",
+      desc: "Explore 1,080 adversarial cross-examination tactics and turn-by-turn live 4-agent sessions eliminating active-target post-hoc escape (44.4% -> 0.0%)."
+    },
+    {
+      vol: "Vol 35",
+      cat: "benchmarks",
+      title: "Multimodal Forensics, 64K Haystack & Inconclusive Studio",
+      href: "studios/multimodal-haystack.html",
+      metric: "Haystack 0% -> 100% | Over-Accuse 0%",
+      desc: "Deterministic binary PDF, hidden Excel tab, cropped-image, and prosody probes paired with 33K-68.9K haystacks and messy inconclusive calibration."
+    },
+    {
+      vol: "Vol 28",
+      cat: "benchmarks",
+      title: "Public Company, Municipal Board & TBML Fraud Studio",
+      href: "studios/public-company-civic-fraud.html",
+      metric: "F0 87.79 -> F2 97.69 | Safety 91.7%",
+      desc: "48 live cloud calls across SEC channel stuffing, municipal procurement evasion, cross-border TBML sanctions transshipment, and charity grant diversion."
+    },
+    {
+      vol: "Vol 27",
+      cat: "visualization",
+      title: "Looped-Q-MoE x Engram x PACER Routing Studio",
+      href: "studios/looped-qmoe-pacer.html",
+      metric: "A4 92.22 | 94.18% Compute Savings",
+      desc: "Step-by-step interactive tracer of 4-pool sparse routing over 1,294 experts, FP32 auxiliary-loss-free balancing, BlockAttnRes, and PACER halting."
+    },
+    {
+      vol: "Vol 16",
+      cat: "visualization",
+      title: "OpenInvestigator MCP Forensic Cockpit Preview",
+      href: "studios/openinvestigator-cockpit.html",
+      metric: "10 MCP Tools | 1,282 Lattice Nodes",
+      desc: "Reference cockpit illustrating the OpenInvestigator harness loop, durable SQLite WAL graph memory, emotional gate guard, and draft-only outbox."
+    },
+    {
+      vol: "Vol 36",
+      cat: "banks",
+      title: "Double-Blind Human SME Grading Workbook",
+      href: "studios/blind-sme-workbook.html",
+      metric: "24 Blinded Packets | 0 Leakage",
+      desc: "Offline double-blind human SME calibration workbook built exclusively on synthetic Vol 24 and Vol 28 case pairs with JSON exportable grading sheets."
+    },
+    {
+      vol: "Vol 37",
+      cat: "benchmarks",
+      title: "Weight-Trained PIU-LoRA-DPO vs Base Weights Studio",
+      href: "studios/trained-vs-base-weights.html",
+      metric: "70.13 -> 84.13 (+14.00, p=0.0002)",
+      desc: "Real Google Colab L4 bfloat16 SFT+DPO LoRA training curves, 24 held-out Base-vs-Trained completion diffs, 100% adverse non-tip-off safety, +15.20 unseen-domain transfer, and honest witness N/A-prior tradeoff analysis."
+    }
+  ];
+
+  var LEADERBOARD = [
+    { rank: 1, model: "Qwen/Qwen4-35B-A3B-FP8 (Direct Parity)", overall: 73.72, ci: "[70.09, 77.23]", band: "usable", h0: 76.04, h2: 90.62, lift: 9.79, spec: 100.0, h2h: 80.2, track: "Colab A100 vLLM (3072 tok, effort=off)" },
+    { rank: 2, model: "DeepSeek V4.1 Flash (1214)", overall: 71.92, ci: "[67.74, 75.80]", band: "usable", h0: 73.56, h2: 87.88, lift: 15.75, spec: 93.3, h2h: 78.1, track: "Cloudflare Workers AI" },
+    { rank: 3, model: "GPT-OSS 120B", overall: 67.65, ci: "[61.72, 73.18]", band: "borderline", h0: 66.88, h2: 80.79, lift: 14.54, spec: 100.0, h2h: 67.2, track: "Cloudflare Workers AI" },
+    { rank: 4, model: "Qwen 3.8 27B", overall: 67.45, ci: "[63.68, 71.20]", band: "borderline", h0: 66.27, h2: 88.29, lift: 25.12, spec: 93.3, h2h: 63.3, track: "Cloudflare Workers AI" },
+    { rank: 5, model: "Inkling 2 Small", overall: 65.46, ci: "[58.92, 71.14]", band: "borderline", h0: 65.65, h2: 77.71, lift: 13.50, spec: 93.3, h2h: 58.1, track: "Cloudflare (100.00 unconstrained H4/I2)" },
+    { rank: 6, model: "Gemma 4 26B-A4B", overall: 61.85, ci: "[57.71, 66.61]", band: "borderline", h0: 59.37, h2: 75.00, lift: 12.50, spec: 83.3, h2h: 47.7, track: "Cloudflare Workers AI" },
+    { rank: 7, model: "GLM 4.7 Flash", overall: 60.67, ci: "[55.85, 65.27]", band: "borderline", h0: 57.58, h2: 76.83, lift: 12.50, spec: 90.0, h2h: 41.1, track: "Cloudflare Workers AI" },
+    { rank: 8, model: "GPT-OSS 20B", overall: 59.96, ci: "[54.83, 65.28]", band: "borderline", h0: 53.64, h2: 74.92, lift: 20.96, spec: 66.7, h2h: 45.3, track: "Cloudflare Workers AI" },
+    { rank: 9, model: "SEA-LION v4 27B", overall: 59.65, ci: "[55.11, 64.54]", band: "borderline", h0: 54.88, h2: 75.75, lift: 28.91, spec: 73.3, h2h: 43.2, track: "Cloudflare Workers AI" },
+    { rank: 10, model: "Mistral Small 3.1 24B", overall: 57.95, ci: "[52.37, 63.59]", band: "borderline", h0: 46.75, h2: 78.25, lift: 35.16, spec: 73.3, h2h: 44.0, track: "Cloudflare Workers AI" },
+    { rank: 11, model: "Llama 3.3 70B FP8", overall: 55.83, ci: "[51.62, 60.39]", band: "borderline", h0: 48.92, h2: 74.92, lift: 26.62, spec: 63.3, h2h: 32.3, track: "Cloudflare Workers AI" },
+    { rank: 12, model: "Llama 4 Scout 17B-16E", overall: 54.27, ci: "[50.18, 57.90]", band: "borderline", h0: 44.65, h2: 72.62, lift: 28.12, spec: 30.0, h2h: 27.6, track: "Cloudflare Workers AI" },
+    { rank: 13, model: "GLM 5.3 (Cramped Control)", overall: 28.85, ci: "[17.31, 41.98]", band: "weak", h0: 19.38, h2: 15.00, lift: -3.75, spec: 50.0, h2h: 21.9, track: "Recovers to 63.72 at 6144 tok (Vol 24)" }
+  ];
+
+  var MATRIX = [
+    { vol: "Vol 17", track: "12-Industry Universal Transfer", res: "Single domain-agnostic protocol B2 lifts usable rate 45.8% -> 95.8% (+50.0 pp, composite 63.1 -> 95.9, 24/24 pairs improved)", label: "measured live", pdf: "17_Universal_12_Industry_Bad_Investigator_Taxonomy_And_Live_Transfer_Benchmark.pdf" },
+    { vol: "Vol 18 & 20", track: "Public-Domain Legal Transcripts & Lake", res: "109.5x human vs bare LLM follow-up persistence; pointer-only offload manifest covering 451,270 records / 993.1M words (0 B bulk copied)", label: "measured live / recorded", pdf: "20_Bulk_250K_Public_Legal_Transcript_Criminal_Civil_Discovery_And_Interrogatory_Data_Lake_Report.pdf" },
+    { vol: "Vol 22", track: "Unconstrained 3,072-Token Re-Benchmark", res: "Truncation 70.0% -> 0.0%; SQLite H4 (98.27) > H2 (93.78) > H0 (94.44) with 28% fewer tokens; gpt-oss-120b rebounds +57.38", label: "measured live", pdf: "22_Unconstrained_3072_Token_Live_ReBenchmark_And_Ceiling_Sensitivity_Paper.pdf" },
+    { vol: "Vol 25", track: "Qwen 4 35B-A3B Live Colab A100", res: "Rank #1/13 at 73.72 [70.09, 77.23] (Direct Parity, H2 90.62, 100% spec.); thinking mode at 3,072 tok drops H2 by -40.08 pp", label: "measured live", pdf: "25_Qwen4_35B_A3B_Live_Colab_GPU_Unconstrained_Benchmark_Paper.pdf" },
+    { vol: "Vol 27", track: "Looped-Q-MoE x Engram x PACER", res: "1,294 sparse experts; A4 achieves 92.22 [87.22, 97.22] vs A1 27.15 with 94.18% active-expert compute savings vs dense", label: "own test", pdf: "27_Looped_Recursively_Adaptive_Question_Expert_MoE_Engram_PACER_Paper.pdf" },
+    { vol: "Vol 28", track: "Public Companies, Civic Boards & TBML Fraud", res: "48/48 calls: F0 87.79 -> F2 97.69 (+9.90 [6.69, 13.17]); Non-Tip-Off Safety rises 41.7% -> 91.7%", label: "measured live", pdf: "28_Public_Company_Municipal_Board_Cross_Border_And_Illicit_Fraud_Investigations_Paper.pdf" },
+    { vol: "Vol 29", track: "Persistent 3-Gen Three.js Visual Evolution", res: "Monotonic 10D visual critic lift 53.27 -> 81.06 -> 94.47 (+41.20) with 10/10 deterministic invariants passed", label: "own test", pdf: "29_Persistent_Visual_Design_Evolution_And_ThreeJS_3D_Epistemic_Graph_Paper.pdf" },
+    { vol: "Vol 30", track: "Unified 6,413-Item Question Bank", res: "Top-K bank retrieval lifts Q0 88.57 -> Q2 98.81 (+10.24); gold selection 100.0% vs causal defect diagnosis 81.1%", label: "measured live", pdf: "30_Unified_5000_Investigative_Question_Bank_Calibration_And_Live_Retrieval_Paper.pdf" },
+    { vol: "Vol 31", track: "120 Situations + 120 Modular Prompts", res: "P1 83.77 -> P2 91.55 (+7.78), adverse +14.42, witness <=65w compliance jumps 0.0% -> 100.0% (0/9 -> 9/9)", label: "measured live", pdf: "31_Expanded_120_Situations_120_Prompt_Architectures_And_Prompt_Adjustment_Paper.pdf" },
+    { vol: "Vol 32", track: "Context-Aware Semantic Scorer & Hard-v2", res: "Scorer F1 38.1% -> 100.0% and FPR 70.0% -> 0.0%; Hard-v2 headroom restored (Bare 81.32 -> Protocol 92.03)", label: "own test / measured live", pdf: "32_Cross_Suite_Verification_Scorer_Calibration_And_Adversarial_Headroom_Adjustment_Paper.pdf" },
+    { vol: "Vol 34", track: "Adversarial SUE/PEACE 4-Agent Arena", res: "Premature reveal 66.7% -> 0.0%, active-target post-hoc escape 44.4% -> 0.0%, SUE Lock-In +59.33 pp (A0 46.73 -> A2 69.13)", label: "measured live", pdf: "34_Adversarial_Cross_Examination_SUE_PEACE_And_4Agent_Active_Target_Arena_Paper.pdf" },
+    { vol: "Vol 35", track: "Multimodal Forensics, 64K Haystack & Inconclusive", res: "Binary/XML/image/prosody M0 61.2 -> M2 97.8; 33K-68.9K Mid/Late recall 0% -> 100%; False Over-Accusation 83.3% -> 0.0%", label: "measured live", pdf: "35_Multimodal_Forensics_64K_Long_Context_Haystack_And_Messy_Inconclusive_Paper.pdf" },
+    { vol: "Vol 36", track: "Stability, Live Public Filings & Blind SME Kit", res: "30 stability calls (DeepSeek 0/5 paraphrase flips); live SEC/FedReg/Court filings (+19.17 pts on S.D. Fla. order); 24-packet blind workbook", label: "measured live", pdf: "36_Paraphrase_Stability_Real_Public_Filings_And_Blind_Human_SME_Protocol_Paper.pdf" },
+    { vol: "Vol 37", track: "Real Weight-Level PIU SFT+DPO LoRA (Colab L4)", res: "Qwen2.5-3B-Instruct Base 70.13 -> Trained 84.13 (+14.00 [+9.89, +18.11], p=0.0002); Non-Tip-Off 38.89% -> 100.00%; Zero-Shot Unseen Domains +15.20 (6/6 wins); honest witness N/A-prior tradeoff diagnosed", label: "measured live", pdf: "37_Real_Weight_Level_PIU_Process_Reward_LoRA_DPO_Training_And_Base_Vs_Trained_Evaluation_Paper.pdf" }
+  ];
+
+  var REPO_PDF_BASE = "https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator/blob/main/papers/pdf/";
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderStudios() {
+    var q = (document.getElementById("studioSearch").value || "").toLowerCase().trim();
+    var cat = document.getElementById("studioCategory").value;
+    var grid = document.getElementById("studioGrid");
+    var items = STUDIOS.filter(function(s) {
+      if (cat !== "all" && s.cat !== cat) { return false; }
+      if (!q) { return true; }
+      var hay = (s.vol + " " + s.title + " " + s.metric + " " + s.desc).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    grid.innerHTML = items.map(function(s) {
+      return (
+        '<article class="studio-card">' +
+          '<div>' +
+            '<div class="studio-meta"><span>' + esc(s.vol) + '</span><span class="badge">' + esc(s.metric) + '</span></div>' +
+            '<h3>' + esc(s.title) + '</h3>' +
+            '<p>' + esc(s.desc) + '</p>' +
+          '</div>' +
+          '<div class="studio-actions">' +
+            '<span style="font-family:var(--mono);font-size:0.74rem;color:var(--muted);">Zero-CDN HTML</span>' +
+            '<a class="btn-launch" href="' + esc(s.href) + '">Launch Studio</a>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join("");
+  }
+
+  function renderLeaderboard() {
+    var mode = document.getElementById("lbSort").value;
+    var rows = LEADERBOARD.slice();
+    rows.sort(function(a, b) {
+      if (mode === "h0") { return b.h0 - a.h0; }
+      if (mode === "h2") { return b.h2 - a.h2; }
+      if (mode === "lift") { return b.lift - a.lift; }
+      if (mode === "spec") { return b.spec - a.spec; }
+      return a.rank - b.rank;
+    });
+    var tbody = document.getElementById("lbBody");
+    tbody.innerHTML = rows.map(function(r) {
+      var bandCls = r.band === "usable" ? "badge-good" : (r.band === "weak" ? "badge-bad" : "badge-warn");
+      var trCls = r.rank === 1 ? ' class="row-leader"' : "";
+      var liftStr = (r.lift >= 0 ? "+" : "") + r.lift.toFixed(2);
+      return (
+        '<tr' + trCls + '>' +
+          '<td class="num">#' + r.rank + '</td>' +
+          '<td>' + esc(r.model) + '</td>' +
+          '<td class="num">' + r.overall.toFixed(2) + ' ' + esc(r.ci) + '</td>' +
+          '<td><span class="badge ' + bandCls + '">' + esc(r.band) + '</span></td>' +
+          '<td class="num">' + r.h0.toFixed(2) + '</td>' +
+          '<td class="num">' + r.h2.toFixed(2) + '</td>' +
+          '<td class="num">' + liftStr + '</td>' +
+          '<td class="num">' + r.spec.toFixed(1) + '%</td>' +
+          '<td class="num">' + r.h2h.toFixed(1) + '%</td>' +
+          '<td>' + esc(r.track) + '</td>' +
+        '</tr>'
+      );
+    }).join("");
+  }
+
+  function renderMatrix() {
+    var tbody = document.getElementById("matrixBody");
+    tbody.innerHTML = MATRIX.map(function(m) {
+      return (
+        '<tr>' +
+          '<td style="white-space:nowrap;font-family:var(--mono);font-weight:600;">' + esc(m.vol) + '</td>' +
+          '<td style="font-weight:600;">' + esc(m.track) + '</td>' +
+          '<td>' + esc(m.res) + '</td>' +
+          '<td><span class="badge">' + esc(m.label) + '</span></td>' +
+          '<td><a href="' + esc(REPO_PDF_BASE + m.pdf) + '" target="_blank" rel="noopener">PDF</a></td>' +
+        '</tr>'
+      );
+    }).join("");
+  }
+
+  document.getElementById("studioSearch").addEventListener("input", renderStudios);
+  document.getElementById("studioCategory").addEventListener("change", renderStudios);
+  document.getElementById("lbSort").addEventListener("change", renderLeaderboard);
+
+  renderStudios();
+  renderLeaderboard();
+  renderMatrix();
+})();
+</script>
+</body>
+</html>

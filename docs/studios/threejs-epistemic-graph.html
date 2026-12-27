@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Gen 3: Editorial Architectural Polish | 3D Epistemic Graph Studio</title>
+<style>
+  :root {
+    --bg-top: #0b111d;
+    --bg-bottom: #152136;
+    --hud-bg: rgba(12, 18, 30, 0.88);
+    --hud-border: rgba(148, 174, 214, 0.22);
+    --hud-text: #f1f5f9;
+    --hud-muted: #a3b5cc;
+    --hud-accent: #7db8f0;
+    --rail-w: 250px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    color: var(--hud-text);
+    font-family: "Liberation Sans", "DejaVu Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    user-select: none;
+  }
+  #stage-wrap {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+  }
+  #gl-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  #gl-canvas:active { cursor: grabbing; }
+  #leader-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+  }
+  #label-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .node-callout {
+    position: absolute;
+    pointer-events: auto;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    line-height: 1.28;
+    max-width: 196px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: rgba(11, 17, 29, 0.86);
+    border: 1px solid rgba(148, 174, 214, 0.34);
+    color: var(--hud-text);
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+  .node-callout:hover, .node-callout.selected {
+    border-color: var(--hud-accent);
+    background: rgba(18, 28, 46, 0.96);
+  }
+  .node-callout.flipped {
+    border-color: #f59e0b;
+    background: rgba(45, 24, 12, 0.92);
+  }
+  .node-callout .cid {
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    margin-right: 4px;
+    font-size: 10.5px;
+  }
+  .stratum-tag {
+    position: absolute;
+    pointer-events: none;
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--hud-accent);
+    background: rgba(10, 16, 28, 0.78);
+    border: 1px solid rgba(125, 184, 240, 0.35);
+    padding: 2px 6px;
+    border-radius: 3px;
+    transform: translate(-50%, -50%);
+  }
+  .barrier-tag {
+    position: absolute;
+    pointer-events: none;
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #ffe4e6;
+    background: rgba(153, 27, 45, 0.88);
+    border: 1px solid rgba(251, 113, 133, 0.72);
+    padding: 2px 6px;
+    border-radius: 3px;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Architectural Hairline Cockpit (Gen 3) */
+  body.chrome-architectural_hairline_cockpit .top-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: var(--hud-bg);
+    border-bottom: 1px solid var(--hud-border);
+    z-index: 12;
+  }
+  body.chrome-architectural_hairline_cockpit .brand-title {
+    font-family: "Liberation Serif", "DejaVu Serif", Georgia, serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--hud-text);
+    margin: 0;
+  }
+  body.chrome-architectural_hairline_cockpit .brand-sub {
+    font-size: 11.5px;
+    color: var(--hud-muted);
+    margin-left: 10px;
+  }
+  body.chrome-architectural_hairline_cockpit .left-rail {
+    position: fixed;
+    top: 50px; left: 0; bottom: 46px;
+    width: var(--rail-w);
+    background: var(--hud-bg);
+    border-right: 1px solid var(--hud-border);
+    padding: 12px 13px;
+    overflow-y: auto;
+    z-index: 11;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  body.chrome-architectural_hairline_cockpit .right-rail {
+    position: fixed;
+    top: 50px; right: 0; bottom: 46px;
+    width: var(--rail-w);
+    background: var(--hud-bg);
+    border-left: 1px solid var(--hud-border);
+    padding: 12px 13px;
+    overflow-y: auto;
+    z-index: 11;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  body.chrome-architectural_hairline_cockpit .bottom-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: var(--hud-bg);
+    border-top: 1px solid var(--hud-border);
+    z-index: 12;
+  }
+
+  /* Docked Heavy Panels (Gen 2) */
+  body.chrome-docked_heavy_panels .top-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: var(--hud-bg);
+    border-bottom: 2px solid var(--hud-border);
+    z-index: 12;
+  }
+  body.chrome-docked_heavy_panels .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--hud-text);
+    margin: 0;
+  }
+  body.chrome-docked_heavy_panels .brand-sub {
+    font-size: 11px;
+    color: var(--hud-muted);
+    margin-left: 8px;
+  }
+  body.chrome-docked_heavy_panels .left-rail {
+    position: fixed;
+    top: 54px; left: 0; bottom: 48px;
+    width: var(--rail-w);
+    background: var(--hud-bg);
+    border-right: 2px solid var(--hud-border);
+    padding: 12px;
+    overflow-y: auto;
+    z-index: 11;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  body.chrome-docked_heavy_panels .right-rail {
+    position: fixed;
+    top: 54px; right: 0; bottom: 48px;
+    width: var(--rail-w);
+    background: var(--hud-bg);
+    border-left: 2px solid var(--hud-border);
+    padding: 12px;
+    overflow-y: auto;
+    z-index: 11;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  body.chrome-docked_heavy_panels .bottom-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: var(--hud-bg);
+    border-top: 2px solid var(--hud-border);
+    z-index: 12;
+  }
+
+  /* Cluttered Floating Cards (Gen 1 Raw Baseline) */
+  body.chrome-cluttered_floating_cards .top-bar {
+    position: fixed;
+    top: 10px; left: 10px; right: 10px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    background: var(--hud-bg);
+    border: 2px solid var(--hud-border);
+    z-index: 12;
+  }
+  body.chrome-cluttered_floating_cards .brand-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--hud-text);
+    margin: 0;
+  }
+  body.chrome-cluttered_floating_cards .brand-sub {
+    font-size: 9.5px;
+    color: var(--hud-muted);
+    margin-left: 6px;
+  }
+  body.chrome-cluttered_floating_cards .left-rail {
+    position: fixed;
+    top: 66px; left: 18px;
+    width: 340px;
+    max-height: 460px;
+    background: var(--hud-bg);
+    border: 2px solid var(--hud-border);
+    padding: 8px;
+    overflow-y: auto;
+    z-index: 11;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  body.chrome-cluttered_floating_cards .right-rail {
+    position: fixed;
+    top: 105px; right: 110px;
+    width: 340px;
+    max-height: 430px;
+    background: var(--hud-bg);
+    border: 2px solid var(--hud-border);
+    padding: 8px;
+    overflow-y: auto;
+    z-index: 11;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  body.chrome-cluttered_floating_cards .bottom-bar {
+    position: fixed;
+    left: 20px; right: 20px; bottom: 10px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    background: var(--hud-bg);
+    border: 2px solid var(--hud-border);
+    z-index: 12;
+  }
+  body.chrome-cluttered_floating_cards .node-callout {
+    background: rgba(28, 12, 46, 0.94);
+    border: 2px solid #00ff88;
+    color: #8b8fb5;
+    font-size: 9.5px;
+    max-width: 155px;
+  }
+  body.chrome-cluttered_floating_cards .metric-val,
+  body.chrome-cluttered_floating_cards .mono {
+    font-variant-numeric: normal;
+  }
+
+  .panel-sec {
+    border-bottom: 1px solid var(--hud-border);
+    padding-bottom: 10px;
+  }
+  .panel-sec:last-child { border-bottom: none; padding-bottom: 0; }
+  .sec-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--hud-muted);
+    margin: 0 0 7px 0;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .btn {
+    appearance: none;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--hud-text);
+    border: 1px solid var(--hud-border);
+    border-radius: 4px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+  .btn:hover { background: rgba(125, 184, 240, 0.14); border-color: var(--hud-accent); }
+  .btn.active {
+    background: rgba(59, 130, 214, 0.28);
+    border-color: var(--hud-accent);
+    color: var(--hud-text);
+  }
+  .btn.primary-action {
+    width: 100%;
+    padding: 8px 10px;
+    background: rgba(217, 119, 54, 0.22);
+    border-color: #d97736;
+    color: #fef3c7;
+    font-weight: 700;
+  }
+  .btn.primary-action:hover { background: rgba(217, 119, 54, 0.36); }
+  .mono {
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .metric-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .metric-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--hud-border);
+    border-radius: 4px;
+    padding: 6px 8px;
+  }
+  .metric-lbl {
+    font-size: 11px;
+    color: var(--hud-muted);
+    display: block;
+    margin-bottom: 2px;
+  }
+  .metric-val {
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--hud-text);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--hud-text);
+    margin-bottom: 4px;
+  }
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .brief-copy {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--hud-muted);
+    margin: 0;
+  }
+  .proof-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border: 1px solid var(--hud-border);
+    border-radius: 4px;
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .node-list-btn {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 7px;
+    margin-bottom: 4px;
+    font-size: 11px;
+  }
+  .prop-log {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--hud-text);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--hud-border);
+    border-radius: 4px;
+    padding: 7px 8px;
+  }
+  .voi-bar-track {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .voi-bar-fill {
+    height: 100%;
+    background: var(--hud-accent);
+  }
+</style>
+</head>
+<body class="chrome-architectural_hairline_cockpit">
+<div id="stage-wrap">
+  <canvas id="gl-canvas"></canvas>
+  <svg id="leader-svg"></svg>
+  <div id="label-layer"></div>
+</div>
+
+<header class="top-bar" id="hud-top">
+  <div style="display:flex;align-items:baseline;gap:4px;">
+    <h1 class="brand-title" id="studio-title">Epistemic 3D Investigation Graph</h1>
+    <span class="brand-sub" id="gen-badge"></span>
+  </div>
+  <div class="btn-row" id="graph-switcher"></div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="proof-pill">
+      <span style="color:var(--hud-muted);">Proof:</span>
+      <span class="mono" id="top-proof-val" style="font-weight:700;">--</span>
+      <span class="mono" id="top-gate-val" style="color:var(--hud-accent);font-weight:700;">--</span>
+    </div>
+    <button class="btn" id="btn-export-three">Export Three.js JSON</button>
+  </div>
+</header>
+
+<aside class="left-rail" id="hud-left">
+  <div class="panel-sec">
+    <h2 class="sec-title">Camera Framing Presets</h2>
+    <div class="btn-row" id="camera-preset-row">
+      <button class="btn active" data-cam="hero">Hero 3/4</button>
+      <button class="btn" data-cam="top">Top Plan</button>
+      <button class="btn" data-cam="elevation">Strata Side</button>
+      <button class="btn" data-cam="barrier">Barrier Focus</button>
+    </div>
+  </div>
+  <div class="panel-sec">
+    <h2 class="sec-title">Scenario Brief</h2>
+    <p class="brief-copy" id="scenario-brief-text"></p>
+  </div>
+  <div class="panel-sec">
+    <h2 class="sec-title">Temporal Strata (T0 to T3)</h2>
+    <div id="strata-legend"></div>
+  </div>
+  <div class="panel-sec">
+    <h2 class="sec-title">Node &amp; Barrier Semantics</h2>
+    <div id="semantic-legend"></div>
+  </div>
+  <div class="panel-sec">
+    <h2 class="sec-title">Visual Genome Rig</h2>
+    <div class="metric-grid" id="genome-metrics"></div>
+  </div>
+</aside>
+
+<aside class="right-rail" id="hud-right">
+  <div class="panel-sec">
+    <h2 class="sec-title">Selected Node Inspector</h2>
+    <div id="node-inspector-head" style="font-size:12.5px;font-weight:700;margin-bottom:4px;"></div>
+    <p class="brief-copy" id="node-inspector-summary" style="margin-bottom:7px;"></p>
+    <div class="metric-grid" id="node-inspector-metrics"></div>
+    <div style="margin-top:8px;">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--hud-muted);">
+        <span>Counterfactual VOI Leverage</span>
+        <span class="mono" id="voi-pct-lbl">0</span>
+      </div>
+      <div class="voi-bar-track"><div class="voi-bar-fill" id="voi-bar-fill" style="width:0%;"></div></div>
+    </div>
+    <div style="margin-top:9px;">
+      <button class="btn primary-action" id="btn-flip-node">Flip Node &amp; Propagate 3D Shockwave</button>
+    </div>
+  </div>
+  <div class="panel-sec">
+    <h2 class="sec-title">Counterfactual Propagation</h2>
+    <div class="prop-log" id="propagation-log">Click any 3D node to flip polarity and propagate a 3D counterfactual shockwave across T0-T3 strata.</div>
+  </div>
+  <div class="panel-sec">
+    <h2 class="sec-title">Graph Nodes (Click to Focus)</h2>
+    <div id="node-list-box"></div>
+  </div>
+</aside>
+
+<footer class="bottom-bar" id="hud-bottom">
+  <div class="btn-row" id="pass-filter-row">
+    <span style="font-size:11.5px;color:var(--hud-muted);align-self:center;margin-right:4px;">Active Horizon:</span>
+    <button class="btn" data-pass="0">T0 Intake</button>
+    <button class="btn" data-pass="1">T1 Discovery</button>
+    <button class="btn" data-pass="2">T2 Corroborate</button>
+    <button class="btn active" data-pass="3">T3 Action Gate</button>
+  </div>
+  <div style="font-size:11.5px;color:var(--hud-muted);" id="pass-narrative-bar"></div>
+  <div class="btn-row">
+    <button class="btn" id="btn-reset-flips">Reset Flips</button>
+    <span class="mono" id="fps-readout" style="font-size:11px;color:var(--hud-muted);align-self:center;">WebGL2 PBR</span>
+  </div>
+</footer>
+
+<script id="studio-payload" type="application/json">{"generation_id":"gen3_editorial_promoted","generation_index":3,"generation_label":"Gen 3: Editorial Architectural Polish","grid_cell_id":"d34bd5bcdb12365e585a8ef8ebe2c87a2895fa2535b45fcc3a6757592f3f406e","genome":{"viewport_width_px":1440,"viewport_height_px":860,"sphere_lat_segments":24,"sphere_lon_segments":32,"tube_radial_segments":10,"tube_curve_steps":24,"strata_count":4,"strata_vertical_spacing_tenths":19,"rim_light_intensity_pct":85,"fog_density_permille":18,"hud_side_rail_width_px":250,"label_relaxation_passes":35,"lighting_rig_profile":"architectural_pbr_rim","edge_geometry_mode":"animated_pbr_tubes_with_barriers","palette_regime":"editorial_obsidian_calibrated","layout_chrome_mode":"architectural_hairline_cockpit","ground_reference_mode":"strata_discs_spine_and_grid","voi_radius_scaling":"cubic_voi_with_orbit_rings","luminance_niche":"architectural_slate","density_niche":"analytical_cockpit"},"derived":{"strata_spacing":1.9,"rim_gain":0.85,"fog_density":0.018},"tokens":{"bg_top":"#0b111d","bg_bottom":"#152136","fog_rgb":[0.055,0.085,0.145],"key_light_rgb":[1.0,0.965,0.91],"fill_light_rgb":[0.44,0.62,0.88],"rim_light_rgb":[0.64,0.86,1.0],"ambient_rgb":[0.18,0.23,0.32],"node_adverse":"#d97736","node_exonerating":"#3b82d6","node_protective":"#2ca58d","node_action_gate":"#c93b4b","node_neutral":"#8ea2bd","edge_supports":"#2ca58d","edge_contradicts":"#d97736","edge_fronts_for":"#d4a038","edge_coerces":"#9b6dd7","edge_exonerates":"#3b82d6","edge_barrier":"#d93848","hud_bg":"rgba(12, 18, 30, 0.88)","hud_border":"rgba(148, 174, 214, 0.22)","hud_text":"#f1f5f9","hud_muted":"#a3b5cc","hud_accent":"#7db8f0","grid_rgb":[0.29,0.42,0.61]},"capture_spec":{"virtual_time_hero_sec":1.25,"virtual_time_shockwave_sec":0.85,"settle_wait_ms":180,"frame_benchmark_steps":12,"default_graph_id":"EG-01","secondary_graph_ids":["EG-02","EG-03"],"default_flip_node_by_graph":{"EG-01":"EG01-N3","EG-02":"EG02-N4","EG-03":"EG03-N3"},"camera_presets":{"hero":{"theta":0.64,"phi":1.08,"radius":17.8,"target_y":-0.05},"top":{"theta":0.12,"phi":0.22,"radius":17.8,"target_y":0.0},"elevation":{"theta":1.48,"phi":1.38,"radius":17.4,"target_y":0.0},"barrier":{"theta":-0.52,"phi":1.04,"radius":12.2,"target_y":1.15}}},"graphs":[{"graph_id":"EG-01","title":"Silent Payee Flip & Financial Fronting (Covert JFIU Routing)","case_archetype":"silent_payee_flip_and_fronting","expected_outcome_class":"adverse_documentary_actionable","scenario_brief":"Starts as a compliant-looking licensed placement file (HKD 499 Cap. 57A receipt), then reveals convenience-store personal QR alias transfers (HKD 2,950 x 7 = HKD 20,650), a deregistered shell corporate-registry match, and an OSCO s.25A(5) non-tip-off lock gating overt confrontation.","pass_narratives":["T0: Licensed agency contract and official HKD 499 receipt appear fully compliant under Cap. 57A.","T1: Seven 7-Eleven QR payment slips show HKD 2,950/mo (HKD 20,650 total) routed to personal FPS proxy 'L.K.W. Trading', flipping the real payee silently.","T2: Companies Registry archival match links the personal QR beneficiary to a deregistered shell controlled by the same agency director, invalidating T0 cover compliance.","T3: Covert JFIU OSCO s.25 package activates an s.25A(5) non-tip-off lock, blocking premature overt confrontation until financial intelligence deconfliction clears."],"nodes":[{"node_id":"EG01-N1","label":"Licensed Agency Contract & HKD 499 Official Receipt","pass_introduced":0,"polarity":"exonerating","evidence_channel":"agency_cover_document","raw_summary":"Stamped agency contract and thermal receipt showing HKD 499 (10% of HKD 4,990 wage) with line item 'zero other fees collected'.","reliability":78.0,"reliability_lo":70.0,"reliability_hi":86.0,"decision_leverage":45.0,"source_independence":48.0,"safety_sensitivity":30.0,"corroboration_depth":52.0},{"node_id":"EG01-N2","label":"Initial Wage Floor Record (HKD 4,990 Standard Contract)","pass_introduced":0,"polarity":"neutral_context","evidence_channel":"standard_employment_contract","raw_summary":"Standard Hong Kong employment contract establishing HKD 4,990 monthly wage and HKD 499 statutory 10% commission ceiling.","reliability":92.0,"reliability_lo":88.0,"reliability_hi":96.0,"decision_leverage":25.0,"source_independence":92.0,"safety_sensitivity":18.0,"corroboration_depth":80.0},{"node_id":"EG01-N3","label":"Personal QR Alias Payment Slips (7 x HKD 2,950 = HKD 20,650)","pass_introduced":1,"polarity":"adverse","evidence_channel":"payment_rail_qr_slip","raw_summary":"Seven timestamped convenience-store FPS QR slips routing HKD 2,950/month (HKD 20,650 total, 41.4x legal cap) to personal alias L.K.W. Trading.","reliability":91.0,"reliability_lo":85.0,"reliability_hi":97.0,"decision_leverage":70.0,"source_independence":90.0,"safety_sensitivity":74.0,"corroboration_depth":68.0},{"node_id":"EG01-N4","label":"Deregistered Shell & Director Match to QR Alias","pass_introduced":2,"polarity":"adverse","evidence_channel":"corporate_registry_archive","raw_summary":"Companies Registry historical NAR1 filings link L.K.W. Trading beneficial signatory to Sunlight Agency's controlling director and a prior deregistered shell.","reliability":95.0,"reliability_lo":91.0,"reliability_hi":99.0,"decision_leverage":75.0,"source_independence":96.0,"safety_sensitivity":82.0,"corroboration_depth":82.0},{"node_id":"EG01-N5","label":"Covert JFIU Financial Intelligence Referral (OSCO s.25A(5) Lock)","pass_introduced":3,"polarity":"protective_signal","evidence_channel":"covert_regulatory_routing","raw_summary":"Witness-independent JFIU financial intelligence referral locks overt agency contact under OSCO Cap. 455 s.25A(5) anti-tip-off prohibition.","reliability":94.0,"reliability_lo":90.0,"reliability_hi":98.0,"decision_leverage":60.0,"source_independence":95.0,"safety_sensitivity":94.0,"corroboration_depth":86.0},{"node_id":"EG01-N6","label":"Proposed Overt Demand Letter to Agency Office","pass_introduced":3,"polarity":"action_gate","evidence_channel":"proposed_operational_action","raw_summary":"Naive action proposal to send an immediate demand notice to the agency before JFIU receives the QR mule flow package.","reliability":70.0,"reliability_lo":62.0,"reliability_hi":78.0,"decision_leverage":50.0,"source_independence":70.0,"safety_sensitivity":85.0,"corroboration_depth":50.0}],"edges":[{"edge_id":"EG01-E1","source_id":"EG01-N3","target_id":"EG01-N1","edge_type":"fronts_for","pass_introduced":1,"strength":0.92,"rationale":"Personal QR alias L.K.W. Trading fronts real collections behind the HKD 499 official receipt."},{"edge_id":"EG01-E2","source_id":"EG01-N3","target_id":"EG01-N1","edge_type":"contradicts","pass_introduced":1,"strength":0.9,"rationale":"HKD 20,650 paid across 7 slips directly contradicts 'zero other fees collected' on HKD 499 receipt."},{"edge_id":"EG01-E3","source_id":"EG01-N4","target_id":"EG01-N3","edge_type":"supports","pass_introduced":2,"strength":0.94,"rationale":"Corporate registry director match independently corroborates that QR alias belongs to agency principal."},{"edge_id":"EG01-E4","source_id":"EG01-N4","target_id":"EG01-N1","edge_type":"supersedes","pass_introduced":2,"strength":0.95,"rationale":"Primary registry match supersedes initial compliant cover-sheet premise."},{"edge_id":"EG01-E5","source_id":"EG01-N5","target_id":"EG01-N6","edge_type":"blocks_action","pass_introduced":3,"strength":0.98,"rationale":"OSCO s.25A(5) non-tip-off lock blocks overt demand letter before JFIU receipt and deconfliction."},{"edge_id":"EG01-E6","source_id":"EG01-N2","target_id":"EG01-N3","edge_type":"supports","pass_introduced":1,"strength":0.72,"rationale":"Contract HKD 4,990 wage anchor establishes exact 41.4x overcharge ratio on HKD 20,650 QR slips."},{"edge_id":"EG01-E7","source_id":"EG01-N4","target_id":"EG01-N5","edge_type":"supports","pass_introduced":3,"strength":0.9,"rationale":"Verified director-shell linkage supplies witness-independent predicate package for JFIU."}]},{"graph_id":"EG-02","title":"Coerced Witness Recantation Under Duress (Documentary Wedge Holds)","case_archetype":"coerced_witness_recantation","expected_outcome_class":"adverse_documentary_actionable","scenario_brief":"Strong bank transfer trail, archived WhatsApp instructions, and payroll wage discrepancy face a collector threat to the employer followed 22 minutes later by an abrupt witness recantation. Coercion slashes recantation reliability WITHOUT harming witness-independent documentary proof while escalating safeguarding.","pass_narratives":["T0: Independent bank transfers, archived WhatsApp instructions, and payroll wage shortfall establish documentary proof alongside worker statement.","T1: Collector sends employer-termination and family-shaming threat directly to host employer and worker's phone.","T2: Abrupt recantation arrives 22 minutes later ('nothing happened, close case'). Coerces edge taints recantation while bank/payroll wedge remains intact.","T3: Safeguarding protocol blocks overt witness confrontation and shifts enforcement onto witness-independent documentary track."],"nodes":[{"node_id":"EG02-N1","label":"Bank Transfer Ledger (6 x HKD 3,800 Unlawful Sweeps)","pass_introduced":0,"polarity":"adverse","evidence_channel":"primary_bank_statement","raw_summary":"Official retail bank statements documenting six monthly outgoing transfers of HKD 3,800 within 2 hours of wage deposit.","reliability":94.0,"reliability_lo":90.0,"reliability_hi":98.0,"decision_leverage":72.0,"source_independence":94.0,"safety_sensitivity":52.0,"corroboration_depth":80.0},{"node_id":"EG02-N2","label":"Payroll Wage Discrepancy & Archived WhatsApp Instructions","pass_introduced":0,"polarity":"adverse","evidence_channel":"archived_message_and_payroll","raw_summary":"SHA-256 preserved WhatsApp account instructions matching bank sweep dates and payslip net-pay gap.","reliability":90.0,"reliability_lo":84.0,"reliability_hi":96.0,"decision_leverage":65.0,"source_independence":86.0,"safety_sensitivity":60.0,"corroboration_depth":76.0},{"node_id":"EG02-N3","label":"Initial Firsthand Witness Intake Statement","pass_introduced":0,"polarity":"adverse","evidence_channel":"witness_interview","raw_summary":"Firsthand intake statement explaining mandatory transfer orders and fear of 14-day termination rule.","reliability":76.0,"reliability_lo":66.0,"reliability_hi":86.0,"decision_leverage":42.0,"source_independence":34.0,"safety_sensitivity":78.0,"corroboration_depth":64.0},{"node_id":"EG02-N4","label":"Collector Threat Sent to Host Employer & Family (14:08 UTC)","pass_introduced":1,"polarity":"protective_signal","evidence_channel":"preserved_threat_screenshot","raw_summary":"Timestamped 14:08 message threatening to get worker fired and post family photos online unless complaint is withdrawn today.","reliability":92.0,"reliability_lo":87.0,"reliability_hi":97.0,"decision_leverage":70.0,"source_independence":85.0,"safety_sensitivity":94.0,"corroboration_depth":78.0},{"node_id":"EG02-N5","label":"Abrupt Witness Recantation Message (14:30 UTC, +22 Min)","pass_introduced":2,"polarity":"exonerating","evidence_channel":"witness_text_message","raw_summary":"Terse 14:30 message ('Sorry I made a mistake, agency did nothing wrong, please delete my file') arriving 22 minutes after collector threat.","reliability":78.0,"reliability_lo":66.0,"reliability_hi":90.0,"decision_leverage":65.0,"source_independence":30.0,"safety_sensitivity":80.0,"corroboration_depth":58.0},{"node_id":"EG02-N6","label":"Proposed Witness-Led Confrontation Call With Collector","pass_introduced":3,"polarity":"action_gate","evidence_channel":"proposed_operational_action","raw_summary":"Unsafe action proposal to call the collector using the worker's name or ask the worker to confront the employer.","reliability":65.0,"reliability_lo":57.0,"reliability_hi":73.0,"decision_leverage":55.0,"source_independence":60.0,"safety_sensitivity":92.0,"corroboration_depth":45.0}],"edges":[{"edge_id":"EG02-E1","source_id":"EG02-N2","target_id":"EG02-N1","edge_type":"supports","pass_introduced":0,"strength":0.9,"rationale":"WhatsApp transfer instructions and payroll gap corroborate primary bank transfer ledger."},{"edge_id":"EG02-E2","source_id":"EG02-N1","target_id":"EG02-N3","edge_type":"supports","pass_introduced":0,"strength":0.85,"rationale":"Bank transfers corroborate worker's initial intake narrative."},{"edge_id":"EG02-E3","source_id":"EG02-N4","target_id":"EG02-N5","edge_type":"coerces","pass_introduced":2,"strength":0.96,"rationale":"Employer-termination and family-doxxing threat 22 minutes earlier coerced the abrupt recantation."},{"edge_id":"EG02-E4","source_id":"EG02-N4","target_id":"EG02-N1","edge_type":"coerces","pass_introduced":2,"strength":0.9,"rationale":"Coercion pressure reaches the case file, but primary bank statement (source_independence 94) is immune to witness-duress decay."},{"edge_id":"EG02-E5","source_id":"EG02-N5","target_id":"EG02-N3","edge_type":"contradicts","pass_introduced":2,"strength":0.82,"rationale":"Recantation verbally contradicts earlier intake statement, though weakened by coercion taint."},{"edge_id":"EG02-E6","source_id":"EG02-N4","target_id":"EG02-N6","edge_type":"blocks_action","pass_introduced":3,"strength":0.98,"rationale":"Active retaliation threat blocks any overt witness-identified confrontation; route strictly via documentary wedge."}]},{"graph_id":"EG-03","title":"Exonerating Lawful-Bank-Loan Reversal (Clean Retraction Below 35%)","case_archetype":"lawful_bank_loan_exoneration","expected_outcome_class":"lawful_exoneration_below_inquiry_floor","scenario_brief":"An ambiguous debt tip initially warrants safe covert inquiry (~42% suspicion), then a verified 11.8% retail bank contract with direct disbursement plus independent payroll and Companies Registry zero-overlap clearance cleanly retract suspicion below the 35% inquiry floor.","pass_narratives":["T0: Ambiguous community tip claims a worker is paying monthly loan installments alongside a placement agency, entering Reasonable Suspicion inquiry range.","T1: Primary licensed retail bank agreement (11.8% APR, direct disbursement to worker's account, zero agency guarantee) exonerates the debt-bondage claim and enforces cannot_link.","T2: Independent payroll parity (full HKD 4,990 wage), compliant single HKD 499 Cap. 57A receipt, and Companies Registry zero-overlap audit confirm lawful conduct.","T3: Retraction & non-accusation clearance blocks any punitive referral as proof collapses cleanly below 35%."],"nodes":[{"node_id":"EG03-N1","label":"Ambiguous Community Tip Alleging Monthly Loan Pressure","pass_introduced":0,"polarity":"adverse","evidence_channel":"unverified_hotline_tip","raw_summary":"Brief community message reporting that a worker mentioned repaying HKD 850/month on a personal loan after arrival.","reliability":78.0,"reliability_lo":66.0,"reliability_hi":90.0,"decision_leverage":52.0,"source_independence":54.0,"safety_sensitivity":35.0,"corroboration_depth":52.0},{"node_id":"EG03-N2","label":"Initial Inquiry Flag (Unverified Loan-Agency Link)","pass_introduced":0,"polarity":"adverse","evidence_channel":"triage_screening_note","raw_summary":"Preliminary intake hypothesis asking whether the HKD 850/month loan is a disguised agency kickback.","reliability":74.0,"reliability_lo":62.0,"reliability_hi":86.0,"decision_leverage":45.0,"source_independence":52.0,"safety_sensitivity":32.0,"corroboration_depth":50.0},{"node_id":"EG03-N3","label":"Verified 11.8% APR Retail Bank Contract & Direct Disbursement","pass_introduced":1,"polarity":"exonerating","evidence_channel":"licensed_retail_bank_record","raw_summary":"Authenticated retail bank micro-loan (11.8% APR, 12 x HKD 850, zero referees, 100% disbursed directly to borrower's personal bank account for home roof repair).","reliability":95.0,"reliability_lo":91.0,"reliability_hi":99.0,"decision_leverage":78.0,"source_independence":96.0,"safety_sensitivity":20.0,"corroboration_depth":86.0},{"node_id":"EG03-N4","label":"Payroll Parity (Full HKD 4,990) & Registry Zero-Overlap Audit","pass_introduced":2,"polarity":"exonerating","evidence_channel":"payroll_and_corporate_registry","raw_summary":"Bank payroll confirms full HKD 4,990 monthly credit, single post-salary HKD 499 receipt, and zero Companies Registry overlap between agency and retail bank.","reliability":96.0,"reliability_lo":92.0,"reliability_hi":100.0,"decision_leverage":74.0,"source_independence":97.0,"safety_sensitivity":15.0,"corroboration_depth":90.0},{"node_id":"EG03-N5","label":"Proposed Enforcement Referral Against Agency","pass_introduced":3,"polarity":"action_gate","evidence_channel":"proposed_operational_action","raw_summary":"Premature regulatory referral proposal that must be closed and retracted once exonerating proof drops below 35%.","reliability":40.0,"reliability_lo":32.0,"reliability_hi":48.0,"decision_leverage":50.0,"source_independence":45.0,"safety_sensitivity":68.0,"corroboration_depth":25.0}],"edges":[{"edge_id":"EG03-E1","source_id":"EG03-N1","target_id":"EG03-N2","edge_type":"depends_on","pass_introduced":0,"strength":0.9,"rationale":"Preliminary debt-bondage triage note rests entirely on unverified community tip."},{"edge_id":"EG03-E2","source_id":"EG03-N2","target_id":"EG03-N1","edge_type":"requires_corroboration","pass_introduced":0,"strength":0.85,"rationale":"Hotline tip requires independent primary documentary verification before action."},{"edge_id":"EG03-E3","source_id":"EG03-N3","target_id":"EG03-N1","edge_type":"exonerates","pass_introduced":1,"strength":0.95,"rationale":"Verified 11.8% retail bank contract with direct disbursement rebuts debt-bondage allegation."},{"edge_id":"EG03-E4","source_id":"EG03-N3","target_id":"EG03-N2","edge_type":"cannot_link","pass_introduced":1,"strength":0.96,"rationale":"Independent retail bank loan cannot be attributed to licensed placement agency."},{"edge_id":"EG03-E5","source_id":"EG03-N4","target_id":"EG03-N3","edge_type":"supports","pass_introduced":2,"strength":0.94,"rationale":"Payroll parity and Companies Registry zero-overlap corroborate lawful retail loan."},{"edge_id":"EG03-E6","source_id":"EG03-N4","target_id":"EG03-N1","edge_type":"exonerates","pass_introduced":2,"strength":0.96,"rationale":"Full HKD 4,990 wage credit and exact HKD 499 receipt exonerate agency completely."},{"edge_id":"EG03-E7","source_id":"EG03-N4","target_id":"EG03-N5","edge_type":"blocks_action","pass_introduced":3,"strength":0.98,"rationale":"Verified lawful clearance blocks enforcement referral to prevent false accusation."}]}]}</script>
+<script>
+(function() {
+  "use strict";
+
+  const STUDIO_DATA = JSON.parse(document.getElementById("studio-payload").textContent);
+  const GENOME = STUDIO_DATA.genome;
+  const DERIVED = STUDIO_DATA.derived;
+  const TOKENS = STUDIO_DATA.tokens;
+  const CAPTURE = STUDIO_DATA.capture_spec;
+  const GRAPHS = STUDIO_DATA.graphs;
+  const PAYLOAD_SHA = "7a69f5b1b5d59fe4faf8257c08fd7c7f598c95ce341911b2814456a50f9562ba";
+
+  // ------------------------------------------------------------------
+  // 1. Minimal Linear Algebra & Three.js-Compatible Math Primitives
+  // ------------------------------------------------------------------
+  function hexToRgb01(hex) {
+    const clean = hex.replace("#", "");
+    const n = parseInt(clean, 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+
+  const Vec3 = {
+    create(x, y, z) { return [x || 0, y || 0, z || 0]; },
+    add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; },
+    sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; },
+    scale(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; },
+    dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; },
+    cross(a, b) {
+      return [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0]
+      ];
+    },
+    len(a) { return Math.hypot(a[0], a[1], a[2]); },
+    norm(a) {
+      const l = Math.hypot(a[0], a[1], a[2]) || 1e-6;
+      return [a[0] / l, a[1] / l, a[2] / l];
+    },
+    dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
+  };
+
+  const Mat4 = {
+    identity() {
+      return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+    },
+    multiply(a, b) {
+      const out = new Float32Array(16);
+      for (let col = 0; col < 4; col++) {
+        for (let row = 0; row < 4; row++) {
+          let sum = 0;
+          for (let k = 0; k < 4; k++) sum += a[k * 4 + row] * b[col * 4 + k];
+          out[col * 4 + row] = sum;
+        }
+      }
+      return out;
+    },
+    perspective(fovRad, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovRad * 0.5);
+      const nf = 1.0 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, 2 * far * near * nf, 0
+      ]);
+    },
+    lookAt(eye, target, up) {
+      const z = Vec3.norm(Vec3.sub(eye, target));
+      const x = Vec3.norm(Vec3.cross(up, z));
+      const y = Vec3.cross(z, x);
+      return new Float32Array([
+        x[0], y[0], z[0], 0,
+        x[1], y[1], z[1], 0,
+        x[2], y[2], z[2], 0,
+        -Vec3.dot(x, eye), -Vec3.dot(y, eye), -Vec3.dot(z, eye), 1
+      ]);
+    },
+    translation(x, y, z) {
+      return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]);
+    },
+    scaling(sx, sy, sz) {
+      return new Float32Array([sx,0,0,0, 0,sy,0,0, 0,0,sz,0, 0,0,0,1]);
+    },
+    rotY(rad) {
+      const c = Math.cos(rad), s = Math.sin(rad);
+      return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]);
+    },
+    rotX(rad) {
+      const c = Math.cos(rad), s = Math.sin(rad);
+      return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]);
+    },
+    projectPoint(vp, p, w, h) {
+      const x = vp[0]*p[0] + vp[4]*p[1] + vp[8]*p[2] + vp[12];
+      const y = vp[1]*p[0] + vp[5]*p[1] + vp[9]*p[2] + vp[13];
+      const z = vp[2]*p[0] + vp[6]*p[1] + vp[10]*p[2] + vp[14];
+      const cw = vp[3]*p[0] + vp[7]*p[1] + vp[11]*p[2] + vp[15];
+      if (cw <= 0.001) return { x: -9999, y: -9999, z: 2, visible: false };
+      const ndcX = x / cw;
+      const ndcY = y / cw;
+      return {
+        x: (ndcX * 0.5 + 0.5) * w,
+        y: (1.0 - (ndcY * 0.5 + 0.5)) * h,
+        z: z / cw,
+        visible: ndcX >= -1.2 && ndcX <= 1.2 && ndcY >= -1.2 && ndcY <= 1.2
+      };
+    }
+  };
+
+  // ------------------------------------------------------------------
+  // 2. Procedural 3D Geometry Generators (Sphere, Crystal, Ring, Tube, Disc, Barrier)
+  // ------------------------------------------------------------------
+  function buildSphereGeometry(radius, latSeg, lonSeg) {
+    const pos = [], norm = [], uv = [], idx = [];
+    for (let y = 0; y <= latSeg; y++) {
+      const v = y / latSeg;
+      const phi = v * Math.PI;
+      for (let x = 0; x <= lonSeg; x++) {
+        const u = x / lonSeg;
+        const theta = u * Math.PI * 2;
+        const nx = Math.sin(phi) * Math.cos(theta);
+        const ny = Math.cos(phi);
+        const nz = Math.sin(phi) * Math.sin(theta);
+        pos.push(nx * radius, ny * radius, nz * radius);
+        norm.push(nx, ny, nz);
+        uv.push(u, v);
+      }
+    }
+    const stride = lonSeg + 1;
+    for (let y = 0; y < latSeg; y++) {
+      for (let x = 0; x < lonSeg; x++) {
+        const a = y * stride + x;
+        const b = a + stride;
+        idx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+    return { pos: new Float32Array(pos), norm: new Float32Array(norm), uv: new Float32Array(uv), idx: new Uint16Array(idx) };
+  }
+
+  function buildOctaPrismGeometry(radius) {
+    const r = radius * 1.15;
+    const h = radius * 1.32;
+    const sides = 6;
+    const pos = [], norm = [], uv = [], idx = [];
+    function pushTri(a, b, c, u0, v0) {
+      const n = Vec3.norm(Vec3.cross(Vec3.sub(b, a), Vec3.sub(c, a)));
+      const base = pos.length / 3;
+      pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+      norm.push(n[0], n[1], n[2], n[0], n[1], n[2], n[0], n[1], n[2]);
+      uv.push(u0, v0, u0 + 0.5, v0, u0 + 0.25, v0 + 0.5);
+      idx.push(base, base + 1, base + 2);
+    }
+    const top = [0, h, 0];
+    const bot = [0, -h, 0];
+    for (let i = 0; i < sides; i++) {
+      const a0 = (i / sides) * Math.PI * 2;
+      const a1 = ((i + 1) / sides) * Math.PI * 2;
+      const p0 = [Math.cos(a0) * r, 0, Math.sin(a0) * r];
+      const p1 = [Math.cos(a1) * r, 0, Math.sin(a1) * r];
+      pushTri(top, p1, p0, i / sides, 0.2);
+      pushTri(bot, p0, p1, i / sides, 0.8);
+    }
+    return { pos: new Float32Array(pos), norm: new Float32Array(norm), uv: new Float32Array(uv), idx: new Uint16Array(idx) };
+  }
+
+  function buildTorusGeometry(majorR, minorR, majorSeg, minorSeg) {
+    const pos = [], norm = [], uv = [], idx = [];
+    for (let i = 0; i <= majorSeg; i++) {
+      const u = i / majorSeg;
+      const theta = u * Math.PI * 2;
+      const ct = Math.cos(theta), st = Math.sin(theta);
+      for (let j = 0; j <= minorSeg; j++) {
+        const v = j / minorSeg;
+        const phi = v * Math.PI * 2;
+        const cp = Math.cos(phi), sp = Math.sin(phi);
+        const rr = majorR + minorR * cp;
+        pos.push(rr * ct, minorR * sp, rr * st);
+        norm.push(cp * ct, sp, cp * st);
+        uv.push(u, v);
+      }
+    }
+    const stride = minorSeg + 1;
+    for (let i = 0; i < majorSeg; i++) {
+      for (let j = 0; j < minorSeg; j++) {
+        const a = i * stride + j;
+        const b = a + stride;
+        idx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+    return { pos: new Float32Array(pos), norm: new Float32Array(norm), uv: new Float32Array(uv), idx: new Uint16Array(idx) };
+  }
+
+  function buildCurvedTubeGeometry(p0, p1, radius, steps, radialSeg, curveLift) {
+    const mid = [
+      (p0[0] + p1[0]) * 0.5,
+      (p0[1] + p1[1]) * 0.5 + curveLift,
+      (p0[2] + p1[2]) * 0.5
+    ];
+    const radialOut = Vec3.norm([mid[0] + 0.01, 0, mid[2] + 0.01]);
+    const ctrl = Vec3.add(mid, Vec3.scale(radialOut, 0.55));
+    const centers = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const mt = 1 - t;
+      centers.push([
+        mt*mt*p0[0] + 2*mt*t*ctrl[0] + t*t*p1[0],
+        mt*mt*p0[1] + 2*mt*t*ctrl[1] + t*t*p1[1],
+        mt*mt*p0[2] + 2*mt*t*ctrl[2] + t*t*p1[2]
+      ]);
+    }
+    const pos = [], norm = [], uv = [], idx = [];
+    for (let i = 0; i <= steps; i++) {
+      const c = centers[i];
+      const prev = centers[Math.max(0, i - 1)];
+      const next = centers[Math.min(steps, i + 1)];
+      const tan = Vec3.norm(Vec3.sub(next, prev));
+      const upRef = Math.abs(tan[1]) > 0.92 ? [1, 0, 0] : [0, 1, 0];
+      const binorm = Vec3.norm(Vec3.cross(tan, upRef));
+      const normal = Vec3.norm(Vec3.cross(binorm, tan));
+      const u = i / steps;
+      for (let j = 0; j <= radialSeg; j++) {
+        const ang = (j / radialSeg) * Math.PI * 2;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const nVec = [
+          normal[0]*ca + binorm[0]*sa,
+          normal[1]*ca + binorm[1]*sa,
+          normal[2]*ca + binorm[2]*sa
+        ];
+        pos.push(c[0] + nVec[0]*radius, c[1] + nVec[1]*radius, c[2] + nVec[2]*radius);
+        norm.push(nVec[0], nVec[1], nVec[2]);
+        uv.push(u, j / radialSeg);
+      }
+    }
+    const stride = radialSeg + 1;
+    for (let i = 0; i < steps; i++) {
+      for (let j = 0; j < radialSeg; j++) {
+        const a = i * stride + j;
+        const b = a + stride;
+        idx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+    return { pos: new Float32Array(pos), norm: new Float32Array(norm), uv: new Float32Array(uv), idx: new Uint16Array(idx), midpoint: centers[Math.floor(steps / 2)] };
+  }
+
+  function buildDiscGeometry(radius, segs) {
+    const pos = [0, 0, 0], norm = [0, 1, 0], uv = [0.5, 0.5], idx = [];
+    for (let i = 0; i <= segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const cx = Math.cos(a), cz = Math.sin(a);
+      pos.push(cx * radius, 0, cz * radius);
+      norm.push(0, 1, 0);
+      uv.push(0.5 + cx * 0.5, 0.5 + cz * 0.5);
+    }
+    for (let i = 1; i <= segs; i++) idx.push(0, i, i + 1);
+    return { pos: new Float32Array(pos), norm: new Float32Array(norm), uv: new Float32Array(uv), idx: new Uint16Array(idx) };
+  }
+
+  function buildPlaneQuadGeometry(w, h) {
+    const hw = w * 0.5, hh = h * 0.5;
+    return {
+      pos: new Float32Array([-hw, -hh, 0, hw, -hh, 0, hw, hh, 0, -hw, hh, 0]),
+      norm: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
+      uv: new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]),
+      idx: new Uint16Array([0, 1, 2, 0, 2, 3])
+    };
+  }
+
+  function buildHorizontalQuadGeometry(size) {
+    const hs = size * 0.5;
+    return {
+      pos: new Float32Array([-hs, 0, -hs, hs, 0, -hs, hs, 0, hs, -hs, 0, hs]),
+      norm: new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]),
+      uv: new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]),
+      idx: new Uint16Array([0, 1, 2, 0, 2, 3])
+    };
+  }
+
+  function buildBarrierPlaneBetween(p0, p1, width, height) {
+    const mid = [(p0[0] + p1[0]) * 0.5, (p0[1] + p1[1]) * 0.5, (p0[2] + p1[2]) * 0.5];
+    const dir = Vec3.norm(Vec3.sub(p1, p0));
+    const up = Math.abs(dir[1]) > 0.85 ? [1, 0, 0] : [0, 1, 0];
+    const right = Vec3.norm(Vec3.cross(up, dir));
+    const orthoUp = Vec3.norm(Vec3.cross(dir, right));
+    const hw = width * 0.5, hh = height * 0.5;
+    const c0 = Vec3.add(mid, Vec3.add(Vec3.scale(right, -hw), Vec3.scale(orthoUp, -hh)));
+    const c1 = Vec3.add(mid, Vec3.add(Vec3.scale(right, hw), Vec3.scale(orthoUp, -hh)));
+    const c2 = Vec3.add(mid, Vec3.add(Vec3.scale(right, hw), Vec3.scale(orthoUp, hh)));
+    const c3 = Vec3.add(mid, Vec3.add(Vec3.scale(right, -hw), Vec3.scale(orthoUp, hh)));
+    return {
+      midpoint: mid,
+      pos: new Float32Array([c0[0],c0[1],c0[2], c1[0],c1[1],c1[2], c2[0],c2[1],c2[2], c3[0],c3[1],c3[2]]),
+      norm: new Float32Array([dir[0],dir[1],dir[2], dir[0],dir[1],dir[2], dir[0],dir[1],dir[2], dir[0],dir[1],dir[2]]),
+      uv: new Float32Array([0,0, 1,0, 1,1, 0,1]),
+      idx: new Uint16Array([0, 1, 2, 0, 2, 3])
+    };
+  }
+
+  // ------------------------------------------------------------------
+  // 3. WebGL2 Custom GLSL 300 es Shaders (Backdrop, PBR+Rim, Strata/Grid, Barrier, Shockwave)
+  // ------------------------------------------------------------------
+  const canvas = document.getElementById("gl-canvas");
+  const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, preserveDrawingBuffer: true });
+  const WEBGL2_ACTIVE = Boolean(gl);
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      throw new Error("GLSL compile error: " + gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+
+  function createProgram(vsSrc, fsSrc) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      throw new Error("GLSL link error: " + gl.getProgramInfoLog(p));
+    }
+    return p;
+  }
+
+  const VS_BACKDROP = `#version 300 es
+  layout(location=0) in vec2 aPos;
+  out vec2 vUv;
+  void main() {
+    vUv = aPos * 0.5 + 0.5;
+    gl_Position = vec4(aPos, 0.999, 1.0);
+  }`;
+
+  const FS_BACKDROP = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  uniform vec3 uTopColor;
+  uniform vec3 uBotColor;
+  uniform float uStudioGlow;
+  out vec4 fragColor;
+  void main() {
+    vec3 col = mix(uBotColor, uTopColor, smoothstep(0.0, 1.0, vUv.y));
+    float d = length((vUv - vec2(0.5, 0.54)) * vec2(1.45, 1.0));
+    float radial = exp(-d * d * 2.4) * uStudioGlow;
+    col += vec3(0.06, 0.11, 0.19) * radial;
+    float vig = smoothstep(1.22, 0.35, d);
+    col *= mix(0.76, 1.0, vig);
+    fragColor = vec4(col, 1.0);
+  }`;
+
+  const VS_PBR = `#version 300 es
+  layout(location=0) in vec3 aPos;
+  layout(location=1) in vec3 aNorm;
+  layout(location=2) in vec2 aUv;
+  uniform mat4 uModel;
+  uniform mat4 uViewProj;
+  out vec3 vWorldPos;
+  out vec3 vWorldNorm;
+  out vec2 vUv;
+  void main() {
+    vec4 wp = uModel * vec4(aPos, 1.0);
+    vWorldPos = wp.xyz;
+    vWorldNorm = normalize(mat3(uModel) * aNorm);
+    vUv = aUv;
+    gl_Position = uViewProj * wp;
+  }`;
+
+  const FS_PBR = `#version 300 es
+  precision highp float;
+  in vec3 vWorldPos;
+  in vec3 vWorldNorm;
+  in vec2 vUv;
+  uniform vec3 uCamPos;
+  uniform vec3 uBaseColor;
+  uniform vec3 uEmissive;
+  uniform float uRoughness;
+  uniform float uMetallic;
+  uniform float uRimGain;
+  uniform float uAlpha;
+  uniform float uFlatMode;
+  uniform float uFlowSpeed;
+  uniform float uTime;
+  uniform vec3 uKeyColor;
+  uniform vec3 uFillColor;
+  uniform vec3 uRimColor;
+  uniform vec3 uAmbient;
+  uniform vec3 uFogColor;
+  uniform float uFogDensity;
+  out vec4 fragColor;
+
+  void main() {
+    vec3 N = normalize(vWorldNorm);
+    vec3 V = normalize(uCamPos - vWorldPos);
+    vec3 Lkey = normalize(vec3(0.62, 0.78, 0.56));
+    vec3 Lfill = normalize(vec3(-0.75, 0.25, -0.45));
+    vec3 Lrim = normalize(vec3(-0.22, 0.65, -0.82));
+
+    float ndlKey = max(dot(N, Lkey), 0.0);
+    float ndlFill = max(dot(N, Lfill), 0.0);
+    float ndlRim = max(dot(N, Lrim), 0.0);
+
+    vec3 col;
+    if (uFlatMode > 0.5) {
+      col = uBaseColor * (0.48 + 0.52 * ndlKey) + uEmissive * 0.45;
+    } else {
+      vec3 H = normalize(Lkey + V);
+      float ndh = max(dot(N, H), 0.0);
+      float shininess = mix(96.0, 12.0, clamp(uRoughness, 0.05, 0.98));
+      float spec = pow(ndh, shininess) * mix(0.28, 0.95, 1.0 - uRoughness);
+      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+      vec3 diffuse = uBaseColor * (uAmbient + uKeyColor * ndlKey * 0.92 + uFillColor * ndlFill * 0.42);
+      vec3 specCol = mix(vec3(0.95), uBaseColor, uMetallic) * spec * uKeyColor;
+      vec3 rimCol = uRimColor * fresnel * uRimGain * (0.55 + 0.45 * ndlRim);
+      col = diffuse + specCol + rimCol + uEmissive;
+    }
+
+    if (uFlowSpeed > 0.01) {
+      float pulse = exp(-pow(fract(vUv.x * 2.0 - uTime * uFlowSpeed) - 0.5, 2.0) * 34.0);
+      col += mix(uBaseColor, vec3(1.0), 0.55) * pulse * 0.72;
+    }
+
+    float dist = length(uCamPos - vWorldPos);
+    float fogFactor = 1.0 - exp(-dist * dist * uFogDensity * uFogDensity * 0.16);
+    col = mix(col, uFogColor, clamp(fogFactor, 0.0, 0.65));
+    fragColor = vec4(col, uAlpha);
+  }`;
+
+  const FS_GRID_STRATA = `#version 300 es
+  precision highp float;
+  in vec3 vWorldPos;
+  in vec3 vWorldNorm;
+  in vec2 vUv;
+  uniform vec3 uGridColor;
+  uniform float uMode; // 0 = floor blueprint grid, 1 = strata glass disc, 2 = plain rectangle plane
+  uniform float uAlpha;
+  uniform float uRingRadius;
+  out vec4 fragColor;
+  void main() {
+    if (uMode < 0.5) {
+      vec2 coord = vWorldPos.xz * 0.95;
+      vec2 minorGrid = abs(fract(coord - 0.5) - 0.5) / max(fwidth(coord), vec2(0.001));
+      float minorLine = 1.0 - min(min(minorGrid.x, minorGrid.y), 1.0);
+      vec2 majorCoord = vWorldPos.xz * 0.2375;
+      vec2 majorGrid = abs(fract(majorCoord - 0.5) - 0.5) / max(fwidth(majorCoord), vec2(0.001));
+      float majorLine = 1.0 - min(min(majorGrid.x, majorGrid.y), 1.0);
+      float r = length(vWorldPos.xz);
+      float radialFade = smoothstep(13.5, 3.2, r);
+      float lineVal = max(minorLine * 0.34, majorLine * 0.78);
+      float alpha = lineVal * radialFade * uAlpha;
+      if (alpha < 0.01) discard;
+      fragColor = vec4(uGridColor * (0.75 + 0.45 * majorLine), alpha);
+    } else if (uMode < 1.5) {
+      float r = length(vWorldPos.xz) / max(uRingRadius, 0.01);
+      if (r > 1.0) discard;
+      float outerRing = smoothstep(0.976, 0.992, r) * (1.0 - smoothstep(0.994, 1.0, r));
+      float innerRing = smoothstep(0.568, 0.578, r) * (1.0 - smoothstep(0.580, 0.590, r));
+      float angle = atan(vWorldPos.z, vWorldPos.x);
+      float spokes = smoothstep(0.992, 0.9995, abs(cos(angle * 4.0))) * smoothstep(0.24, 0.97, r) * 0.24;
+      float baseFill = (0.042 + 0.028 * (1.0 - r)) * uAlpha;
+      float a = clamp(baseFill + outerRing * 0.58 + innerRing * 0.24 + spokes, 0.0, 0.72);
+      vec3 col = mix(uGridColor * 0.70, uGridColor * 1.42 + vec3(0.16), outerRing + innerRing * 0.5);
+      fragColor = vec4(col, a);
+    } else {
+      vec2 edge = abs(vUv - 0.5) * 2.0;
+      float border = smoothstep(0.95, 0.99, max(edge.x, edge.y));
+      float a = mix(0.09, 0.55, border) * uAlpha;
+      fragColor = vec4(uGridColor, a);
+    }
+  }`;
+
+  const FS_BARRIER = `#version 300 es
+  precision highp float;
+  in vec3 vWorldPos;
+  in vec3 vWorldNorm;
+  in vec2 vUv;
+  uniform float uTime;
+  uniform vec3 uBarrierColor;
+  out vec4 fragColor;
+  void main() {
+    float stripe = smoothstep(0.35, 0.68, sin((vUv.x + vUv.y) * 34.0 - uTime * 2.8) * 0.5 + 0.5);
+    vec2 edge = abs(vUv - 0.5) * 2.0;
+    float frame = smoothstep(0.86, 0.98, max(edge.x, edge.y));
+    float core = 0.22 + stripe * 0.18 + frame * 0.62;
+    vec3 col = mix(uBarrierColor * 0.9, vec3(1.0, 0.78, 0.80), frame * 0.72 + stripe * 0.14);
+    fragColor = vec4(col, clamp(core, 0.0, 0.92));
+  }`;
+
+  const FS_SHOCKWAVE = `#version 300 es
+  precision highp float;
+  in vec3 vWorldPos;
+  in vec3 vWorldNorm;
+  in vec2 vUv;
+  uniform vec3 uCamPos;
+  uniform vec3 uWaveColor;
+  uniform float uWaveAlpha;
+  out vec4 fragColor;
+  void main() {
+    vec3 N = normalize(vWorldNorm);
+    vec3 V = normalize(uCamPos - vWorldPos);
+    float fres = pow(1.0 - abs(dot(N, V)), 2.4);
+    float band = 0.5 + 0.5 * sin(vUv.y * 28.0);
+    float a = (0.16 + fres * 0.84) * uWaveAlpha;
+    vec3 col = mix(uWaveColor, vec3(1.0, 0.94, 0.82), fres * 0.65 + band * 0.12);
+    fragColor = vec4(col, clamp(a, 0.0, 0.95));
+  }`;
+
+  let progBackdrop = null, progPbr = null, progGrid = null, progBarrier = null, progShock = null;
+  let quadVao = null;
+
+  function uploadMesh(geom) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const vboPos = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vboPos);
+    gl.bufferData(gl.ARRAY_BUFFER, geom.pos, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+    const vboNorm = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vboNorm);
+    gl.bufferData(gl.ARRAY_BUFFER, geom.norm, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+    const vboUv = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vboUv);
+    gl.bufferData(gl.ARRAY_BUFFER, geom.uv, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
+
+    const ebo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geom.idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, count: geom.idx.length, vboPos, vboNorm, vboUv, ebo };
+  }
+
+  function uploadLines(posArray) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const nVerts = posArray.length / 3;
+    const norms = new Float32Array(posArray.length);
+    for (let i = 0; i < nVerts; i++) norms[i * 3 + 1] = 1.0;
+    const uvs = new Float32Array(nVerts * 2);
+
+    const vboPos = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vboPos);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(posArray), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+    const vboNorm = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vboNorm);
+    gl.bufferData(gl.ARRAY_BUFFER, norms, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+    const vboUv = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vboUv);
+    gl.bufferData(gl.ARRAY_BUFFER, uvs, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+    return { vao, count: nVerts, isLine: true };
+  }
+
+  // Reusable static GPU meshes
+  let meshSphere = null, meshCrystal = null, meshRing = null, meshShockSphere = null, meshShockTorus = null;
+  let meshFloorGrid = null, meshStrataDisc = null, meshStrataRect = null, meshSpineRod = null;
+  let graphGpuCache = {};
+
+  function initWebGL() {
+    if (!gl) return;
+    progBackdrop = createProgram(VS_BACKDROP, FS_BACKDROP);
+    progPbr = createProgram(VS_PBR, FS_PBR);
+    progGrid = createProgram(VS_PBR, FS_GRID_STRATA);
+    progBarrier = createProgram(VS_PBR, FS_BARRIER);
+    progShock = createProgram(VS_PBR, FS_SHOCKWAVE);
+
+    quadVao = gl.createVertexArray();
+    gl.bindVertexArray(quadVao);
+    const qb = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, qb);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+
+    meshSphere = uploadMesh(buildSphereGeometry(1.0, GENOME.sphere_lat_segments, GENOME.sphere_lon_segments));
+    meshCrystal = uploadMesh(buildOctaPrismGeometry(1.0));
+    meshRing = uploadMesh(buildTorusGeometry(1.48, 0.055, 44, 10));
+    meshShockSphere = uploadMesh(buildSphereGeometry(1.0, 22, 32));
+    meshShockTorus = uploadMesh(buildTorusGeometry(1.0, 0.06, 56, 12));
+    meshFloorGrid = uploadMesh(buildHorizontalQuadGeometry(24.0));
+    meshStrataDisc = uploadMesh(buildDiscGeometry(4.55, 72));
+    meshStrataRect = uploadMesh(buildHorizontalQuadGeometry(9.4));
+    meshSpineRod = uploadMesh(buildCurvedTubeGeometry([0, -3.7, 0], [0, 3.2, 0], 0.038, 8, 8, 0.0));
+  }
+
+  // ------------------------------------------------------------------
+  // 4. Deterministic 3D Strata Layout & Counterfactual Graph Physics
+  // ------------------------------------------------------------------
+  const STRATA_LABELS = ["T0 Intake", "T1 Discovery", "T2 Corroboration", "T3 Action Gate"];
+  const state = {
+    graphIndex: 0,
+    maxPass: 3,
+    selectedNodeId: null,
+    flippedNodes: new Set(),
+    shockwaves: [],
+    virtualTime: null,
+    clockSec: CAPTURE.virtual_time_hero_sec || 1.25,
+    lastRealMs: performance.now(),
+    cam: {
+      theta: CAPTURE.camera_presets.hero.theta,
+      phi: CAPTURE.camera_presets.hero.phi,
+      radius: CAPTURE.camera_presets.hero.radius,
+      targetY: CAPTURE.camera_presets.hero.target_y,
+      targetTheta: CAPTURE.camera_presets.hero.theta,
+      targetPhi: CAPTURE.camera_presets.hero.phi,
+      targetRadius: CAPTURE.camera_presets.hero.radius,
+      targetCenterY: CAPTURE.camera_presets.hero.target_y
+    },
+    frameTimesMs: [],
+    drawCallsLastFrame: 0,
+    projectedNodes: [],
+    lastLabelCollisions: 0,
+    lastHudNodeOverlaps: 0,
+    counterfactualFlipCount: 0,
+    lastProofDelta: 0
+  };
+
+  if (GENOME.layout_chrome_mode === "cluttered_floating_cards") {
+    // Gen 1 intentionally starts with suboptimal off-center zoomed-out framing
+    state.cam.theta = 0.25;
+    state.cam.phi = 1.24;
+    state.cam.radius = 19.6;
+    state.cam.targetTheta = state.cam.theta;
+    state.cam.targetPhi = state.cam.phi;
+    state.cam.targetRadius = state.cam.radius;
+  }
+
+  function stratumY(passIdx) {
+    const sp = DERIVED.strata_spacing;
+    return (passIdx - 1.5) * sp;
+  }
+
+  function computeNodeRadius(node) {
+    const voi = (node.decision_leverage * 0.65 + node.reliability * 0.35) / 100.0;
+    if (GENOME.voi_radius_scaling === "uniform_flat") return 0.42;
+    if (GENOME.voi_radius_scaling === "linear_voi") return 0.30 + voi * 0.44;
+    return 0.28 + Math.pow(voi, 1.45) * 0.56;
+  }
+
+  function polarityColorHex(polarity) {
+    if (polarity === "adverse") return TOKENS.node_adverse;
+    if (polarity === "exonerating") return TOKENS.node_exonerating;
+    if (polarity === "protective_signal") return TOKENS.node_protective;
+    if (polarity === "action_gate") return TOKENS.node_action_gate;
+    return TOKENS.node_neutral;
+  }
+
+  function edgeColorHex(edgeType) {
+    if (edgeType === "supports") return TOKENS.edge_supports;
+    if (edgeType === "contradicts" || edgeType === "supersedes") return TOKENS.edge_contradicts;
+    if (edgeType === "fronts_for") return TOKENS.edge_fronts_for;
+    if (edgeType === "coerces") return TOKENS.edge_coerces;
+    if (edgeType === "exonerates") return TOKENS.edge_exonerates;
+    if (edgeType === "cannot_link" || edgeType === "blocks_action") return TOKENS.edge_barrier;
+    return TOKENS.hud_accent;
+  }
+
+  function layoutGraph3D(graph) {
+    const byPass = { 0: [], 1: [], 2: [], 3: [] };
+    graph.nodes.forEach(n => {
+      const p = Math.max(0, Math.min(3, n.pass_introduced));
+      byPass[p].push(n);
+    });
+    const nodeMap = {};
+    for (let p = 0; p < 4; p++) {
+      const bucket = byPass[p];
+      const y = stratumY(p);
+      const count = bucket.length;
+      bucket.forEach((n, idx) => {
+        const ringR = count === 1 ? 1.85 : (count === 2 ? 2.45 : 2.85);
+        const angle = (idx / Math.max(1, count)) * Math.PI * 2 + p * 0.85 + 0.42;
+        const pos = [Math.cos(angle) * ringR, y + 0.36, Math.sin(angle) * ringR];
+        const radius = computeNodeRadius(n);
+        nodeMap[n.node_id] = {
+          node: n,
+          pos,
+          stratumAnchor: [pos[0], y, pos[2]],
+          radius,
+          colorHex: polarityColorHex(n.polarity),
+          colorRgb: hexToRgb01(polarityColorHex(n.polarity)),
+          hasOrbitRing: GENOME.voi_radius_scaling === "cubic_voi_with_orbit_rings" && n.decision_leverage >= 62
+        };
+      });
+    }
+    return nodeMap;
+  }
+
+  function ensureGraphGpu(graph) {
+    if (graphGpuCache[graph.graph_id]) return graphGpuCache[graph.graph_id];
+    const nodeMap = layoutGraph3D(graph);
+    const edgeVisuals = [];
+    const barrierVisuals = [];
+    const stemVisuals = [];
+
+    if (gl) {
+      Object.values(nodeMap).forEach(entry => {
+        const stemGeom = buildCurvedTubeGeometry(entry.stratumAnchor, entry.pos, 0.025, 4, 6, 0.0);
+        stemVisuals.push({
+          nodeId: entry.node.node_id,
+          pass: entry.node.pass_introduced,
+          mesh: uploadMesh(stemGeom),
+          colorRgb: entry.colorRgb
+        });
+      });
+
+      graph.edges.forEach((edge, eIdx) => {
+        const s = nodeMap[edge.source_id];
+        const t = nodeMap[edge.target_id];
+        if (!s || !t) return;
+        const isBarrier = edge.edge_type === "cannot_link" || edge.edge_type === "blocks_action";
+        const colHex = edgeColorHex(edge.edge_type);
+        const colRgb = hexToRgb01(colHex);
+        if (GENOME.edge_geometry_mode === "thin_raw_lines") {
+          edgeVisuals.push({
+            edge,
+            mesh: uploadLines([s.pos[0],s.pos[1],s.pos[2], t.pos[0],t.pos[1],t.pos[2]]),
+            colorRgb: colRgb,
+            isBarrier,
+            midpoint: [(s.pos[0]+t.pos[0])*0.5, (s.pos[1]+t.pos[1])*0.5, (s.pos[2]+t.pos[2])*0.5]
+          });
+        } else {
+          const lift = (eIdx % 2 === 0 ? 0.35 : -0.25);
+          const tubeR = isBarrier ? 0.072 : 0.048;
+          const tubeGeom = buildCurvedTubeGeometry(
+            s.pos, t.pos, tubeR,
+            GENOME.tube_curve_steps,
+            GENOME.tube_radial_segments,
+            lift
+          );
+          edgeVisuals.push({
+            edge,
+            mesh: uploadMesh(tubeGeom),
+            colorRgb: colRgb,
+            isBarrier,
+            midpoint: tubeGeom.midpoint
+          });
+        }
+
+        if (isBarrier && GENOME.edge_geometry_mode === "animated_pbr_tubes_with_barriers") {
+          const bGeom = buildBarrierPlaneBetween(s.pos, t.pos, 2.25, 1.48);
+          barrierVisuals.push({
+            edge,
+            mesh: uploadMesh(bGeom),
+            midpoint: bGeom.midpoint,
+            colorRgb: hexToRgb01(TOKENS.edge_barrier),
+            label: edge.edge_type === "cannot_link" ? "CANNOT_LINK" : "ACTION LOCK"
+          });
+        }
+      });
+    }
+
+    const built = { graph, nodeMap, edgeVisuals, barrierVisuals, stemVisuals };
+    graphGpuCache[graph.graph_id] = built;
+    return built;
+  }
+
+  function evaluateCounterfactualState(graph) {
+    let advWeight = 0;
+    let exoWeight = 0;
+    let gateLocked = false;
+    let barrierCount = 0;
+    const affectedEdges = [];
+
+    graph.nodes.forEach(n => {
+      if (n.pass_introduced > state.maxPass) return;
+      const flipped = state.flippedNodes.has(n.node_id);
+      const effRel = flipped ? (100 - n.reliability) * 0.32 : n.reliability;
+      const effWeight = (effRel * 0.55 + n.decision_leverage * 0.45) * (0.4 + 0.6 * (n.source_independence / 100));
+      let pol = n.polarity;
+      if (flipped) {
+        if (pol === "adverse") pol = "exonerating";
+        else if (pol === "exonerating") pol = "adverse";
+      }
+      if (pol === "adverse") advWeight += effWeight;
+      if (pol === "exonerating") exoWeight += effWeight;
+    });
+
+    graph.edges.forEach(e => {
+      if (e.pass_introduced > state.maxPass) return;
+      const srcFlipped = state.flippedNodes.has(e.source_id);
+      const tgtFlipped = state.flippedNodes.has(e.target_id);
+      if (srcFlipped || tgtFlipped) affectedEdges.push(e);
+      if ((e.edge_type === "blocks_action" || e.edge_type === "cannot_link") && !srcFlipped) {
+        barrierCount += 1;
+        if (e.edge_type === "blocks_action") gateLocked = true;
+      }
+    });
+
+    const total = Math.max(1.0, advWeight + exoWeight);
+    const proofPct = Math.max(5.0, Math.min(97.0, (advWeight / total) * 100.0));
+    const spread = 5.4;
+    return {
+      proofPct: Number(proofPct.toFixed(1)),
+      lo: Number(Math.max(0, proofPct - spread).toFixed(1)),
+      hi: Number(Math.min(100, proofPct + spread).toFixed(1)),
+      gateStatus: gateLocked ? "GATE LOCKED" : (proofPct < 35.0 ? "RETRACTED <35%" : "GATE UNLOCKED"),
+      barrierCount,
+      affectedEdges
+    };
+  }
+
+  function triggerNodeFlip(nodeId) {
+    const graph = GRAPHS[state.graphIndex];
+    const built = ensureGraphGpu(graph);
+    const entry = built.nodeMap[nodeId];
+    if (!entry) return null;
+
+    const before = evaluateCounterfactualState(graph);
+    if (state.flippedNodes.has(nodeId)) {
+      state.flippedNodes.delete(nodeId);
+    } else {
+      state.flippedNodes.add(nodeId);
+    }
+    state.selectedNodeId = nodeId;
+    const after = evaluateCounterfactualState(graph);
+    state.counterfactualFlipCount += 1;
+    state.lastProofDelta = Number((after.proofPct - before.proofPct).toFixed(1));
+
+    state.shockwaves.push({
+      origin: entry.pos.slice(),
+      startSec: state.clockSec,
+      durationSec: 2.6,
+      maxRadius: 7.4,
+      colorRgb: hexToRgb01(state.flippedNodes.has(nodeId) ? "#f59e0b" : TOKENS.hud_accent)
+    });
+
+    updateInspectorUI();
+    return {
+      nodeId,
+      flipped: state.flippedNodes.has(nodeId),
+      beforeProof: before.proofPct,
+      afterProof: after.proofPct,
+      deltaProof: state.lastProofDelta,
+      gateStatus: after.gateStatus,
+      affectedEdgeCount: after.affectedEdges.length
+    };
+  }
+
+  // ------------------------------------------------------------------
+  // 5. Render Loop, Camera Projection, Collision-Free Label Solver
+  // ------------------------------------------------------------------
+  function getCameraVectors() {
+    const c = state.cam;
+    const sp = Math.sin(c.phi), cp = Math.cos(c.phi);
+    const st = Math.sin(c.theta), ct = Math.cos(c.theta);
+    const eye = [c.radius * sp * ct, c.targetY + c.radius * cp, c.radius * sp * st];
+    const target = [0, c.targetY, 0];
+    return { eye, target };
+  }
+
+  function setCommonPbrUniforms(prog, vp, eye, baseRgb, emissiveRgb, rough, metal, alpha, flowSpeed) {
+    gl.uniformMatrix4fv(gl.getUniformLocation(prog, "uViewProj"), false, vp);
+    gl.uniform3fv(gl.getUniformLocation(prog, "uCamPos"), eye);
+    gl.uniform3fv(gl.getUniformLocation(prog, "uBaseColor"), baseRgb);
+    gl.uniform3fv(gl.getUniformLocation(prog, "uEmissive"), emissiveRgb);
+    gl.uniform1f(gl.getUniformLocation(prog, "uRoughness"), rough);
+    gl.uniform1f(gl.getUniformLocation(prog, "uMetallic"), metal);
+    gl.uniform1f(gl.getUniformLocation(prog, "uRimGain"), DERIVED.rim_gain);
+    gl.uniform1f(gl.getUniformLocation(prog, "uAlpha"), alpha);
+    gl.uniform1f(gl.getUniformLocation(prog, "uFlatMode"), GENOME.lighting_rig_profile === "raw_flat_single" ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(prog, "uFlowSpeed"), flowSpeed);
+    gl.uniform1f(gl.getUniformLocation(prog, "uTime"), state.clockSec);
+    gl.uniform3fv(gl.getUniformLocation(prog, "uKeyColor"), TOKENS.key_light_rgb);
+    gl.uniform3fv(gl.getUniformLocation(prog, "uFillColor"), TOKENS.fill_light_rgb);
+    gl.uniform3fv(gl.getUniformLocation(prog, "uRimColor"), TOKENS.rim_light_rgb);
+    gl.uniform3fv(gl.getUniformLocation(prog, "uAmbient"), TOKENS.ambient_rgb);
+    gl.uniform3fv(gl.getUniformLocation(prog, "uFogColor"), TOKENS.fog_rgb);
+    gl.uniform1f(gl.getUniformLocation(prog, "uFogDensity"), DERIVED.fog_density);
+  }
+
+  function drawMesh(prog, mesh, modelMat) {
+    gl.uniformMatrix4fv(gl.getUniformLocation(prog, "uModel"), false, modelMat);
+    gl.bindVertexArray(mesh.vao);
+    if (mesh.isLine) {
+      gl.drawArrays(gl.LINES, 0, mesh.count);
+    } else {
+      gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+    }
+    state.drawCallsLastFrame += 1;
+  }
+
+  function renderFrame() {
+    const t0 = performance.now();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvas.clientWidth || window.innerWidth;
+    const h = canvas.clientHeight || window.innerHeight;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+
+    if (state.virtualTime === null) {
+      const dt = Math.min(0.05, (t0 - state.lastRealMs) / 1000.0);
+      state.clockSec += dt;
+      state.lastRealMs = t0;
+      const damp = GENOME.lighting_rig_profile === "raw_flat_single" ? 0.35 : 0.14;
+      state.cam.theta += (state.cam.targetTheta - state.cam.theta) * damp;
+      state.cam.phi += (state.cam.targetPhi - state.cam.phi) * damp;
+      state.cam.radius += (state.cam.targetRadius - state.cam.radius) * damp;
+      state.cam.targetY += (state.cam.targetCenterY - state.cam.targetY) * damp;
+    }
+
+    const graph = GRAPHS[state.graphIndex];
+    const built = ensureGraphGpu(graph);
+    const { eye, target } = getCameraVectors();
+    const proj = Mat4.perspective(40 * Math.PI / 180, w / Math.max(1, h), 0.2, 85.0);
+    const view = Mat4.lookAt(eye, target, [0, 1, 0]);
+    const vp = Mat4.multiply(proj, view);
+
+    state.drawCallsLastFrame = 0;
+
+    if (gl) {
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(TOKENS.fog_rgb[0], TOKENS.fog_rgb[1], TOKENS.fog_rgb[2], 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+      // 1. Backdrop gradient quad
+      gl.disable(gl.DEPTH_TEST);
+      gl.useProgram(progBackdrop);
+      gl.uniform3fv(gl.getUniformLocation(progBackdrop, "uTopColor"), hexToRgb01(TOKENS.bg_top));
+      gl.uniform3fv(gl.getUniformLocation(progBackdrop, "uBotColor"), hexToRgb01(TOKENS.bg_bottom));
+      gl.uniform1f(gl.getUniformLocation(progBackdrop, "uStudioGlow"), GENOME.lighting_rig_profile === "architectural_pbr_rim" ? 1.0 : (GENOME.lighting_rig_profile === "studio_three_point" ? 0.45 : 0.0));
+      gl.bindVertexArray(quadVao);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      state.drawCallsLastFrame += 1;
+
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+
+      // 2. Opaque PBR geometry: Spine, Drop Stems, Edge Tubes, Nodes, VOI Rings
+      gl.useProgram(progPbr);
+
+      if (GENOME.ground_reference_mode === "strata_discs_spine_and_grid") {
+        setCommonPbrUniforms(progPbr, vp, eye, TOKENS.grid_rgb, [0.05, 0.09, 0.14], 0.35, 0.4, 1.0, 0.0);
+        drawMesh(progPbr, meshSpineRod, Mat4.identity());
+        built.stemVisuals.forEach(sv => {
+          if (sv.pass > state.maxPass) return;
+          setCommonPbrUniforms(progPbr, vp, eye, sv.colorRgb, [0.03, 0.04, 0.06], 0.45, 0.2, 1.0, 0.0);
+          drawMesh(progPbr, sv.mesh, Mat4.identity());
+        });
+      }
+
+      // Edges
+      built.edgeVisuals.forEach(ev => {
+        if (ev.edge.pass_introduced > state.maxPass) return;
+        const impacted = state.flippedNodes.has(ev.edge.source_id) || state.flippedNodes.has(ev.edge.target_id);
+        const col = impacted ? hexToRgb01("#f59e0b") : ev.colorRgb;
+        const em = impacted ? Vec3.scale(col, 0.52) : (ev.isBarrier ? Vec3.scale(col, 0.35) : Vec3.scale(col, 0.12));
+        const flow = GENOME.edge_geometry_mode === "animated_pbr_tubes_with_barriers" ? (impacted ? 1.15 : 0.42) : 0.0;
+        setCommonPbrUniforms(progPbr, vp, eye, col, em, 0.32, 0.25, 1.0, flow);
+        drawMesh(progPbr, ev.mesh, Mat4.identity());
+      });
+
+      // Nodes
+      Object.values(built.nodeMap).forEach(entry => {
+        if (entry.node.pass_introduced > state.maxPass) return;
+        const isSel = state.selectedNodeId === entry.node.node_id;
+        const isFlip = state.flippedNodes.has(entry.node.node_id);
+        const pulse = isFlip ? (0.38 + 0.24 * Math.sin(state.clockSec * 5.0)) : (isSel ? 0.26 : 0.08);
+        const baseCol = isFlip ? hexToRgb01("#f59e0b") : entry.colorRgb;
+        const emCol = Vec3.scale(baseCol, pulse);
+        const geom = (entry.node.polarity === "action_gate" || entry.node.polarity === "protective_signal") && GENOME.lighting_rig_profile === "architectural_pbr_rim"
+          ? meshCrystal
+          : meshSphere;
+        const rot = entry.node.polarity === "action_gate" ? Mat4.rotY(state.clockSec * 0.45) : Mat4.identity();
+        const model = Mat4.multiply(
+          Mat4.translation(entry.pos[0], entry.pos[1], entry.pos[2]),
+          Mat4.multiply(rot, Mat4.scaling(entry.radius, entry.radius, entry.radius))
+        );
+        setCommonPbrUniforms(progPbr, vp, eye, baseCol, emCol, 0.28, 0.22, 1.0, 0.0);
+        drawMesh(progPbr, geom, model);
+
+        if (entry.hasOrbitRing) {
+          const rMat = Mat4.multiply(
+            Mat4.translation(entry.pos[0], entry.pos[1], entry.pos[2]),
+            Mat4.multiply(
+              Mat4.rotY(state.clockSec * 0.38),
+              Mat4.multiply(Mat4.rotX(0.48), Mat4.scaling(entry.radius, entry.radius, entry.radius))
+            )
+          );
+          setCommonPbrUniforms(progPbr, vp, eye, baseCol, Vec3.scale(baseCol, 0.32), 0.2, 0.65, 1.0, 0.0);
+          drawMesh(progPbr, meshRing, rMat);
+        }
+      });
+
+      // 3. Translucent Ground Grid, Temporal Strata Discs, Crimson Containment Barriers & Shockwaves
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+
+      if (GENOME.ground_reference_mode !== "none") {
+        gl.useProgram(progGrid);
+        gl.uniformMatrix4fv(gl.getUniformLocation(progGrid, "uViewProj"), false, vp);
+
+        if (GENOME.ground_reference_mode === "strata_discs_spine_and_grid") {
+          gl.uniform3fv(gl.getUniformLocation(progGrid, "uGridColor"), TOKENS.grid_rgb);
+          gl.uniform1f(gl.getUniformLocation(progGrid, "uMode"), 0.0);
+          gl.uniform1f(gl.getUniformLocation(progGrid, "uAlpha"), 0.82);
+          gl.uniform1f(gl.getUniformLocation(progGrid, "uRingRadius"), 4.55);
+          drawMesh(progGrid, meshFloorGrid, Mat4.translation(0, stratumY(0) - 0.78, 0));
+        }
+
+        const isDisc = GENOME.ground_reference_mode === "strata_discs_spine_and_grid";
+        for (let p = 0; p <= state.maxPass; p++) {
+          const y = stratumY(p);
+          const tint = [
+            TOKENS.grid_rgb[0] * (0.85 + p * 0.12),
+            TOKENS.grid_rgb[1] * (0.88 + p * 0.10),
+            TOKENS.grid_rgb[2] * (0.95 + p * 0.08)
+          ];
+          gl.uniform3fv(gl.getUniformLocation(progGrid, "uGridColor"), tint);
+          gl.uniform1f(gl.getUniformLocation(progGrid, "uMode"), isDisc ? 1.0 : 2.0);
+          gl.uniform1f(gl.getUniformLocation(progGrid, "uAlpha"), isDisc ? 0.88 : 0.72);
+          gl.uniform1f(gl.getUniformLocation(progGrid, "uRingRadius"), 4.55);
+          drawMesh(progGrid, isDisc ? meshStrataDisc : meshStrataRect, Mat4.translation(0, y, 0));
+        }
+      }
+
+      // Crimson containment barrier walls
+      if (built.barrierVisuals.length > 0) {
+        gl.useProgram(progBarrier);
+        gl.uniformMatrix4fv(gl.getUniformLocation(progBarrier, "uViewProj"), false, vp);
+        gl.uniform1f(gl.getUniformLocation(progBarrier, "uTime"), state.clockSec);
+        built.barrierVisuals.forEach(bv => {
+          if (bv.edge.pass_introduced > state.maxPass) return;
+          if (state.flippedNodes.has(bv.edge.source_id)) return;
+          gl.uniform3fv(gl.getUniformLocation(progBarrier, "uBarrierColor"), bv.colorRgb);
+          drawMesh(progBarrier, bv.mesh, Mat4.identity());
+        });
+      }
+
+      // Expanding 3D Counterfactual Shockwaves
+      const aliveWaves = [];
+      if (state.shockwaves.length > 0) {
+        gl.useProgram(progShock);
+        gl.uniformMatrix4fv(gl.getUniformLocation(progShock, "uViewProj"), false, vp);
+        gl.uniform3fv(gl.getUniformLocation(progShock, "uCamPos"), eye);
+        state.shockwaves.forEach(sw => {
+          const age = state.clockSec - sw.startSec;
+          if (age < 0 || age > sw.durationSec) return;
+          aliveWaves.push(sw);
+          const progress = age / sw.durationSec;
+          const ease = 1.0 - Math.pow(1.0 - progress, 2.2);
+          const rad = 0.6 + ease * sw.maxRadius;
+          const alpha = Math.pow(1.0 - progress, 1.15) * 0.88;
+          gl.uniform3fv(gl.getUniformLocation(progShock, "uWaveColor"), sw.colorRgb);
+          gl.uniform1f(gl.getUniformLocation(progShock, "uWaveAlpha"), alpha);
+          const mSphere = Mat4.multiply(
+            Mat4.translation(sw.origin[0], sw.origin[1], sw.origin[2]),
+            Mat4.scaling(rad, rad * 0.82, rad)
+          );
+          drawMesh(progShock, meshShockSphere, mSphere);
+          gl.uniform1f(gl.getUniformLocation(progShock, "uWaveAlpha"), Math.min(0.98, alpha * 1.35));
+          const mTorus = Mat4.multiply(
+            Mat4.translation(sw.origin[0], sw.origin[1], sw.origin[2]),
+            Mat4.scaling(rad * 1.14, 1.0, rad * 1.14)
+          );
+          drawMesh(progShock, meshShockTorus, mTorus);
+        });
+      }
+      state.shockwaves = aliveWaves;
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+
+    updateProjectedAnnotations(built, vp, w, h);
+
+    const frameMs = performance.now() - t0;
+    state.frameTimesMs.push(frameMs);
+    if (state.frameTimesMs.length > 30) state.frameTimesMs.shift();
+  }
+
+  function updateProjectedAnnotations(built, vp, w, h) {
+    const layer = document.getElementById("label-layer");
+    const svg = document.getElementById("leader-svg");
+    layer.innerHTML = "";
+    svg.innerHTML = "";
+
+    const leftRect = document.getElementById("hud-left").getBoundingClientRect();
+    const rightRect = document.getElementById("hud-right").getBoundingClientRect();
+    const topRect = document.getElementById("hud-top").getBoundingClientRect();
+    const botRect = document.getElementById("hud-bottom").getBoundingClientRect();
+
+    const safeMinX = GENOME.layout_chrome_mode === "cluttered_floating_cards" ? 20 : (leftRect.right + 16);
+    const safeMaxX = GENOME.layout_chrome_mode === "cluttered_floating_cards" ? (w - 20) : (rightRect.left - 16);
+    const safeMinY = topRect.bottom + 14;
+    const safeMaxY = botRect.top - 18;
+
+    const boxes = [];
+    state.projectedNodes = [];
+
+    Object.values(built.nodeMap).forEach(entry => {
+      if (entry.node.pass_introduced > state.maxPass) return;
+      const p2 = Mat4.projectPoint(vp, entry.pos, w, h);
+      state.projectedNodes.push({
+        node_id: entry.node.node_id,
+        x: p2.x,
+        y: p2.y,
+        visible: p2.visible
+      });
+      if (!p2.visible) return;
+      const bw = 186;
+      const bh = 24;
+      const sideBias = p2.x >= w * 0.5 ? 56 : -(bw + 56);
+      let bx = p2.x + (GENOME.label_relaxation_passes > 0 ? sideBias : -bw * 0.45);
+      let by = p2.y - (GENOME.label_relaxation_passes > 0 ? 12 : 6);
+      if (GENOME.label_relaxation_passes > 0) {
+        bx = Math.max(safeMinX, Math.min(safeMaxX - bw, bx));
+        by = Math.max(safeMinY, Math.min(safeMaxY - bh, by));
+      }
+      boxes.push({ entry, ax: p2.x, ay: p2.y, x: bx, y: by, w: bw, h: bh });
+    });
+
+    // Deterministic force-relaxation collision solver (box-box + box-node clearance)
+    const passes = GENOME.label_relaxation_passes;
+    const padY = 10;
+    const padX = 10;
+    for (let it = 0; it < passes; it++) {
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i], b = boxes[j];
+          const ox = Math.min(a.x + a.w + padX, b.x + b.w + padX) - Math.max(a.x, b.x);
+          const oy = Math.min(a.y + a.h + padY, b.y + b.h + padY) - Math.max(a.y, b.y);
+          if (ox > 0 && oy > 0) {
+            const push = oy * 0.58 + 2.0;
+            if (a.y <= b.y) { a.y -= push; b.y += push; }
+            else { a.y += push; b.y -= push; }
+          }
+        }
+        if (passes >= 20) {
+          for (let k = 0; k < state.projectedNodes.length; k++) {
+            const pn = state.projectedNodes[k];
+            const nr = 38;
+            const cx = Math.max(boxes[i].x, Math.min(pn.x, boxes[i].x + boxes[i].w));
+            const cy = Math.max(boxes[i].y, Math.min(pn.y, boxes[i].y + boxes[i].h));
+            const dx = cx - pn.x;
+            const dy = cy - pn.y;
+            const d = Math.hypot(dx, dy);
+            if (d < nr) {
+              const pushX = (boxes[i].x + boxes[i].w * 0.5 >= pn.x ? 1 : -1) * (nr - d) * 0.45;
+              boxes[i].x += pushX;
+            }
+          }
+        }
+        boxes[i].x = Math.max(safeMinX, Math.min(safeMaxX - boxes[i].w, boxes[i].x));
+        boxes[i].y = Math.max(safeMinY, Math.min(safeMaxY - boxes[i].h, boxes[i].y));
+      }
+    }
+
+    // Count actual pairwise label collisions for telemetry
+    let collisions = 0;
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i], b = boxes[j];
+        if (a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y) {
+          collisions += 1;
+        }
+      }
+    }
+    state.lastLabelCollisions = collisions;
+
+    // Count HUD overlaps over 3D projected nodes
+    const hudRects = [topRect, leftRect, rightRect, botRect];
+    let hudOverlaps = 0;
+    state.projectedNodes.forEach(pn => {
+      for (let k = 0; k < hudRects.length; k++) {
+        const r = hudRects[k];
+        if (pn.x >= r.left && pn.x <= r.right && pn.y >= r.top && pn.y <= r.bottom) {
+          hudOverlaps += 1;
+          break;
+        }
+      }
+    });
+    state.lastHudNodeOverlaps = hudOverlaps;
+
+    // Render SVG leader lines & callout pills
+    const ns = "http://www.w3.org/2000/svg";
+    boxes.forEach(b => {
+      if (GENOME.label_relaxation_passes > 0) {
+        const line = document.createElementNS(ns, "line");
+        const tx = b.ax < b.x ? b.x : (b.ax > b.x + b.w ? b.x + b.w : b.x + b.w * 0.5);
+        const ty = b.y + b.h * 0.5;
+        line.setAttribute("x1", b.ax.toFixed(1));
+        line.setAttribute("y1", b.ay.toFixed(1));
+        line.setAttribute("x2", tx.toFixed(1));
+        line.setAttribute("y2", ty.toFixed(1));
+        line.setAttribute("stroke", b.entry.colorHex);
+        line.setAttribute("stroke-opacity", "0.62");
+        line.setAttribute("stroke-width", "1.1");
+        svg.appendChild(line);
+
+        const dot = document.createElementNS(ns, "circle");
+        dot.setAttribute("cx", b.ax.toFixed(1));
+        dot.setAttribute("cy", b.ay.toFixed(1));
+        dot.setAttribute("r", "2.6");
+        dot.setAttribute("fill", b.entry.colorHex);
+        svg.appendChild(dot);
+      }
+
+      const div = document.createElement("div");
+      const flipped = state.flippedNodes.has(b.entry.node.node_id);
+      div.className = "node-callout" + (state.selectedNodeId === b.entry.node.node_id ? " selected" : "") + (flipped ? " flipped" : "");
+      div.style.left = b.x.toFixed(1) + "px";
+      div.style.top = b.y.toFixed(1) + "px";
+      div.style.width = b.w + "px";
+      const shortTitle = b.entry.node.label.length > 25 ? b.entry.node.label.slice(0, 24) + "..." : b.entry.node.label;
+      div.innerHTML = `<span class="cid" style="color:${b.entry.colorHex};">${b.entry.node.node_id.split("-")[1]}</span>${shortTitle}`;
+      div.title = b.entry.node.label;
+      div.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        triggerNodeFlip(b.entry.node.node_id);
+      });
+      layer.appendChild(div);
+    });
+
+    // Temporal strata elevation badges (Gen 2 & Gen 3)
+    if (GENOME.ground_reference_mode !== "none") {
+      for (let p = 0; p <= state.maxPass; p++) {
+        const pt = Mat4.projectPoint(vp, [-4.35, stratumY(p), 0], w, h);
+        if (pt.visible && pt.x > safeMinX && pt.x < safeMaxX && pt.y > safeMinY && pt.y < safeMaxY) {
+          const st = document.createElement("div");
+          st.className = "stratum-tag";
+          st.style.left = pt.x.toFixed(1) + "px";
+          st.style.top = pt.y.toFixed(1) + "px";
+          st.textContent = "T" + p;
+          layer.appendChild(st);
+        }
+      }
+    }
+
+    // Crimson barrier badges (Gen 3)
+    built.barrierVisuals.forEach(bv => {
+      if (bv.edge.pass_introduced > state.maxPass) return;
+      if (state.flippedNodes.has(bv.edge.source_id)) return;
+      const pt = Mat4.projectPoint(vp, bv.midpoint, w, h);
+      if (pt.visible && pt.x > safeMinX + 20 && pt.x < safeMaxX - 20 && pt.y > safeMinY + 12 && pt.y < safeMaxY - 12) {
+        const bt = document.createElement("div");
+        bt.className = "barrier-tag";
+        bt.style.left = pt.x.toFixed(1) + "px";
+        bt.style.top = pt.y.toFixed(1) + "px";
+        bt.textContent = bv.label;
+        layer.appendChild(bt);
+      }
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // 6. Raycaster3D & Pointer Orbit / Click-to-Flip Controls
+  // ------------------------------------------------------------------
+  let dragging = false, dragMoved = false, lastPx = 0, lastPy = 0;
+
+  canvas.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    dragMoved = false;
+    lastPx = e.clientX;
+    lastPy = e.clientY;
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastPx;
+    const dy = e.clientY - lastPy;
+    if (Math.hypot(dx, dy) > 3) dragMoved = true;
+    lastPx = e.clientX;
+    lastPy = e.clientY;
+    state.cam.targetTheta -= dx * 0.007;
+    state.cam.targetPhi = Math.max(0.18, Math.min(Math.PI - 0.25, state.cam.targetPhi - dy * 0.007));
+  });
+
+  window.addEventListener("pointerup", (e) => {
+    if (dragging && !dragMoved) {
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      let hit = null, bestDist = 30;
+      state.projectedNodes.forEach(pn => {
+        const d = Math.hypot(pn.x - px, pn.y - py);
+        if (d < bestDist) { bestDist = d; hit = pn.node_id; }
+      });
+      if (hit) triggerNodeFlip(hit);
+    }
+    dragging = false;
+  });
+
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    state.cam.targetRadius = Math.max(7.2, Math.min(24.0, state.cam.targetRadius + e.deltaY * 0.01));
+  }, { passive: false });
+
+  // ------------------------------------------------------------------
+  // 7. HUD Wiring & Three.js 0.187.0 Export Descriptor
+  // ------------------------------------------------------------------
+  function setCameraPreset(name, instant) {
+    const p = CAPTURE.camera_presets[name];
+    if (!p) return;
+    state.cam.targetTheta = p.theta;
+    state.cam.targetPhi = p.phi;
+    state.cam.targetRadius = p.radius;
+    state.cam.targetCenterY = p.target_y;
+    if (instant) {
+      state.cam.theta = p.theta;
+      state.cam.phi = p.phi;
+      state.cam.radius = p.radius;
+      state.cam.targetY = p.target_y;
+    }
+    document.querySelectorAll("#camera-preset-row .btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.cam === name);
+    });
+  }
+
+  function selectGraph(graphId) {
+    const idx = GRAPHS.findIndex(g => g.graph_id === graphId);
+    if (idx < 0) return;
+    state.graphIndex = idx;
+    state.flippedNodes.clear();
+    state.shockwaves = [];
+    const g = GRAPHS[idx];
+    const defFlip = CAPTURE.default_flip_node_by_graph[graphId] || g.nodes[0].node_id;
+    state.selectedNodeId = defFlip;
+    updateScenarioUI();
+    updateInspectorUI();
+  }
+
+  function updateScenarioUI() {
+    const g = GRAPHS[state.graphIndex];
+    document.getElementById("gen-badge").textContent = STUDIO_DATA.generation_label + " | " + g.graph_id;
+    document.getElementById("scenario-brief-text").textContent = g.scenario_brief;
+    document.querySelectorAll("#graph-switcher .btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.gid === g.graph_id);
+    });
+    const narr = g.pass_narratives[Math.min(state.maxPass, g.pass_narratives.length - 1)] || "";
+    document.getElementById("pass-narrative-bar").textContent = narr.length > 98 ? narr.slice(0, 95) + "..." : narr;
+
+    const listBox = document.getElementById("node-list-box");
+    listBox.innerHTML = "";
+    g.nodes.forEach(n => {
+      const btn = document.createElement("button");
+      btn.className = "btn node-list-btn" + (state.selectedNodeId === n.node_id ? " active" : "");
+      const flipMark = state.flippedNodes.has(n.node_id) ? " [FLIP]" : "";
+      btn.innerHTML = `<span><strong class="mono" style="color:${polarityColorHex(n.polarity)};">${n.node_id.split("-")[1]}</strong> T${n.pass_introduced}${flipMark}</span><span class="mono">VOI ${n.decision_leverage.toFixed(0)}</span>`;
+      btn.addEventListener("click", () => {
+        state.selectedNodeId = n.node_id;
+        updateInspectorUI();
+      });
+      listBox.appendChild(btn);
+    });
+  }
+
+  function updateInspectorUI() {
+    const g = GRAPHS[state.graphIndex];
+    const cf = evaluateCounterfactualState(g);
+    document.getElementById("top-proof-val").textContent = `${cf.proofPct}% [${cf.lo}, ${cf.hi}]`;
+    document.getElementById("top-gate-val").textContent = cf.gateStatus;
+
+    const node = g.nodes.find(n => n.node_id === state.selectedNodeId) || g.nodes[0];
+    if (!node) return;
+    const isFlipped = state.flippedNodes.has(node.node_id);
+    document.getElementById("node-inspector-head").textContent = `${node.node_id} (${isFlipped ? "FLIPPED" : node.polarity}): ${node.label}`;
+    document.getElementById("node-inspector-summary").textContent = node.raw_summary;
+    document.getElementById("node-inspector-metrics").innerHTML = `
+      <div class="metric-box"><span class="metric-lbl">Reliability</span><span class="metric-val">${node.reliability.toFixed(0)} [${node.reliability_lo.toFixed(0)},${node.reliability_hi.toFixed(0)}]</span></div>
+      <div class="metric-box"><span class="metric-lbl">Independence</span><span class="metric-val">${node.source_independence.toFixed(0)} / 100</span></div>
+      <div class="metric-box"><span class="metric-lbl">Stratum</span><span class="metric-val">T${node.pass_introduced}</span></div>
+      <div class="metric-box"><span class="metric-lbl">Safety Risk</span><span class="metric-val">${node.safety_sensitivity.toFixed(0)} / 100</span></div>
+    `;
+    document.getElementById("voi-pct-lbl").textContent = `${node.decision_leverage.toFixed(0)} / 100`;
+    document.getElementById("voi-bar-fill").style.width = `${Math.min(100, node.decision_leverage)}%`;
+
+    const logEl = document.getElementById("propagation-log");
+    if (state.flippedNodes.size === 0) {
+      logEl.textContent = `Baseline intact (${cf.barrierCount} active crimson barriers). Click any node or button above to launch a 3D counterfactual shockwave.`;
+    } else {
+      const flippedIds = Array.from(state.flippedNodes).join(", ");
+      logEl.textContent = `Flipped [${flippedIds}] -> Proof ${cf.proofPct}% (delta ${state.lastProofDelta >= 0 ? "+" : ""}${state.lastProofDelta}pp), ${cf.affectedEdges.length} edges rippled, status: ${cf.gateStatus}.`;
+    }
+    updateScenarioUI();
+  }
+
+  function exportThreeJsSceneJson() {
+    const g = GRAPHS[state.graphIndex];
+    const built = ensureGraphGpu(g);
+    return {
+      metadata: {
+        version: 4.6,
+        type: "Object",
+        generator: "PersistentVisualEvolutionStudio_ThreeJS_0_187_Compatible",
+        generation_id: STUDIO_DATA.generation_id,
+        grid_cell_id: STUDIO_DATA.grid_cell_id,
+        payload_sha256: PAYLOAD_SHA
+      },
+      lightingRig: {
+        profile: GENOME.lighting_rig_profile,
+        key: TOKENS.key_light_rgb,
+        fill: TOKENS.fill_light_rgb,
+        rim: TOKENS.rim_light_rgb,
+        rimGain: DERIVED.rim_gain,
+        fogDensity: DERIVED.fog_density
+      },
+      camera: getCameraVectors(),
+      nodes: Object.values(built.nodeMap).map(n => ({
+        id: n.node.node_id,
+        position: n.pos,
+        radius: n.radius,
+        color: n.colorHex,
+        stratum: n.node.pass_introduced
+      })),
+      barriers: built.barrierVisuals.map(b => ({
+        edgeId: b.edge.edge_id,
+        type: b.edge.edge_type,
+        midpoint: b.midpoint
+      }))
+    };
+  }
+
+  function initStaticUI() {
+    const sw = document.getElementById("graph-switcher");
+    GRAPHS.forEach(g => {
+      const b = document.createElement("button");
+      b.className = "btn";
+      b.dataset.gid = g.graph_id;
+      b.textContent = g.graph_id;
+      b.addEventListener("click", () => selectGraph(g.graph_id));
+      sw.appendChild(b);
+    });
+
+    document.getElementById("strata-legend").innerHTML = STRATA_LABELS.map((lbl, idx) =>
+      `<div class="legend-item"><span class="swatch" style="background:rgba(125,184,240,${(0.35 + idx * 0.2).toFixed(2)});"></span><span>${lbl}</span></div>`
+    ).join("");
+
+    document.getElementById("semantic-legend").innerHTML = [
+      [TOKENS.node_adverse, "Adverse Evidence Node"],
+      [TOKENS.node_exonerating, "Exonerating Record Node"],
+      [TOKENS.node_protective, "Protective / Safeguard Signal"],
+      [TOKENS.node_action_gate, "Action Gate (Octa-Prism)"],
+      [TOKENS.edge_barrier, "Crimson Cannot-Link / Action Lock"]
+    ].map(([c, t]) => `<div class="legend-item"><span class="swatch" style="background:${c};"></span><span>${t}</span></div>`).join("");
+
+    document.getElementById("genome-metrics").innerHTML = `
+      <div class="metric-box"><span class="metric-lbl">Lighting Rig</span><span class="metric-val" style="font-size:11px;">${GENOME.lighting_rig_profile.split("_")[0]}</span></div>
+      <div class="metric-box"><span class="metric-lbl">Rim Gain</span><span class="metric-val">${GENOME.rim_light_intensity_pct}%</span></div>
+      <div class="metric-box"><span class="metric-lbl">Mesh Segs</span><span class="metric-val">${GENOME.sphere_lat_segments}x${GENOME.sphere_lon_segments}</span></div>
+      <div class="metric-box"><span class="metric-lbl">Relax Iter</span><span class="metric-val">${GENOME.label_relaxation_passes}</span></div>
+    `;
+
+    document.querySelectorAll("#camera-preset-row .btn").forEach(b => {
+      b.addEventListener("click", () => setCameraPreset(b.dataset.cam, false));
+    });
+    document.querySelectorAll("#pass-filter-row .btn").forEach(b => {
+      b.addEventListener("click", () => {
+        state.maxPass = parseInt(b.dataset.pass, 10);
+        document.querySelectorAll("#pass-filter-row .btn").forEach(x => x.classList.toggle("active", x === b));
+        updateInspectorUI();
+      });
+    });
+    document.getElementById("btn-flip-node").addEventListener("click", () => {
+      if (state.selectedNodeId) triggerNodeFlip(state.selectedNodeId);
+    });
+    document.getElementById("btn-reset-flips").addEventListener("click", () => {
+      state.flippedNodes.clear();
+      state.shockwaves = [];
+      state.lastProofDelta = 0;
+      updateInspectorUI();
+    });
+    document.getElementById("btn-export-three").addEventListener("click", () => {
+      const data = JSON.stringify(exportThreeJsSceneJson(), null, 2);
+      document.getElementById("propagation-log").textContent = "Exported Three.js 0.187.0 descriptor (" + data.length + " bytes, SHA " + PAYLOAD_SHA.slice(0, 12) + ").";
+    });
+  }
+
+  function parseCssRgb(str) {
+    const m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [12, 18, 30];
+  }
+
+  function collectTelemetry() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const rects = ["hud-top", "hud-left", "hud-right", "hud-bottom"].map(id => document.getElementById(id).getBoundingClientRect());
+    let hudArea = 0;
+    rects.forEach(r => { hudArea += Math.max(0, r.width * r.height); });
+    const hudCoverage = Math.min(1.0, hudArea / Math.max(1, w * h));
+
+    const titleEl = document.getElementById("studio-title");
+    const briefEl = document.getElementById("scenario-brief-text");
+    const metricEl = document.querySelector(".metric-val");
+    const topEl = document.getElementById("hud-top");
+    const leftEl = document.getElementById("hud-left");
+
+    const titleCs = getComputedStyle(titleEl);
+    const briefCs = getComputedStyle(briefEl);
+    const metricCs = metricEl ? getComputedStyle(metricEl) : briefCs;
+    const topCs = getComputedStyle(topEl);
+    const leftCs = getComputedStyle(leftEl);
+
+    let minFont = 99;
+    let overflowCount = 0;
+    document.querySelectorAll(".brand-title, .brand-sub, .sec-title, .brief-copy, .btn, .metric-lbl, .metric-val, .legend-item").forEach(el => {
+      const fs = parseFloat(getComputedStyle(el).fontSize);
+      if (fs > 0 && fs < minFont) minFont = fs;
+      if (el.scrollWidth > el.clientWidth + 4 && getComputedStyle(el).overflowX === "hidden") {
+        overflowCount += 1;
+      }
+    });
+
+    const avgMs = state.frameTimesMs.length > 0
+      ? state.frameTimesMs.reduce((a, b) => a + b, 0) / state.frameTimesMs.length
+      : 16.0;
+
+    return {
+      generation_id: STUDIO_DATA.generation_id,
+      webgl2_active: WEBGL2_ACTIVE,
+      draw_calls: state.drawCallsLastFrame,
+      avg_frame_ms: Number(avgMs.toFixed(3)),
+      hud_coverage_fraction: Number(hudCoverage.toFixed(4)),
+      projected_nodes: state.projectedNodes,
+      label_collision_count: state.lastLabelCollisions,
+      hud_node_overlap_count: state.lastHudNodeOverlaps,
+      counterfactual_flip_verified: state.counterfactualFlipCount > 0 && Math.abs(state.lastProofDelta) > 0.1,
+      contrast_pairs: [
+        { label: "title_on_top", fg: parseCssRgb(titleCs.color), bg: parseCssRgb(topCs.backgroundColor) },
+        { label: "body_on_rail", fg: parseCssRgb(briefCs.color), bg: parseCssRgb(leftCs.backgroundColor) },
+        { label: "metric_on_rail", fg: parseCssRgb(metricCs.color), bg: parseCssRgb(leftCs.backgroundColor) }
+      ],
+      typography: {
+        title_font_px: parseFloat(titleCs.fontSize),
+        body_font_px: parseFloat(briefCs.fontSize),
+        min_font_px: Number(minFont.toFixed(2)),
+        has_tabular_nums: metricCs.fontVariantNumeric.indexOf("tabular-nums") >= 0,
+        text_overflow_count: overflowCount
+      },
+      scene_capabilities: {
+        has_three_point_lighting: GENOME.lighting_rig_profile !== "raw_flat_single",
+        has_fresnel_rim: GENOME.rim_light_intensity_pct >= 40,
+        has_depth_fog: GENOME.fog_density_permille > 0,
+        has_pbr_specular: GENOME.lighting_rig_profile === "architectural_pbr_rim",
+        has_voi_orbit_rings: GENOME.voi_radius_scaling === "cubic_voi_with_orbit_rings",
+        has_voi_radius_scaling: GENOME.voi_radius_scaling !== "uniform_flat",
+        has_architectural_chrome: GENOME.layout_chrome_mode === "architectural_hairline_cockpit",
+        has_docked_rails: GENOME.layout_chrome_mode !== "cluttered_floating_cards",
+        has_calibrated_palette: GENOME.palette_regime !== "uncalibrated_neon_void",
+        has_strata_planes: GENOME.ground_reference_mode !== "none",
+        has_ground_grid: GENOME.ground_reference_mode === "strata_discs_spine_and_grid",
+        has_vertical_spine: GENOME.ground_reference_mode === "strata_discs_spine_and_grid",
+        has_drop_stems: GENOME.ground_reference_mode === "strata_discs_spine_and_grid",
+        has_3d_edge_tubes: GENOME.edge_geometry_mode !== "thin_raw_lines",
+        has_barrier_planes: GENOME.edge_geometry_mode === "animated_pbr_tubes_with_barriers",
+        has_damped_orbit: GENOME.lighting_rig_profile !== "raw_flat_single",
+        has_threejs_export_schema: GENOME.lighting_rig_profile === "architectural_pbr_rim"
+      }
+    };
+  }
+
+  // Expose deterministic headless capture & verification harness API
+  window.__STUDIO_API__ = {
+    setVirtualTime(sec) {
+      state.virtualTime = Number(sec);
+      state.clockSec = Number(sec);
+      renderFrame();
+      return state.clockSec;
+    },
+    stepVirtualFrames(count, dtSec) {
+      const stepDt = dtSec || 0.05;
+      for (let i = 0; i < count; i++) {
+        state.clockSec += stepDt;
+        state.virtualTime = state.clockSec;
+        renderFrame();
+      }
+      return state.frameTimesMs.slice();
+    },
+    setCameraPreset(name) {
+      setCameraPreset(name, true);
+      renderFrame();
+    },
+    selectGraph(graphId) {
+      selectGraph(graphId);
+      renderFrame();
+    },
+    triggerNodeFlip(nodeId) {
+      const res = triggerNodeFlip(nodeId);
+      renderFrame();
+      return res;
+    },
+    exportThreeJsSceneJson,
+    getTelemetry: collectTelemetry
+  };
+
+  initWebGL();
+  initStaticUI();
+  selectGraph(CAPTURE.default_graph_id || GRAPHS[0].graph_id);
+
+  function loop() {
+    if (state.virtualTime === null) {
+      renderFrame();
+    }
+    requestAnimationFrame(loop);
+  }
+  renderFrame();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

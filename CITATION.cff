@@ -1,0 +1,78 @@
+cff-version: 1.2.0
+message: "If you use PIU-Bench, OpenInvestigator, or Looped-Q-MoE x Engram x PACER, please cite this repository."
+type: dataset
+title: "PIU-Bench & OpenInvestigator: Measuring and Solving Premature Investigative Under-Exploration Across Frontier LLMs, Harnesses, and Multimodal Forensics"
+version: "1.1.0"
+date-released: "2026-12-26"
+repository-code: "https://github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator"
+url: "https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/"
+abstract: "Public open-science release of the PIU-Bench, OpenInvestigator, and Looped-Q-MoE x Engram x PACER research program (Volumes 16 through 36), uniting a 13-model live frontier leaderboard led by Qwen 4 35B-A3B on Colab A100, unconstrained 3,072-token sensitivity findings, 12-industry universal transfer, adversarial 4-agent SUE/PEACE cross-examination, real multimodal forensics and 33K-68.9K haystacks, context-aware semantic scoring, interactive zero-CDN HTML studios, Gebru et al. Datasheets, Mitchell et al. Model and Harness Cards, and an ArXiv/NeurIPS/ICLR LaTeX preprint kit under strict provenance separation from sealed SME evaluation sets (sme_verified: false, admitted_sealed_benchmark_increment: 0)."
+authors:
+  - name: "PIU-Bench and OpenInvestigator Research Program"
+    affiliation: "Open-Science Research Engineering"
+keywords:
+  - "PIU-Bench"
+  - "OpenInvestigator"
+  - "Premature Investigative Under-Exploration"
+  - "Agent Harness Evaluation"
+  - "Looped-Q-MoE"
+  - "Engram Conditional Memory"
+  - "PACER Halting"
+  - "Multimodal Forensics"
+  - "Adversarial Cross-Examination"
+  - "Reproducibility"
+license: "CC-BY-4.0"
+license-url: "https://creativecommons.org/licenses/by/4.0/"
+identifiers:
+  - type: other
+    value: "urn:universal:public-release-manifest-grid:v1"
+    description: "Canonical schema identifier for the public open-science release catalog."
+references:
+  - type: article
+    title: "Datasheets for Datasets"
+    authors:
+      - family-names: "Gebru"
+        given-names: "Timnit"
+      - family-names: "Morgenstern"
+        given-names: "Jamie"
+      - family-names: "Vecchione"
+        given-names: "Briana"
+      - family-names: "Vaughan"
+        given-names: "Jennifer Wortman"
+      - family-names: "Wallach"
+        given-names: "Hanna"
+      - family-names: "Daume III"
+        given-names: "Hal"
+      - family-names: "Crawford"
+        given-names: "Kate"
+    year: 2021
+    journal: "Communications of the ACM"
+    volume: 64
+    issue: 12
+    start: 86
+    end: 92
+  - type: conference-paper
+    title: "Model Cards for Model Reporting"
+    authors:
+      - family-names: "Mitchell"
+        given-names: "Margaret"
+      - family-names: "Wu"
+        given-names: "Simone"
+      - family-names: "Zaldivar"
+        given-names: "Andrew"
+      - family-names: "Barnes"
+        given-names: "Parker"
+      - family-names: "Vasserman"
+        given-names: "Lucy"
+      - family-names: "Hutchinson"
+        given-names: "Ben"
+      - family-names: "Spitzer"
+        given-names: "Elena"
+      - family-names: "Raji"
+        given-names: "Inioluwa Deborah"
+      - family-names: "Gebru"
+        given-names: "Timnit"
+    year: 2019
+    collection-title: "Proceedings of the Conference on Fairness, Accountability, and Transparency (FAT*)"
+    start: 220
+    end: 229

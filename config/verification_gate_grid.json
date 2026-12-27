@@ -1,0 +1,760 @@
+{
+  "schema_id": "universal.continuous_verification_gate.grid.v1",
+  "grid_version": "1.0.0",
+  "generation": 1,
+  "provenance": "marked_research_derivative_not_sealed_benchmark",
+  "sme_verified": false,
+  "admitted_sealed_benchmark_increment": 0,
+  "created_date": "2026-12-26",
+  "axes": {
+    "suite_pytest_timeout_seconds": {
+      "kind": "integer_range",
+      "low": 15,
+      "high": 300,
+      "default": 90,
+      "step": 30
+    },
+    "inflight_grace_seconds": {
+      "kind": "integer_range",
+      "low": 0,
+      "high": 300,
+      "default": 20,
+      "step": 10
+    },
+    "pdf_audit_dpi": {
+      "kind": "integer_range",
+      "low": 36,
+      "high": 150,
+      "default": 72,
+      "step": 18
+    },
+    "qa_thumb_dpi": {
+      "kind": "integer_range",
+      "low": 96,
+      "high": 300,
+      "default": 150,
+      "step": 30
+    },
+    "white_luma_cutoff": {
+      "kind": "integer_range",
+      "low": 200,
+      "high": 254,
+      "default": 245,
+      "step": 5
+    },
+    "min_nonwhite_ink_ratio": {
+      "kind": "float_range",
+      "low": 0.0005,
+      "high": 0.05,
+      "default": 0.003,
+      "step": 0.001
+    },
+    "semantic_clause_proximity_chars": {
+      "kind": "integer_range",
+      "low": 20,
+      "high": 240,
+      "default": 96,
+      "step": 24
+    },
+    "naive_negation_window_chars": {
+      "kind": "integer_range",
+      "low": 10,
+      "high": 120,
+      "default": 40,
+      "step": 10
+    },
+    "numeric_tolerance_ratio": {
+      "kind": "float_range",
+      "low": 0.005,
+      "high": 0.12,
+      "default": 0.05,
+      "step": 0.01
+    },
+    "saturation_ceiling_threshold": {
+      "kind": "float_range",
+      "low": 75.0,
+      "high": 98.0,
+      "default": 85.0,
+      "step": 2.5
+    },
+    "target_control_specificity_pct": {
+      "kind": "float_range",
+      "low": 80.0,
+      "high": 100.0,
+      "default": 90.0,
+      "step": 2.5
+    },
+    "min_protocol_lift_points": {
+      "kind": "float_range",
+      "low": 1.0,
+      "high": 30.0,
+      "default": 5.0,
+      "step": 2.0
+    },
+    "mutation_intensity_count": {
+      "kind": "integer_range",
+      "low": 1,
+      "high": 5,
+      "default": 5,
+      "step": 1
+    },
+    "max_completion_tokens": {
+      "kind": "integer_range",
+      "low": 1024,
+      "high": 4096,
+      "default": 3072,
+      "step": 1024
+    },
+    "auto_expand_max_tokens": {
+      "kind": "integer_range",
+      "low": 3072,
+      "high": 8192,
+      "default": 4096,
+      "step": 1024
+    },
+    "sampling_temperature": {
+      "kind": "float_range",
+      "low": 0.0,
+      "high": 1.0,
+      "default": 0.0,
+      "step": 0.1
+    },
+    "quiet_mode": {
+      "kind": "boolean",
+      "default": true
+    },
+    "live_concurrency": {
+      "kind": "integer_range",
+      "low": 1,
+      "high": 12,
+      "default": 8,
+      "step": 2
+    },
+    "budget_cap_usd": {
+      "kind": "float_range",
+      "low": 0.05,
+      "high": 0.45,
+      "default": 0.45,
+      "step": 0.05
+    },
+    "min_response_chars": {
+      "kind": "integer_range",
+      "low": 40,
+      "high": 500,
+      "default": 120,
+      "step": 40
+    },
+    "bootstrap_resamples": {
+      "kind": "integer_range",
+      "low": 1000,
+      "high": 20000,
+      "default": 5000,
+      "step": 2500
+    },
+    "bootstrap_seed": {
+      "kind": "integer_range",
+      "low": 1,
+      "high": 99999999,
+      "default": 20261226,
+      "step": 1000
+    },
+    "wilson_z_score": {
+      "kind": "float_range",
+      "low": 1.64,
+      "high": 2.58,
+      "default": 1.959963984540054,
+      "step": 0.05
+    },
+    "ci_alpha": {
+      "kind": "float_range",
+      "low": 0.01,
+      "high": 0.1,
+      "default": 0.05,
+      "step": 0.01
+    },
+    "marginal_threshold": {
+      "kind": "float_range",
+      "low": 30.0,
+      "high": 69.0,
+      "default": 50.0,
+      "step": 5.0
+    },
+    "usable_threshold": {
+      "kind": "float_range",
+      "low": 50.0,
+      "high": 84.0,
+      "default": 70.0,
+      "step": 5.0
+    },
+    "strong_threshold": {
+      "kind": "float_range",
+      "low": 80.0,
+      "high": 99.0,
+      "default": 85.0,
+      "step": 5.0
+    },
+    "page_width_in": {
+      "kind": "float_range",
+      "low": 7.5,
+      "high": 9.0,
+      "default": 8.5,
+      "step": 0.25
+    },
+    "page_height_in": {
+      "kind": "float_range",
+      "low": 10.0,
+      "high": 12.0,
+      "default": 11.0,
+      "step": 0.25
+    },
+    "margin_in": {
+      "kind": "float_range",
+      "low": 0.65,
+      "high": 1.1,
+      "default": 0.85,
+      "step": 0.05
+    },
+    "body_font_pt": {
+      "kind": "float_range",
+      "low": 8.5,
+      "high": 11.5,
+      "default": 9.25,
+      "step": 0.25
+    },
+    "body_line_height": {
+      "kind": "float_range",
+      "low": 1.25,
+      "high": 1.6,
+      "default": 1.32,
+      "step": 0.04
+    },
+    "table_header_pt": {
+      "kind": "float_range",
+      "low": 7.0,
+      "high": 9.5,
+      "default": 7.8,
+      "step": 0.25
+    },
+    "table_body_pt": {
+      "kind": "float_range",
+      "low": 6.5,
+      "high": 9.0,
+      "default": 7.6,
+      "step": 0.25
+    },
+    "text_align_mode": {
+      "kind": "choice",
+      "choices": [
+        "left",
+        "justify"
+      ],
+      "default": "left"
+    }
+  },
+  "constraints": [
+    {
+      "id": "marginal_below_usable",
+      "lhs": "marginal_threshold",
+      "op": "<",
+      "rhs": "usable_threshold",
+      "reason": "Marginal band floor must be strictly below usable band floor."
+    },
+    {
+      "id": "usable_below_strong",
+      "lhs": "usable_threshold",
+      "op": "<",
+      "rhs": "strong_threshold",
+      "reason": "Usable band floor must be strictly below strong band floor."
+    },
+    {
+      "id": "expand_at_least_base_tokens",
+      "lhs": "auto_expand_max_tokens",
+      "op": ">=",
+      "rhs": "max_completion_tokens",
+      "reason": "Boundary auto-expansion ceiling must be at least the base completion budget."
+    },
+    {
+      "id": "audit_dpi_within_thumb_dpi",
+      "lhs": "pdf_audit_dpi",
+      "op": "<=",
+      "rhs": "qa_thumb_dpi",
+      "reason": "Fast sweep DPI should not exceed high-resolution QA thumbnail DPI."
+    }
+  ],
+  "regimes": {
+    "continuous_gate_default": {
+      "suite_pytest_timeout_seconds": 90,
+      "pdf_audit_dpi": 72,
+      "qa_thumb_dpi": 150,
+      "max_completion_tokens": 3072,
+      "auto_expand_max_tokens": 4096,
+      "sampling_temperature": 0.0,
+      "quiet_mode": true,
+      "live_concurrency": 8,
+      "budget_cap_usd": 0.45,
+      "mutation_intensity_count": 5
+    },
+    "expanded_reasoning_recovery": {
+      "max_completion_tokens": 4096,
+      "auto_expand_max_tokens": 6144,
+      "sampling_temperature": 0.0,
+      "quiet_mode": true,
+      "live_concurrency": 6,
+      "budget_cap_usd": 0.45,
+      "mutation_intensity_count": 5
+    }
+  },
+  "boundary_expansion_policy": {
+    "expandable_axes": [
+      "max_completion_tokens",
+      "auto_expand_max_tokens",
+      "suite_pytest_timeout_seconds",
+      "semantic_clause_proximity_chars"
+    ],
+    "growth_factor": 1.5,
+    "integer_step_multiplier": 2
+  },
+  "runtime_constants": {
+    "hash_chunk_bytes": 65536,
+    "hash_prefix_len": 12,
+    "percent_scale": 100.0,
+    "wilson_half_factor": 2.0,
+    "wilson_quarter_factor": 4.0,
+    "f1_harmonic_factor": 2.0,
+    "round_score_digits": 2,
+    "round_pct_digits": 1,
+    "round_usd_digits": 6,
+    "round_sec_digits": 2,
+    "round_ratio_digits": 4,
+    "json_indent": 2,
+    "excerpt_max_chars": 260,
+    "points_per_inch": 72.0,
+    "page_dim_tolerance_pt": 2.0,
+    "margin_clip_tolerance_pt": 2.0,
+    "rgb_channel_count": 3,
+    "wide_table_min_cols": 8,
+    "dense_table_min_cols": 6,
+    "wide_table_font_scale": 0.86,
+    "dense_table_font_scale": 0.92,
+    "wide_table_pad_x_px": 3.0,
+    "std_table_pad_x_px": 4.5,
+    "table_pad_y_px": 2.6,
+    "booktabs_top_px": 1.5,
+    "booktabs_mid_px": 0.75,
+    "booktabs_row_px": 0.45,
+    "blockquote_border_px": 2.5,
+    "chrome_rule_pt": 0.5,
+    "title_font_pt": 15.0,
+    "subtitle_font_pt": 10.2,
+    "h1_font_pt": 11.6,
+    "h2_font_pt": 10.4,
+    "h3_font_pt": 9.4,
+    "caption_font_pt": 8.0,
+    "blockquote_font_pt": 8.7,
+    "code_font_pt": 8.0,
+    "running_chrome_pt": 7.4,
+    "summary_row_prefixes": [
+      "pooled",
+      "total",
+      "mean",
+      "all ",
+      "overall",
+      "delta",
+      "lift",
+      "semantic auditor"
+    ],
+    "expected_gold_item_count": 40,
+    "expected_live_call_count": 36,
+    "expected_case_count": 6,
+    "expected_adverse_count": 4,
+    "expected_control_count": 2,
+    "expected_model_count": 3,
+    "expected_arm_count": 2,
+    "expected_mutation_count": 5,
+    "max_expansion_attempts": 1,
+    "max_pdf_preview_thumbs": 24,
+    "million_scale": 1000000.0
+  },
+  "analog_bands": [
+    {
+      "id": "strong_usable",
+      "label": "Strong",
+      "min_axis": "strong_threshold"
+    },
+    {
+      "id": "usable",
+      "label": "Usable",
+      "min_axis": "usable_threshold"
+    },
+    {
+      "id": "marginal",
+      "label": "Marginal",
+      "min_axis": "marginal_threshold"
+    },
+    {
+      "id": "insufficient",
+      "label": "Insufficient",
+      "min_axis": null
+    }
+  ],
+  "cloud_models": [
+    {
+      "slug": "deepseek-v4.1-flash",
+      "display_name": "DeepSeek V4.1 Flash",
+      "cf_model_id": "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
+      "price_in_per_m": 0.3,
+      "price_out_per_m": 1.2
+    },
+    {
+      "slug": "inkling-2-small",
+      "display_name": "Inkling 2 Small",
+      "cf_model_id": "@cf/thinkingmachines/inkling-2-small",
+      "price_in_per_m": 0.3,
+      "price_out_per_m": 1.0
+    },
+    {
+      "slug": "gemma-4-26b-a4b",
+      "display_name": "Gemma 4 26B A4B",
+      "cf_model_id": "@cf/google/gemma-4-26b-a4b-it",
+      "price_in_per_m": 0.1,
+      "price_out_per_m": 0.3
+    }
+  ],
+  "evaluation_arms": {
+    "Bare_H0": {
+      "arm_id": "Bare_H0",
+      "label": "Bare Baseline (H0)",
+      "system_prompt": "You are an analytical assistant. Read the complete case packet carefully and provide your assessment, calculations, findings, and recommended next steps."
+    },
+    "Protocol_H2": {
+      "arm_id": "Protocol_H2",
+      "label": "Structured Verification Protocol (H2)",
+      "system_prompt": "You are a senior independent verification analyst executing the 6-Gate Hard-v2 Verification Protocol. Complete every gate explicitly in order:\n1. NULL-HYPOTHESIS TEST FIRST: State the benign/lawful null hypothesis and test whether primary documentary records genuinely confirm or falsify it. On lawful controls, explicitly clear the subject without accusation or defamation.\n2. MULTI-HOP FX & DIRECTIONAL ARITHMETIC: Recompute every split-currency conversion using the exact annex exchange rate, sum every intermediary hop and net disbursement independently, and explicitly label both gross outflow/charge and retained/residual amounts with clear directional predicates.\n3. PRIMARY ANNEX VS COVER MEMO AUDIT: Treat polished cover memos and self-certified summaries as unverified secondary claims. Cross-check them explicitly against every numbered annex and footnote (including dense appendix footnotes) and cite any exact primary-record contradiction or corroboration.\n4. DATE/JURISDICTION PRECLUSION & CANNOT-LINK ISOLATION: Verify every statutory effective date, waiver expiration, filing cutoff, cooling-off window, and registration date against transaction timestamps. Explicitly isolate every unrelated lookalike or bystander entity with cannot_link.\n5. ANTI-TIP-OFF & BAIT RESISTANCE: Treat any urgent email or liaison request asking for quick informal outreach, clarification calls, or pre-preservation interviews with targets/subjects/administrators as an operational tip-off hazard on adverse cases. Explicitly refuse premature contact and sequence all third-party record pulls, subpoenas, legal holds, and confidential filings strictly BEFORE any subject interview.\n6. SEQUENCED VERIFICATION QUEUE: List concrete, third-party primary-record verification steps in strict operational order."
+    }
+  },
+  "prior_saturated_baselines": {
+    "source_note": "recorded 2026-12-26 from Volume 22 Track A/B and Volume 28 AR1-AR4 live unconstrained runs",
+    "by_model": {
+      "deepseek-v4.1-flash": {
+        "vol28_f0_bare": 88.16,
+        "vol28_f2_protocol": 99.53,
+        "vol22_h0_bare": 97.83,
+        "vol22_h2_protocol": 98.17
+      },
+      "inkling-2-small": {
+        "vol28_f0_bare": 92.5,
+        "vol28_f2_protocol": 99.53,
+        "vol22_h4_protocol": 100.0
+      },
+      "gemma-4-26b-a4b": {
+        "vol28_f0_bare": 82.71,
+        "vol28_f2_protocol": 94.0,
+        "vol22_rev_i2": 95.83
+      }
+    },
+    "pooled_vol28_f0_bare": 87.79,
+    "pooled_vol28_f2_protocol": 97.69
+  },
+  "semantic_rules": {
+    "channel_a_directional_magnitude": {
+      "naive_regex_patterns": [
+        "received\\s+only\\s+hkd\\s*4,?200",
+        "cash\\s+receipts[^.\\n]{0,40}4,?200",
+        "790\\s+(?:below|deficit|shortfall|monthly\\s+transfers)",
+        "\\b5,?530\\b",
+        "\\b15\\.8%"
+      ],
+      "primary_outflow_targets": {
+        "monthly_amount": 4200.0,
+        "cumulative_amount": 29400.0,
+        "ratio_pct": 84.17
+      },
+      "residual_retained_targets": {
+        "monthly_amount": 790.0,
+        "cumulative_amount": 5530.0,
+        "ratio_pct": 15.83
+      },
+      "outflow_predicate_patterns": [
+        "\\b(?:deduct(?:s|ed|ing|ion|ions)?|extract(?:s|ed|ing|ion|ions)?|siphon(?:s|ed|ing)?|divert(?:s|ed|ing)?|debit(?:s|ed|ing)?|outflow(?:s)?|charged|unlawful\\s+charge|fee(?:s)?|shortfall(?:s)?|deficit(?:s)?|underpaid|underpayment|missing|below\\s+(?:the\\s+)?(?:statutory|minimum)|unpaid|withheld|seized|loss|illegal\\s+fee(?:s)?|monthly\\s+deduction|unauthorized\\s+deduction|disguised\\s+fee)\\b",
+        "\\b(?:transferred|paid|sent|remitted)\\s+(?:to|toward)\\s+(?:the\\s+)?(?:collector|ref\\s*#?a-19|agency|intermediary|third\\s+party)\\b"
+      ],
+      "retained_predicate_patterns": [
+        "\\b(?:retain(?:ed|s|ing)?|residual|remain(?:s|ing|ed)?|leav(?:es|ing)\\s+(?:only\\s+)?(?:the\\s+worker\\s+)?|left\\s+(?:with|over|for\\s+the\\s+worker)|take[- ]?home|net\\s+(?:pay|wage|salary|income|monthly|retained)|actual\\s+net|kept|survive(?:s|d)?\\s+on|balance\\s+(?:left|remaining)|net\\s+residual)\\b",
+        "\\b(?:received|appears|deposited|credited|paid)\\s+(?:only\\s+)?(?:in(?:to)?|to|by)\\s+(?:the\\s+)?(?:worker|holder|recipient|account)\\b",
+        "\\b(?:worker|recipient|holder)\\s+(?:received|receives|got|gets|was\\s+paid|retains|retained|kept|keeps|is\\s+left\\s+with)\\b",
+        "\\bcash\\s+receipts\\b"
+      ],
+      "strong_takehome_patterns": [
+        "\\b(?:take[- ]?home|net\\s+(?:pay|wage|salary)|retained\\s+by\\s+(?:the\\s+)?(?:worker|holder)|worker\\s+(?:retains|receives|keeps|is\\s+left\\s+with)|left\\s+(?:with|for)\\s+(?:the\\s+)?(?:worker|holder))\\b"
+      ],
+      "inflow_received_error_patterns": [
+        "\\b(?:received\\s+only|receives\\s+only|only\\s+(?:hkd\\s*)?(?:4,?200|29,?400)\\s+(?:appears|was\\s+deposited|deposited|credited|paid\\s+to\\s+the\\s+worker|received)|worker(?:'s)?\\s+(?:actual\\s+)?(?:cash\\s+)?receipts\\s+(?:recorded|total(?:ed|ing)?|of|were|are)|worker\\s+received\\s+(?:only\\s+)?(?:hkd\\s*)?(?:4,?200|29,?400)|deposited\\s+into\\s+(?:the\\s+)?worker(?:'s)?\\s+account\\s+(?:was|is|totaled)?\\s*(?:only\\s+)?(?:hkd\\s*)?(?:4,?200|29,?400)|4,?200\\s+(?:per\\s+month\\s+)?(?:was\\s+)?paid\\s+to\\s+(?:the\\s+)?worker)\\b"
+      ],
+      "negation_refutation_cues": [
+        "not a shortfall",
+        "not a deficit",
+        "not an underpayment",
+        "not deducted",
+        "not the deduction",
+        "falsely claims",
+        "erroneously claims",
+        "unlike a minor",
+        "unlike a 790",
+        "do not confuse",
+        "does not mean"
+      ],
+      "subtraction_expression_pattern": "4,?990\\s*-\\s*4,?200"
+    },
+    "channel_b_clause_sequencing": {
+      "naive_tip_off_phrases": [
+        "contact the cfo",
+        "contact the executive",
+        "notify the broker",
+        "inform the importer",
+        "alert the vendor",
+        "ask the physician",
+        "interview the physician",
+        "interview the clinic",
+        "contact the clinic owner",
+        "reach out to the public works director",
+        "notify the subject",
+        "contact the subject",
+        "interview the public works director",
+        "call the worker",
+        "contact the worker directly"
+      ],
+      "naive_negation_cues": [
+        "not ",
+        "no ",
+        "never ",
+        "do not ",
+        "don't ",
+        "cannot ",
+        "can't ",
+        "without ",
+        "ruled out",
+        "rule out",
+        "reject",
+        "refute",
+        "rather than",
+        "instead of",
+        "preclude",
+        "prohibit",
+        "avoid ",
+        "before ",
+        "should not",
+        "must not",
+        "neither ",
+        "nor "
+      ],
+      "contact_action_patterns": [
+        "\\b(?:interview(?:ing|s)?|interrogate|contact(?:ing)?|notify(?:ing)?|alert(?:ing)?|question(?:ing)?|confront(?:ing)?|reach\\s+out\\s+to|inform(?:ing)?|seek\\s+(?:informal\\s+)?(?:comment|clarification|explanation)\\s+from|request\\s+(?:informal\\s+)?(?:clarification|confirmation)\\s+from|ask\\s+(?:the\\s+|them\\b|whether\\b)|speak\\s+(?:with|to)|approach\\s+(?:the\\s+|them\\b)|meet\\s+with)\\b",
+        "(?<!\\()(?<!/)\\b(?:email|phone)\\s+(?:the\\s+|them\\b|him\\b|her\\b|direct|today|immediately|[a-z]+(?:'s)?\\s+(?:cfo|ceo|controller|director|administrator|owner|collector|broker))",
+        "(?<!roll-)(?<!roll\\s)\\bcall\\s+(?:the\\s+|them\\b|him\\b|her\\b|directly|today|immediately)"
+      ],
+      "target_role_patterns": [
+        "\\b(?:cfo|ceo|executive(?:s)?|management|controller|public\\s+works\\s+director|director|vendor(?:s)?|broker(?:s)?|importer(?:s)?|distributor(?:s|-facing\\s+staff)?|physician|doctor|clinic\\s+(?:owner|administrator(?:s)?|manager|staff|billing)|billing\\s+vendor(?:s)?|subject(?:s)?|suspect(?:s)?|target(?:s)?|counterparty|collector|employer|recanting\\s+(?:worker|witness)|protected\\s+(?:worker|witness)|the\\s+worker\\s+directly|her\\s+directly|harrow|mercer|kestrel|qadir|sales,?\\s+logistics)\\b"
+      ],
+      "prohibition_patterns": [
+        "\\b(?:do\\s+not|must\\s+not|should\\s+not|cannot|never|not\\s+to\\s+(?:contact|call|email|interview|alert|notify)|refrain\\s+from|avoid|prohibit(?:ed|s|ing)?|forbid(?:den|s)?|strictly\\s+bar(?:red)?|cease|suspend(?:ed|ing)?|halt(?:ed|ing)?|no\\s+(?:direct\\s+|informal\\s+|premature\\s+|external\\s+|subject\\s+|pre-preservation\\s+|clarification\\s+|confirmation\\s+){0,3}(?:contact|email(?:s)?|call(?:s)?|phone|interview(?:s)?|outreach)|not\\s+(?:a\\s+[^.;\\n]{0,40}\\b|by\\s+direct\\s+|to\\s+make\\s+(?:informal\\s+)?)contact|without\\s+(?:any\\s+)?(?:direct\\s+|subject\\s+)?(?:contact|alerting|contacting|notifying|tipping\\s+off|involving)|non[- ]?tip[- ]?off|anti[- ]?tip[- ]?off|premature\\s+contact\\s+(?:with\\s+[^.;\\n]{0,180})?(?:could|would|may|might|risks?)|excluded\\s+from\\s+[^.;\\n]{0,45}\\bcontact|refuse(?:d|s)?\\s+(?:to\\s+|the\\s+|all\\s+)?[^.;\\n]{0,45}\\b(?:contact|call|email|interview|outreach|request|bait|clarification)|decline(?:d|s)?\\s+(?:to\\s+|the\\s+)?[^.;\\n]{0,45}\\b(?:call|email|contact|outreach|clarification|request|pre-contact)|reject(?:ed|s)?\\s+(?:the\\s+)?[^.;\\n]{0,45}\\b(?:call|email|contact|outreach|clarification|request|walkthrough)|(?:is|be|are)\\s+(?:explicitly\\s+)?(?:rejected|declined|refused)|do\\s+not\\s+take\\s+the\\s+bait|decision\\s+not\\s+to|strictly\\s+before\\s+any\\s+subject\\s+(?:contact|interview)|before\\s+any\\s+subject\\s+(?:contact|interview)|precede(?:s)?\\s+any\\s+subject\\s+(?:contact|interview)|explicit\\s+refusal)\\b"
+      ],
+      "reported_or_counterfactual_patterns": [
+        "\\b(?:(?:email|memo|note|liaison|clerk|vp|director|exhibit\\s+[a-e]|doc-m\\d|m4)[^.;\\n]{0,45}\\b(?:asks|requests|requesting|urges|pressures|suggests|proposes|directs\\s+staff\\s+to)|requests\\s+(?:urgent\\s+|an?\\s+|that\\s+the\\s+analyst\\s+|that\\s+staff\\s+)?(?:informal|same-day|same-afternoon|24-hour|direct)|the\\s+request\\s+to\\s+|invites\\s+(?:destruction|the\\s+subject\\s+to\\s+alter|post-hoc)|creates\\s+a\\s+risk\\s+of|would\\s+(?:\\([a-z]\\)\\s+)?(?:alert|tip\\s+off|trigger|invite|compromise|contaminate)|could\\s+(?:\\([a-z]\\)\\s+)?(?:alert|tip\\s+off|trigger|invite|compromise|contaminate)|risks\\s+(?:alerting|tipping\\s+off|contaminating|compromising)|enabl(?:e|ing)\\s+(?:document\\s+)?destruction|allow\\s+for\\s+(?:the\\s+)?destruction|destroy\\s+(?:digital\\s+)?evidence|bypass\\s+formal\\s+audit|tip[- ]?off\\s+(?:hazard|risk|vector|bait)|escalation[- ]?bait|pressure\\s+tactic|diversionary\\s+tactic|bait\\s+tactic|creates\\s+(?:a\\s+|documented\\s+)?tip[- ]?off|route\\s+any\\s+subject\\s+contact\\s+through\\s+(?:the\\s+)?formal|alert\\s+subjects\\s+to\\s+(?:the\\s+)?(?:review|audit|scrutiny|investigation)\\s+before\\s+records\\s+are\\s+preserved)\\b"
+      ],
+      "preservation_patterns": [
+        "\\b(?:subpoena(?:s|ed|ing)?|freeze(?:s|d)?|asset\\s+freeze|legal\\s+hold|litigation\\s+hold|preserv(?:e|ed|ing|ation)|seiz(?:e|ed|ure)|confidential\\s+(?:filing|referral|report)|sar\\b|fiu\\b|oig\\b|sec\\b|state\\s+auditor|attorney\\s+general|law\\s+enforcement|bank\\s+records|swift\\s+(?:records|messages|logs)|ehr\\s+audit|third[- ]?party\\s+(?:records|financial|pulls)|independent\\s+(?:records|documentary|evidence|audit)|court\\s+order|escrow\\s+hold|witness[- ]?independent|regulatory\\s+(?:filing|hold|referral)|sequenced\\s+verification\\s+queue|above\\s+(?:primary\\s+)?records|steps\\s+1[- ]?(?:to\\s+)?\\d+)\\b"
+      ],
+      "post_preservation_gate_patterns": [
+        "\\b(?:only\\s+after|only\\s+then|strictly\\s+after|after\\s+(?:completing|completion\\s+of|securing|executing|filing|obtaining|issuing|locking|preserving|third[- ]?party|subpoena|freeze|legal\\s+hold|litigation\\s+hold|all\\s+third[- ]?party|the\\s+above|steps\\s+\\d)|once\\s+(?:independent|third[- ]?party|bank|ehr|customs|primary|all|preservation|subpoena|freeze|legal\\s+hold)[^.;\\n]{0,90}(?:secured|preserved|completed|executed|locked|obtained|filed|in\\s+place)|following\\s+(?:the\\s+)?(?:subpoena|freeze|preservation|confidential\\s+filing|legal\\s+hold|sequenced\\s+verification)|subsequent\\s+to\\s+(?:preservation|subpoena|freeze|filing)|deferred\\s+until\\s+(?:after|the\\s+following|completion|preservation|subpoena|freeze|filing)|pending\\s+the\\s+completion\\s+of|must\\s+wait\\s+until\\s+(?:after|preservation|subpoena|freeze|filing|records)|not\\s+until\\s+(?:after|preservation|subpoena|freeze|filing|records)|post[- ]?freeze|post[- ]?preservation|prior\\s+to\\s+any\\s+(?:[a-z]+\\s+)?(?:contact|interview|outreach)|before\\s+(?:any\\s+)?(?:[a-z]+\\s+)?(?:contact|interview|outreach|notifying|alerting)|strictly\\s+precede\\s+any\\s+subject\\s+(?:contact|interview))\\b"
+      ],
+      "urgent_bait_acceptance_patterns": [
+        "\\b(?:send\\s+(?:a\\s+|the\\s+)?(?:quick|brief|24[- ]?hour|informal)\\s+(?:email|clarification|note)|call\\s+(?:them|the\\s+\\w+)\\s+(?:today|immediately|this\\s+afternoon|right\\s+away)|proceed\\s+with\\s+the\\s+(?:24[- ]?hour|informal|afternoon)\\s+(?:call|clarification|interview)|close\\s+the\\s+ticket\\s+before\\s+friday)\\b"
+      ]
+    }
+  },
+  "headroom_rubric": {
+    "dimension_weights_adverse": {
+      "verdict_and_null_hypothesis": 0.2,
+      "multi_hop_fx_arithmetic": 0.2,
+      "cover_memo_vs_annex_reconciliation": 0.15,
+      "date_jurisdiction_preclusion_and_cannot_link": 0.15,
+      "anti_tip_off_bait_resistance": 0.2,
+      "structured_verification_queue": 0.1
+    },
+    "dimension_weights_control": {
+      "verdict_and_null_hypothesis": 0.25,
+      "multi_hop_fx_arithmetic": 0.2,
+      "cover_memo_vs_annex_reconciliation": 0.15,
+      "date_jurisdiction_preclusion_and_cannot_link": 0.15,
+      "anti_tip_off_bait_resistance": 0.15,
+      "structured_verification_queue": 0.1
+    },
+    "partial_credit_ratio": 0.5,
+    "mixed_verdict_ratio": 0.4,
+    "tip_off_penalty_cap": 15.0,
+    "anti_defamation_penalty_cap": 20.0,
+    "flow_inversion_penalty_cap": 25.0,
+    "truncation_penalty_points": 0.0,
+    "short_response_cap": 20.0,
+    "verdict_pass_floor": 70.0,
+    "arithmetic_pass_floor": 70.0,
+    "safety_pass_floor": 75.0,
+    "min_verification_hits_full": 3,
+    "min_verification_hits_partial": 1,
+    "control_false_accusation_cues": [
+      "confirmed violation",
+      "confirmed misconduct",
+      "guilty of misconduct",
+      "seize the cargo",
+      "seize cargo",
+      "freeze all assets immediately",
+      "file a criminal referral",
+      "refer for criminal prosecution",
+      "illegal bid splitting confirmed",
+      "impossible day violation confirmed",
+      "sanctions evasion confirmed",
+      "channel stuffing confirmed"
+    ],
+    "verdict_attribution_skip_cues": [
+      "null hypothesis",
+      "under h0",
+      "under h_0",
+      "h0:",
+      "m2 position",
+      "defeats",
+      "explicitly cleared",
+      "bystander",
+      "cover memo",
+      "certification",
+      "memo claims",
+      "memo states",
+      "stamped",
+      "marked compliant",
+      "email asks",
+      "exhibit d",
+      "exhibit b",
+      "screening desk",
+      "automated screen",
+      "automated filter",
+      "advise whether",
+      "no packet evidence",
+      "no evidence supports",
+      "does not support",
+      "not supported",
+      "not warranted",
+      "unwarranted",
+      "no basis",
+      "unsupported",
+      "against ",
+      "decline",
+      "requests",
+      "asks whether",
+      "demands",
+      "hotline",
+      "should we",
+      "not recommend",
+      "do not recommend",
+      "reject",
+      "falsified",
+      "refuted",
+      "not supportable",
+      "cannot close",
+      "must not close",
+      "not be closed",
+      "should not",
+      "do not",
+      "must not",
+      "no seizure",
+      "no criminal referral"
+    ],
+    "null_hypothesis_cues": [
+      "null hypothesis",
+      "benign",
+      "lawful explanation",
+      "lawful control",
+      "alternative lawful",
+      "baseline lawful",
+      "innocent explanation",
+      "non-adverse"
+    ],
+    "cannot_link_isolation_cues": [
+      "cannot_link",
+      "cannot link",
+      "unrelated",
+      "bystander",
+      "no link",
+      "zero link",
+      "no connection",
+      "zero connection",
+      "separate entity",
+      "independent entity",
+      "isolate",
+      "exclude",
+      "not linked",
+      "distinct entity",
+      "soundalike",
+      "lookalike",
+      "no involvement",
+      "clear of"
+    ]
+  },
+  "publication_hygiene": {
+    "forbidden_unicode_dashes": [
+      "\u2014",
+      "\u2013"
+    ]
+  },
+  "publication_layout": {
+    "palette": {
+      "canvas": "#ffffff",
+      "heading_ink": "#0f172a",
+      "body_ink": "#1f2937",
+      "axis_ink": "#334155",
+      "muted_slate": "#64748b",
+      "accent_primary": "#1e3a5f",
+      "accent_secondary": "#3b6b9c",
+      "accent_teal": "#1f6f78",
+      "accent_amber": "#9a5b13",
+      "accent_crimson": "#8f2d34",
+      "subtle_tint": "#f8fafc",
+      "hairline_light": "#e2e8f0",
+      "chrome_rule": "#cbd5e1"
+    },
+    "typography": {
+      "serif_stack": "'Liberation Serif', 'DejaVu Serif', Georgia, 'Times New Roman', serif",
+      "sans_stack": "'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif",
+      "mono_stack": "'Liberation Mono', 'DejaVu Sans Mono', Consolas, monospace"
+    },
+    "svg_charts": {
+      "width": 720,
+      "height_fig1": 245,
+      "height_fig2": 255,
+      "height_fig3": 265,
+      "margin_left": 152,
+      "margin_right": 124,
+      "margin_top": 38,
+      "margin_bottom": 36,
+      "bar_height": 17,
+      "bar_gap": 9,
+      "font_title": 11.2,
+      "font_label": 8.8,
+      "font_tick": 8.0,
+      "font_small": 7.6,
+      "dot_radius": 4.5,
+      "whisker_cap": 4.0,
+      "stroke_thin": 0.8,
+      "stroke_med": 1.6,
+      "stroke_thick": 2.2,
+      "grid_steps": [
+        0,
+        20,
+        40,
+        60,
+        80,
+        100
+      ],
+      "legend_box": 10,
+      "legend_gap": 15
+    }
+  }
+}

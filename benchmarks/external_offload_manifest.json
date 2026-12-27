@@ -1,0 +1,390 @@
+{
+  "admitted_sealed_benchmark_increment": 0,
+  "cloud_archival_pointer": {
+    "files_verified": 4,
+    "remote_path": "archive://public_legal_transcripts_discovery_lake_2026",
+    "status": "verified_copy_only",
+    "total_bytes": 3548593,
+    "verified": true
+  },
+  "generated_utc": "2026-12-26T20:49:51Z",
+  "measurement_label": "recorded",
+  "offload_lake_root": "offload://public_forensic_legal_lake_2026",
+  "offload_mount": "offload://external-storage",
+  "pointer_only_policy": true,
+  "provenance_class": "public_domain_bulk_open_corpus_pointer_only",
+  "root_bulk_bytes_written": 0,
+  "schema_id": "urn:universal:external-offload-pointer-manifest:v1",
+  "shards": [
+    {
+      "bytes": 57743360,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/old_bailey/train-00000-of-00006.parquet",
+      "relative_path": "raw/old_bailey/train-00000-of-00006.parquet",
+      "sha256": "2eedca50e5277bb6d2218ad972a0743ecaa5d13d92744463babb525d464839d3",
+      "shard_id": "obo_trials_00",
+      "source_slug": "old_bailey_criminal_trials",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 102484245,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/old_bailey/train-00001-of-00006.parquet",
+      "relative_path": "raw/old_bailey/train-00001-of-00006.parquet",
+      "sha256": "562f7c30dceb588b44581d0e1435c0d5dbac5017d372ae0ee58d3c1537cbb7e9",
+      "shard_id": "obo_trials_01",
+      "source_slug": "old_bailey_criminal_trials",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 72977789,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/old_bailey/train-00002-of-00006.parquet",
+      "relative_path": "raw/old_bailey/train-00002-of-00006.parquet",
+      "sha256": "0e3bb17e70fd12e15929e92f462286ebec25bf224ce2c359109b9b1f4f09766e",
+      "shard_id": "obo_trials_02",
+      "source_slug": "old_bailey_criminal_trials",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 74899894,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/old_bailey/train-00003-of-00006.parquet",
+      "relative_path": "raw/old_bailey/train-00003-of-00006.parquet",
+      "sha256": "c1dbc263b826b35fb69e45c0083a58cead914010067814693a8ee07f2cdd8ee1",
+      "shard_id": "obo_trials_03",
+      "source_slug": "old_bailey_criminal_trials",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 105293938,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/old_bailey/train-00004-of-00006.parquet",
+      "relative_path": "raw/old_bailey/train-00004-of-00006.parquet",
+      "sha256": "9250a50e11396a8ca0057852b22c5e3cccbe06b811255c15c8b9c2c1f64584ae",
+      "shard_id": "obo_trials_04",
+      "source_slug": "old_bailey_criminal_trials",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 133381765,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/old_bailey/train-00005-of-00006.parquet",
+      "relative_path": "raw/old_bailey/train-00005-of-00006.parquet",
+      "sha256": "4b63c9a5ac97aeb0acafeaf27139be43556c40986679a955aaa569e210dc25dd",
+      "shard_id": "obo_trials_05",
+      "source_slug": "old_bailey_criminal_trials",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 211560191,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/freelaw_oral/train-00000-of-00005.parquet",
+      "relative_path": "raw/freelaw_oral/train-00000-of-00005.parquet",
+      "sha256": "ad95370f0274f7c4e8603deeec46456a912b15375d585b9d1c9e72ea08622fc1",
+      "shard_id": "freelaw_oral_00",
+      "source_slug": "freelaw_oral_arguments",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 223787941,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/freelaw_oral/train-00001-of-00005.parquet",
+      "relative_path": "raw/freelaw_oral/train-00001-of-00005.parquet",
+      "sha256": "889f53195dd0c97ca92778e44b653cbde42208c03d4f835f39110d9a7ed34994",
+      "shard_id": "freelaw_oral_01",
+      "source_slug": "freelaw_oral_arguments",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 221317227,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/freelaw_oral/train-00002-of-00005.parquet",
+      "relative_path": "raw/freelaw_oral/train-00002-of-00005.parquet",
+      "sha256": "e756a8a639e1bad7e136f361ef8c99f9adf05607155e84019abc92365192c1e0",
+      "shard_id": "freelaw_oral_02",
+      "source_slug": "freelaw_oral_arguments",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 222967029,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/freelaw_oral/train-00003-of-00005.parquet",
+      "relative_path": "raw/freelaw_oral/train-00003-of-00005.parquet",
+      "sha256": "2cba6c37497a8d7718b54dc14bc939e775b88ade01fc2297e1fb0a06d1996044",
+      "shard_id": "freelaw_oral_03",
+      "source_slug": "freelaw_oral_arguments",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 222976314,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/freelaw_oral/train-00004-of-00005.parquet",
+      "relative_path": "raw/freelaw_oral/train-00004-of-00005.parquet",
+      "sha256": "484d86eb8d879c13e5b7b60902121a1895c355432172dc9c4ad04ccffafc9190",
+      "shard_id": "freelaw_oral_04",
+      "source_slug": "freelaw_oral_arguments",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 95097986,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/pacer_kl3m/pacer_docs_train-00000.parquet",
+      "relative_path": "raw/pacer_kl3m/pacer_docs_train-00000.parquet",
+      "sha256": "97d7f9784b1bf45e10bf1d58cf08ededa5e4cc59ee0398b4b50a0ad0a361cca5",
+      "shard_id": "kl3m_pacer_docs_00",
+      "source_slug": "kl3m_federal_pacer_filings",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 83825563,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/pacer_kl3m/pacer_cand_train-00000.parquet",
+      "relative_path": "raw/pacer_kl3m/pacer_cand_train-00000.parquet",
+      "sha256": "24a49ba01633cc625e223788770e0d21904c7707a648e4ab701341a222166cc0",
+      "shard_id": "kl3m_pacer_cand_00",
+      "source_slug": "kl3m_federal_pacer_filings",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 79270428,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/pacer_kl3m/pacer_cacd_train-00000.parquet",
+      "relative_path": "raw/pacer_kl3m/pacer_cacd_train-00000.parquet",
+      "sha256": "3984fa196b748d9fd63d54fd427c3063c8dc402f586686a0c45dd31761af54c2",
+      "shard_id": "kl3m_pacer_cacd_00",
+      "source_slug": "kl3m_federal_pacer_filings",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 82342378,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/pacer_kl3m/pacer_ded_train-00000.parquet",
+      "relative_path": "raw/pacer_kl3m/pacer_ded_train-00000.parquet",
+      "sha256": "b3dc0be55bd6002687a9b9d75b1d902ab1029a159aa8371c3422b5fc848eebfd",
+      "shard_id": "kl3m_pacer_ded_00",
+      "source_slug": "kl3m_federal_pacer_filings",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 82848159,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/pacer_kl3m/pacer_flsd_train-00000.parquet",
+      "relative_path": "raw/pacer_kl3m/pacer_flsd_train-00000.parquet",
+      "sha256": "699346bf84a807056658315d2a3c4e2483bba61df788f6fd85db4e16a0354317",
+      "shard_id": "kl3m_pacer_flsd_00",
+      "source_slug": "kl3m_federal_pacer_filings",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 71798552,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/pile_of_law/train.scotus_oral.jsonl.xz",
+      "relative_path": "raw/pile_of_law/train.scotus_oral.jsonl.xz",
+      "sha256": "7f1160ce2cf9751689ed2691550c12d48f45caea97e90a4bd31c5fdf54f35a9d",
+      "shard_id": "pol_scotus_oral_train",
+      "source_slug": "scotus_oral_arguments",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 24272692,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/pile_of_law/validation.scotus_oral.jsonl.xz",
+      "relative_path": "raw/pile_of_law/validation.scotus_oral.jsonl.xz",
+      "sha256": "064451ea2786fc2ed06112ac917d4d3acf32afe1fc9b521e60a763d4cb99d853",
+      "shard_id": "pol_scotus_oral_val",
+      "source_slug": "scotus_oral_arguments",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 55981424,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/oyez/train-00000-of-00001.parquet",
+      "relative_path": "raw/oyez/train-00000-of-00001.parquet",
+      "sha256": "450bbfd2bab09732a1c448a8d2fa6c2e4bd7ced4fc9cc46b54aeb0d8bb1cced8",
+      "shard_id": "oyez_scotus_2000_2024",
+      "source_slug": "scotus_oral_arguments",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 41429886,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/congressional/filtered_sentences_full.jsonl",
+      "relative_path": "raw/congressional/filtered_sentences_full.jsonl",
+      "sha256": "79c8ce83b7d11e04904d3d391df1e12e4ecbab3080d0a5d60a2caedbad3f2252",
+      "shard_id": "congressional_hearings_grouped",
+      "source_slug": "congressional_investigative_hearings",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 83843588,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/pile_of_law/validation.oig.jsonl.xz",
+      "relative_path": "raw/pile_of_law/validation.oig.jsonl.xz",
+      "sha256": "293f29431609901502d2379633c9f6004e4b704e71b90ff3daa85cbbbf529f42",
+      "shard_id": "pol_oig_val",
+      "source_slug": "oig_investigative_reports",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 58546468,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/pile_of_law/validation.nlrb_decisions.jsonl.xz",
+      "relative_path": "raw/pile_of_law/validation.nlrb_decisions.jsonl.xz",
+      "sha256": "258d4c6feaa55659b719000119704f4cffefd5228f2952a6e4546b25faea130f",
+      "shard_id": "pol_nlrb_val",
+      "source_slug": "nlrb_administrative_hearings",
+      "status": "downloaded_verified"
+    },
+    {
+      "bytes": 313688052,
+      "offload_pointer_path": "offload://public_forensic_legal_lake_2026/raw/courtlistener/00000_courtlistener_opinions.jsonl.gz",
+      "relative_path": "raw/courtlistener/00000_courtlistener_opinions.jsonl.gz",
+      "sha256": "882e8fc09b673ca4702e322db8676fc3f2d383ea5766617e493a371f6a47a27b",
+      "shard_id": "cl_opinions_00000",
+      "source_slug": "courtlistener_opinions",
+      "status": "downloaded_verified"
+    }
+  ],
+  "sme_verified": false,
+  "source_manifest_sha256": "e10b9c7ce012078aa4c1da59695d386ebd790a269bd12db0ca03d5ac9aadae2e",
+  "source_receipt_sha256": "fbb96acd4e70eb5b22beb90629e29e113013d6f4b0bfd860998ad42a57df848d",
+  "sources": [
+    {
+      "compressed_bytes": 546780991,
+      "compressed_mib": 521.45,
+      "license": "CC-BY-NC-SA-4.0 / Public Historical Archive",
+      "shard_count": 6,
+      "share_rate_pct": 43.82,
+      "share_wilson_95ci_pct": [
+        43.67,
+        43.96
+      ],
+      "source_label": "Old Bailey Criminal Trial Proceedings (1674-1913)",
+      "source_slug": "old_bailey_criminal_trials",
+      "total_words": 127049487,
+      "unique_records": 197742,
+      "upstream_repo_id": "biglam/old_bailey_proceedings"
+    },
+    {
+      "compressed_bytes": 423384514,
+      "compressed_mib": 403.77,
+      "license": "CC-BY-4.0 / Public Domain Federal Court Filings",
+      "shard_count": 5,
+      "share_rate_pct": 20.85,
+      "share_wilson_95ci_pct": [
+        20.73,
+        20.97
+      ],
+      "source_label": "ALEA KL3M U.S. Federal District PACER Filings (RECAP, N.D. Cal., C.D. Cal., D. Del., S.D. Fla.)",
+      "source_slug": "kl3m_federal_pacer_filings",
+      "total_words": 99218051,
+      "unique_records": 94093,
+      "upstream_repo_id": "alea-institute/kl3m-data-pacer-docs"
+    },
+    {
+      "compressed_bytes": 1102608702,
+      "compressed_mib": 1051.53,
+      "license": "Public Domain / CC-BY-4.0",
+      "shard_count": 5,
+      "share_rate_pct": 16.28,
+      "share_wilson_95ci_pct": [
+        16.18,
+        16.39
+      ],
+      "source_label": "Free Law Project U.S. Appellate Oral Arguments",
+      "source_slug": "freelaw_oral_arguments",
+      "total_words": 395203373,
+      "unique_records": 73482,
+      "upstream_repo_id": "alea-institute/freelaw-oral-argument-transcripts"
+    },
+    {
+      "compressed_bytes": 313688052,
+      "compressed_mib": 299.16,
+      "license": "Public Domain",
+      "shard_count": 1,
+      "share_rate_pct": 12.91,
+      "share_wilson_95ci_pct": [
+        12.81,
+        13.0
+      ],
+      "source_label": "CourtListener Public-Domain U.S. Judicial Opinions",
+      "source_slug": "courtlistener_opinions",
+      "total_words": 162974201,
+      "unique_records": 58239,
+      "upstream_repo_id": "wildphoton/courtlistener_opinions"
+    },
+    {
+      "compressed_bytes": 152052668,
+      "compressed_mib": 145.01,
+      "license": "Public Domain / CC-BY-NC-SA-4.0",
+      "shard_count": 3,
+      "share_rate_pct": 2.15,
+      "share_wilson_95ci_pct": [
+        2.1,
+        2.19
+      ],
+      "source_label": "U.S. Supreme Court Oral Argument Transcripts (Pile of Law & Oyez)",
+      "source_slug": "scotus_oral_arguments",
+      "total_words": 97929576,
+      "unique_records": 9682,
+      "upstream_repo_id": "pile-of-law/pile-of-law"
+    },
+    {
+      "compressed_bytes": 83843588,
+      "compressed_mib": 79.96,
+      "license": "Public Domain U.S. Government Works",
+      "shard_count": 1,
+      "share_rate_pct": 1.97,
+      "share_wilson_95ci_pct": [
+        1.93,
+        2.01
+      ],
+      "source_label": "U.S. Office of Inspector General Investigative Reports",
+      "source_slug": "oig_investigative_reports",
+      "total_words": 65023967,
+      "unique_records": 8900,
+      "upstream_repo_id": "pile-of-law/pile-of-law"
+    },
+    {
+      "compressed_bytes": 58546468,
+      "compressed_mib": 55.83,
+      "license": "Public Domain U.S. Government Works",
+      "shard_count": 1,
+      "share_rate_pct": 1.7,
+      "share_wilson_95ci_pct": [
+        1.66,
+        1.74
+      ],
+      "source_label": "U.S. NLRB Administrative Hearing Decisions & Witness Testimony",
+      "source_slug": "nlrb_administrative_hearings",
+      "total_words": 41204817,
+      "unique_records": 7670,
+      "upstream_repo_id": "pile-of-law/pile-of-law"
+    },
+    {
+      "compressed_bytes": 41429886,
+      "compressed_mib": 39.51,
+      "license": "Public Domain U.S. Government Works",
+      "shard_count": 1,
+      "share_rate_pct": 0.32,
+      "share_wilson_95ci_pct": [
+        0.31,
+        0.34
+      ],
+      "source_label": "U.S. Congressional Committee Hearings (Aggregated Hearing Transcripts)",
+      "source_slug": "congressional_investigative_hearings",
+      "total_words": 4520277,
+      "unique_records": 1462,
+      "upstream_repo_id": "khaihernlow/congressional-hearings"
+    }
+  ],
+  "tokenizer_pointer": {
+    "asset_id": "kl3m_tokenizer",
+    "bytes": 11719740,
+    "offload_pointer_path": "offload://public_forensic_legal_lake_2026/hf_cache/kl3m_004_128k_cased_tokenizer.json",
+    "sha256": "9df7c7431fafda4697b5a27ef833e706b01b92c2876ba89b763272f4299d95c6",
+    "upstream_url": "https://huggingface.co/alea-institute/kl3m-004-128k-cased/resolve/main/tokenizer.json"
+  },
+  "totals": {
+    "catalog_db_bytes": 999596032,
+    "global_word_count_bootstrap_95ci": {
+      "ci_high": 2216.714,
+      "ci_low": 2134.338,
+      "mean": 2177.467,
+      "median": 739.0,
+      "sample_n": 25000
+    },
+    "gross_records_scanned": 455301,
+    "mined_pack_count": 500,
+    "multi_profile_cooccurrence_wilson_95ci": {
+      "rate_pct": 34.23,
+      "wilson_high_pct": 34.37,
+      "wilson_low_pct": 34.09
+    },
+    "raw_compressed_bytes": 2722334869,
+    "raw_compressed_gib": 2.535,
+    "shard_count": 23,
+    "source_count": 8,
+    "total_words_indexed": 993123749,
+    "unique_verified_records": 451270
+  }
+}

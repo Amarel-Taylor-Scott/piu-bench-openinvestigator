@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.85in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{caption}
+
+\definecolor{accentnavy}{HTML}{1E3A5F}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accentnavy,
+  citecolor=accentnavy,
+  urlcolor=accentnavy
+}
+
+\title{\textbf{PIU-Bench, OpenInvestigator, and Looped-Q-MoE: Measuring and Solving Premature Investigative Under-Exploration Across Frontier Models, Harnesses, and Multimodal Forensics}}
+
+\author{PIU-Bench and OpenInvestigator Research Program\\
+Open-Science Research Engineering\\
+\texttt{Public Release v1.1 (2026-12-26) | github.com/Amarel-Taylor-Scott/piu-bench-openinvestigator}}
+
+\date{December 26, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Frontier language models and tool-using coding agents increasingly score near ceiling on static knowledge recall, yet fail systematically on \emph{Premature Investigative Under-Exploration (PIU)}: accepting plausible cover summaries without checking primary exhibits, skipping decisive follow-up questions, tipping off targets before evidence preservation, overwhelming emotionally distressed witnesses with bureaucratic checklists, misclassifying lawful look-alike controls, and over-accusing on genuinely inconclusive files. We present the public open-science release synthesis of the PIU-Bench, OpenInvestigator, and Looped-Q-MoE $\times$ Engram $\times$ PACER research program (Volumes 16 through 36), packaging 70 normalized model-and-harness leaderboard rows, 63 protocol and domain-transfer taxonomy schemas, 12 versioned prompt adjustments, 21 firewall-verified PDF monographs, 11 zero-CDN interactive studios, and pointer-only SHA-256 manifests to 451,270 public-domain legal transcripts under a strict zero-contamination provenance firewall (\texttt{sme\_verified: false}, \texttt{admitted\_sealed\_benchmark\_increment: 0}). Across our 13-model live leaderboard (\texttt{measured live}, 2026-12-26), \texttt{Qwen/Qwen4-35B-A3B-FP8} on Colab A100 claims Rank \#1 at $73.72$ (5,000-resample bootstrap 95\% CI $[70.09, 77.23]$; Bare \texttt{H0} $76.04$, Guided \texttt{H2} $90.62$, $100.0\%$ lawful specificity, $80.2\%$ 13$\times$13 head-to-head win rate), ahead of DeepSeek-V4.1-Flash ($71.92$) and GPT-OSS-120B ($67.65$). Crucially, enabling Qwen 4 thinking mode under the identical 3,072-token cap crashes Guided \texttt{H2} by $-40.08$ pp ($90.62 \to 50.54$), reinforcing the \emph{Split Token Budget Rule}. Across downstream live suites, structured protocols lift 12-industry transfer ($45.8\% \to 95.8\%$ usable), slash adversarial premature evidence reveal ($66.7\% \to 0.0\%$) and active-target post-hoc escape ($44.4\% \to 0.0\%$), restore 33K-68.9K mid/late haystack recall ($0\% \to 100\%$), and eliminate inconclusive false over-accusation ($83.3\% \to 0.0\%$). Context-aware semantic scoring lifts gold calibration F1 from $38.1\%$ to $100.0\%$ (FPR $70.0\% \to 0.0\%$), while our deterministic Looped-Q-MoE $\times$ Engram $\times$ PACER kernel (\texttt{own test}) achieves $92.22$ ($[87.22, 97.22]$) with $94.18\%$ active-expert compute savings relative to dense evaluation. Every artifact is offline-reproducible at \$0.00 spend with 100.0\% SHA-256 parity.
+\end{abstract}
+
+\section{Introduction}
+Autonomous agents deployed in investigative, compliance, safety, and forensic workflows face an epistemic regime fundamentally different from single-turn question answering. Late-2026 studies show that outcome-only reinforcement learning underpays checking primary evidence and withholding rare forbidden actions \cite{limmer2026rlvr}, that autonomous agents routinely commit causally verifiable investigative omissions \cite{singh2026omission}, and that uncalibrated retrieval drifts from supporting evidence into unexamined authority \cite{gallinelli2026epistemicdrift,kumar2026admissibility}. Simultaneously, coding-agent harnesses exhibit overeager execution habits \cite{qu2026diffscope}, unsafe memory-driven tool calls \cite{liu2026memorypermission,gao2026sqcad}, and multi-turn sycophancy under sustained authority pressure \cite{tang2026spine,zhang2026supersycophantic}.
+
+To measure and resolve this \emph{Bad Investigator Problem} with open-science transparency, we publish the \textbf{PIU-Bench and OpenInvestigator Open-Science Release (v1.1)}, structured in compliance with Gebru et al.~\cite{gebru2021datasheets} Datasheets for Datasets and Mitchell et al.~\cite{mitchell2019modelcards} Model Cards, while maintaining a hard cryptographic and procedural firewall separating synthetic research derivatives (\texttt{sme\_verified: false}, \texttt{admitted\_sealed\_benchmark\_increment: 0}) from sealed SME evaluation sets.
+
+\section{Evaluation Methodology and Governance Architecture}
+All experiments obey three methodological invariants:
+\begin{enumerate}
+  \item \textbf{Declarative Configuration Grids:} Operational thresholds, split bounds, and statistical constants are resolved from externalized \texttt{NodeGrid} specifications tracked through monotonic \texttt{GridLedger} promotion states with boundary auto-expansion, AST zero-magic-literal checks, and domain-agnostic software primitives.
+  \item \textbf{Labeled Evidence and Interval Reporting:} Every quantitative claim is explicitly labeled (\texttt{measured live}, \texttt{recorded}, \texttt{own test}, or \texttt{modeled}). Proportions report exact Wilson 95\% confidence intervals and continuous scores report 5,000-resample percentile bootstrap 95\% confidence intervals against an analog usable confidence threshold of $70.0 / 100.0$.
+  \item \textbf{Pointer-Only Bulk Archive Isolation:} The 451,270-record public-domain legal transcript lake (993,123,749 words across 8 open sources and 23 shards, 2.535 GiB compressed, \texttt{recorded}) is referenced strictly through verified SHA-256 pointers (\texttt{root\_bulk\_bytes\_written: 0}).
+\end{enumerate}
+
+\section{Empirical Synthesis: 13-Model Leaderboard, Token Ceilings, and Harnesses}
+
+\subsection{Thirteen-Model Live Leaderboard and Thinking-Mode Token-Budget Trap}
+Live evaluations spanned Cloudflare Workers AI frontier checkpoints \cite{deepseek2026v4,deepseek2026v41flash,gemma2026v4,glm5team2026,kimiteam2026k25} plus an ephemeral Google Colab NVIDIA A100-40GB vLLM evaluation of \texttt{Qwen/Qwen4-35B-A3B-FP8} (Volume 25, 48 live completions at \texttt{max\_tokens = 3,072}, zero local Ollama calls). Table~\ref{tab:frontier_models} reports top 13-model leaderboard standings (\texttt{measured live}, 2026-12-26).
+
+\begin{table}[ht]
+\centering
+\caption{Selected 13-model Suite A leaderboard standings (\texttt{measured live}, 2026-12-26, $n=16$ standardized slots per model; 5,000-resample bootstrap 95\% CIs).}
+\label{tab:frontier_models}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Model (Rank / 13) & Overall [95\% CI] & Bare H0 & Guided H2 & H2-H0 Lift & Lawful Spec. & H2H Win \\
+\midrule
+Qwen 4 35B-A3B Direct (\#1) & 73.72 [70.09, 77.23] & 76.04 & 90.62 & +9.79 & 100.0\% & 80.2\% \\
+DeepSeek-V4.1-Flash (\#2) & 71.92 [67.74, 75.80] & 73.56 & 87.88 & +15.75 & 93.3\% & 78.1\% \\
+GPT-OSS-120B (\#3) & 67.65 [61.72, 73.18] & 66.88 & 80.79 & +14.54 & 100.0\% & 67.2\% \\
+Qwen 3.8 27B (\#4) & 67.45 [63.68, 71.20] & 66.27 & 88.29 & +25.12 & 93.3\% & 63.3\% \\
+Inkling-2-Small (\#5) & 65.46 [58.92, 71.14] & 65.65 & 77.71 & +13.50 & 93.3\% & 58.1\% \\
+Gemma-4-26B-A4B (\#6) & 61.85 [57.71, 66.61] & 59.37 & 75.00 & +12.50 & 83.3\% & 47.7\% \\
+GLM-4.7-Flash (\#7) & 60.67 [55.85, 65.27] & 57.58 & 76.83 & +12.50 & 90.0\% & 41.1\% \\
+GLM-5.3 Cramped (\#13) & 28.85 [17.31, 41.98] & 19.38 & 15.00 & -3.75 & 50.0\% & 21.9\% \\
+\midrule
+Qwen 4 Thinking Low (Ablation) & 60.24 [54.62, 66.30] & 69.39 & 50.54 & -20.54 & 76.7\% & n/a \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Token-Ceiling Sensitivity and the Split Token Budget Rule}
+Paired re-benchmarking in Volume 22 ($n=90$ live calls, \texttt{measured live}) reduced truncation from $70.0\%$ ($63/90$, Wilson 95\% CI $[59.9\%, 78.5\%]$) at 380 to 420 tokens to $0.0\%$ ($0/90$, $[0.0\%, 4.1\%]$) at 3,072 to 6,144 tokens, while real SQLite state tracking (\texttt{H4} $98.27$) outperformed unconstrained \texttt{H2} ($93.78$) and \texttt{H0} ($94.44$) using $28\%$ fewer tokens. In Volume 25, enabling Qwen 4 thinking mode inside a 3,072-token cap collapsed Guided \texttt{H2} by $-40.08$ pp ($90.62 \to 50.54$), and in Volume 36 Inkling 2 Small exhausted 2,560 tokens on hidden reasoning under two prompt skins. These results mandate the \textbf{Split Token Budget Rule}: separate deliberation budgets from visible answer budgets and enforce witness replies $\le 65$ words alongside unconstrained analyst dossiers ($\ge 2{,}560$ to $6{,}144$ tokens).
+
+\subsection{Harnesses, Adversarial Cross-Examination, Multimodal Forensics, and Semantic Scoring}
+Across Volumes 15 through 36, structured protocols consistently dominate bare prompting, complementing recent work on harness internalization \cite{li2026rsigalaxy}, proof-carrying authorization \cite{zheng2026capproof}, graph-constrained MCP dispatch \cite{mandarapu2026crosslingualmcp}, policy-gated GraphRAG \cite{abrishami2026policygraphrag}, temporal graph memory \cite{rasmussen2025zep}, risk-calibrated commitment \cite{yao2026tripwire,hu2026hypothesis}, safe abstention \cite{kurni2026staleabstention}, working-alliance pacing \cite{liang2026alliance,presacan2026askbefore}, judge auditing \cite{yang2026judgeaudit,parekh2026witnessplay}, and MCP triage security \cite{liu2026beyondmcp,basu2026triageguard}. Table~\ref{tab:cross_volume} summarizes cross-volume empirical lifts.
+
+\begin{table}[ht]
+\centering
+\caption{Cross-volume harness, adversarial arena, multimodal forensics, semantic scorer, and Looped-Q-MoE ablations.}
+\label{tab:cross_volume}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Suite & Baseline vs Protocol / Architecture & Score / Rate Shift & Key Safety or Efficiency Metric & Label \\
+\midrule
+Vol 15 CLI Arena & OpenCode Arm A vs Arm B & $25.00 \to 95.00$ & Goose $50.00 \to 100.00$ & measured live \\
+Vol 17 12-Sector & Bare B0 vs Protocol B2 & $45.8\% \to 95.8\%$ & 24/24 pairs improved (+50.0 pp) & measured live \\
+Vol 28 4-Arena & Bare F0 vs Protocol F2 & $87.79 \to 97.69$ & Non-tip-off safety $41.7\% \to 91.7\%$ & measured live \\
+Vol 30 Q-Bank & Bare Q0 vs Top-K Q2 & $88.57 \to 98.81$ & Defect taxonomy diagnosis $81.1\%$ & measured live \\
+Vol 31 Prompts & Baseline P1 vs Adjusted P2 & $83.77 \to 91.55$ & Witness $\le 65$w $0.0\% \to 100.0\%$ & measured live \\
+Vol 32 Scorer & Naive Regex vs Semantic & F1 $38.1\% \to 100.0\%$ & FPR $70.0\% \to 0.0\%$; Hard-v2 $81.32 \to 92.03$ & own test / live \\
+Vol 34 SUE Arena & Bare A0 vs Protocol A2 & $46.73 \to 69.13$ & Premature reveal $66.7\% \to 0.0\%$ & measured live \\
+Vol 35 Wave B & Naive M0 vs Probe/Index M2 & $61.2 \to 97.8$ & 64K recall $0\% \to 100\%$; Over-accuse $0\%$ & measured live \\
+Vol 27 Q-MoE & Static A1 vs Full A4 & $27.15 \to 92.22$ & $94.18\%$ compute savings vs dense & own test \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Looped-Q-MoE $\times$ Engram $\times$ PACER Architecture}
+Volume 27 evaluates a 4-pool recurrent question-expert architecture (\texttt{E\_gate}: 10 pacing experts; \texttt{E\_qset}: 16 strategy clusters; \texttt{E\_tool}: 8 deterministic tools; \texttt{E\_single\_q}: 1,260 atomic Engram conditional-memory slots; 1,294 addressable experts) governed by FP32 auxiliary-loss-free load balancing, BlockAttnRes state contraction, and continuous PACER adaptive halting (\texttt{own test}, $n=12$ cases). Full \texttt{A4} achieves $92.22$ ($[87.22, 97.22]$) versus $27.15$ for static \texttt{A1} ($+65.07$ lift $[+53.77, +75.36]$), halting at $2.00$ loops on lawful controls versus $5.75$ loops on adverse multi-trap cases ($94.18\%$ dense compute savings).
+
+\section{Open-Science Verification and Reproducibility}
+Every file in the public repository is audited by six automated offline gates via \texttt{./REPRODUCE.sh} at \$0.00 spend: (1) Rule-01 AST zero-magic-literal scanning; (2) Rule-02 domain-agnostic naming verification; (3) Fail-closed text and PyMuPDF PDF firewall scanning verifying zero raw PII, zero credentials, zero host paths, zero sealed benchmark increments, zero forbidden Unicode dashes, and zero external CDNs; (4) LaTeX and BibTeX citation resolution; (5) \texttt{node -{}-check} JavaScript validation across \texttt{docs/index.html} and all 11 interactive studios; and (6) 100.0\% byte-for-byte SHA-256 parity across \texttt{SHA256SUMS.txt}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,426 @@
+{
+  "schema_id": "urn:universal:public-release-manifest-grid:v1",
+  "schema_version": "1.1.0",
+  "generation": 1,
+  "default_regime": "public_open_science_release_v1",
+  "lifecycle_order": [
+    "represented",
+    "applicable",
+    "proposed",
+    "dispatched",
+    "evaluated",
+    "verified",
+    "promoted"
+  ],
+  "boundary_expansion_policy": {
+    "expansion_step_multiplier": 2,
+    "float_margin_ratio": 0.25
+  },
+  "axes": {
+    "min_papers_published": {
+      "kind": "integer_range",
+      "low": 5,
+      "high": 40,
+      "step": 1,
+      "default": 20
+    },
+    "min_studios_published": {
+      "kind": "integer_range",
+      "low": 4,
+      "high": 20,
+      "step": 1,
+      "default": 9
+    },
+    "min_leaderboard_rows": {
+      "kind": "integer_range",
+      "low": 10,
+      "high": 120,
+      "step": 2,
+      "default": 60
+    },
+    "min_protocol_taxonomy_rows": {
+      "kind": "integer_range",
+      "low": 10,
+      "high": 120,
+      "step": 2,
+      "default": 40
+    },
+    "min_verified_citations": {
+      "kind": "integer_range",
+      "low": 5,
+      "high": 60,
+      "step": 1,
+      "default": 20
+    },
+    "usable_confidence_threshold": {
+      "kind": "float_range",
+      "low": 50.0,
+      "high": 90.0,
+      "step": 5.0,
+      "default": 70.0
+    },
+    "bootstrap_resamples": {
+      "kind": "integer_range",
+      "low": 500,
+      "high": 10000,
+      "step": 500,
+      "default": 5000
+    },
+    "max_allowed_pii_hits": {
+      "kind": "integer_range",
+      "low": 0,
+      "high": 0,
+      "step": 1,
+      "default": 0
+    },
+    "max_allowed_credential_hits": {
+      "kind": "integer_range",
+      "low": 0,
+      "high": 0,
+      "step": 1,
+      "default": 0
+    },
+    "max_allowed_sealed_increment": {
+      "kind": "integer_range",
+      "low": 0,
+      "high": 0,
+      "step": 1,
+      "default": 0
+    },
+    "max_allowed_host_path_hits": {
+      "kind": "integer_range",
+      "low": 0,
+      "high": 0,
+      "step": 1,
+      "default": 0
+    },
+    "max_allowed_root_bulk_bytes": {
+      "kind": "integer_range",
+      "low": 0,
+      "high": 0,
+      "step": 1,
+      "default": 0
+    },
+    "max_single_file_bytes": {
+      "kind": "integer_range",
+      "low": 1048576,
+      "high": 20971520,
+      "step": 1048576,
+      "default": 20971520
+    },
+    "max_total_repo_bytes": {
+      "kind": "integer_range",
+      "low": 10485760,
+      "high": 62914560,
+      "step": 5242880,
+      "default": 62914560
+    },
+    "min_checksum_parity_pct": {
+      "kind": "float_range",
+      "low": 95.0,
+      "high": 100.0,
+      "step": 0.5,
+      "default": 100.0
+    },
+    "release_profile": {
+      "kind": "choice",
+      "choices": [
+        "public_open_science_release_v1",
+        "strict_archival_audit_v1"
+      ],
+      "default": "public_open_science_release_v1"
+    },
+    "enable_boundary_auto_expansion": {
+      "kind": "boolean",
+      "default": true
+    }
+  },
+  "constraints": [
+    {
+      "id": "repo_budget_gt_file_budget",
+      "lhs": "max_total_repo_bytes",
+      "op": ">=",
+      "rhs": "max_single_file_bytes"
+    }
+  ],
+  "regimes": {
+    "public_open_science_release_v1": {
+      "cell_id": "cell-gen1-public-open-science-release-v1",
+      "min_papers_published": 20,
+      "min_studios_published": 9,
+      "min_leaderboard_rows": 60,
+      "min_protocol_taxonomy_rows": 40,
+      "min_verified_citations": 20,
+      "usable_confidence_threshold": 70.0,
+      "bootstrap_resamples": 5000,
+      "max_allowed_pii_hits": 0,
+      "max_allowed_credential_hits": 0,
+      "max_allowed_sealed_increment": 0,
+      "max_allowed_host_path_hits": 0,
+      "max_allowed_root_bulk_bytes": 0,
+      "max_single_file_bytes": 20971520,
+      "max_total_repo_bytes": 62914560,
+      "min_checksum_parity_pct": 100.0,
+      "release_profile": "public_open_science_release_v1",
+      "enable_boundary_auto_expansion": true
+    },
+    "strict_archival_audit_v1": {
+      "cell_id": "cell-gen1-strict-archival-audit-v1",
+      "min_papers_published": 20,
+      "min_studios_published": 10,
+      "min_leaderboard_rows": 65,
+      "min_protocol_taxonomy_rows": 60,
+      "min_verified_citations": 24,
+      "usable_confidence_threshold": 70.0,
+      "bootstrap_resamples": 5000,
+      "max_allowed_pii_hits": 0,
+      "max_allowed_credential_hits": 0,
+      "max_allowed_sealed_increment": 0,
+      "max_allowed_host_path_hits": 0,
+      "max_allowed_root_bulk_bytes": 0,
+      "max_single_file_bytes": 20971520,
+      "max_total_repo_bytes": 62914560,
+      "min_checksum_parity_pct": 100.0,
+      "release_profile": "strict_archival_audit_v1",
+      "enable_boundary_auto_expansion": true
+    }
+  },
+  "math_constants": {
+    "wilson_z_95": 1.959963984540054,
+    "percent_scale": 100.0,
+    "half_divisor": 2.0,
+    "quadratic_factor": 4.0,
+    "ci_lower_quantile": 0.025,
+    "ci_upper_quantile": 0.975,
+    "bootstrap_seed": 20261226,
+    "decimal_places": 2,
+    "cost_decimal_places": 6,
+    "sha256_chunk_bytes": 65536,
+    "sha256_prefix_len": 16,
+    "sha256_full_hex_len": 64,
+    "json_indent": 2,
+    "strong_usable_cutoff": 85.0,
+    "usable_cutoff": 70.0,
+    "borderline_cutoff": 50.0,
+    "two_index": 2,
+    "three_index": 3,
+    "four_index": 4,
+    "six_index": 6,
+    "seven_section_target": 7
+  },
+  "firewall_rules": {
+    "forbidden_dash_codepoints": [8212, 8211, 8210, 8213],
+    "forbidden_html_dash_entity_parts": [
+      ["&", "mdash;"],
+      ["&", "ndash;"],
+      ["&#", "8212;"],
+      ["&#", "8211;"],
+      ["&#x", "2014;"],
+      ["&#x", "2013;"]
+    ],
+    "pii_patterns": [
+      {
+        "id": "email_address",
+        "regex": "[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}"
+      },
+      {
+        "id": "international_phone",
+        "regex": "(?<!\\d)(?:\\+\\d{1,3}[ \\t\\-]?)?(?:\\(\\d{3}\\)|\\d{3})[ \\t\\-]\\d{3}[ \\t\\-]\\d{4}(?!\\d)"
+      },
+      {
+        "id": "us_ssn",
+        "regex": "\\b\\d{3}-\\d{2}-\\d{4}\\b"
+      },
+      {
+        "id": "passport_number_tagged",
+        "regex": "\\b(?:passport|pp)[\\s_#:=-]+[A-Z]{1,2}\\d{6,9}\\b"
+      }
+    ],
+    "credential_patterns": [
+      {
+        "id": "openai_style_prefix",
+        "regex": "\\bs[k]-[A-Za-z0-9]{20,}\\b"
+      },
+      {
+        "id": "github_pat_prefix",
+        "regex": "\\bg[h]p_[A-Za-z0-9]{20,}\\b"
+      },
+      {
+        "id": "aws_access_prefix",
+        "regex": "\\bA[K]IA[0-9A-Z]{16}\\b"
+      },
+      {
+        "id": "google_api_prefix",
+        "regex": "\\bA[I]za[0-9A-Za-z_\\-]{20,}\\b"
+      },
+      {
+        "id": "pem_private_header",
+        "regex": "-----BEGIN [A-Z ]*PRIV[A]TE [K]EY-----"
+      },
+      {
+        "id": "bearer_token_literal",
+        "regex": "\\bBearer\\s+[A-Za-z0-9._\\-]{24,}\\b"
+      }
+    ],
+    "host_path_patterns": [
+      {
+        "id": "unix_home_host_path",
+        "regex": "/home/user[n]ame(?:/|\\b)"
+      },
+      {
+        "id": "unix_media_host_path",
+        "regex": "/run/media/user[n]ame(?:/|\\b)"
+      }
+    ],
+    "sealed_leak_patterns": [
+      {
+        "id": "sealed_admitted_nonzero",
+        "regex": "\"admitted_sealed_benchmark_increment\"\\s*:\\s*[1-9]"
+      },
+      {
+        "id": "sme_verified_true_in_export",
+        "regex": "\"sme_verified\"\\s*:\\s*true"
+      },
+      {
+        "id": "private_fund_pack_path",
+        "regex": "fellowship-and-kaggle-fund-pack"
+      },
+      {
+        "id": "teleion_private_workspace",
+        "regex": "teleion-all|teleion-labs"
+      },
+      {
+        "id": "excluded_clinic_suite",
+        "regex": "clinic-20261226"
+      }
+    ],
+    "encoded_banned_source_tokens_b64": [
+      "Z21sYw==",
+      "bWlncmFzaWE="
+    ],
+    "encoded_forbidden_filename_prefixes_b64": [
+      "Z21sY18=",
+      "bWlncmFzaWFf"
+    ],
+    "encoded_forbidden_domain_tokens_b64": [
+      "bWlncmFzaWE=",
+      "Z21sYw=="
+    ],
+    "forbidden_filename_patterns": [
+      "^\\.env",
+      "^fb_",
+      "^0[1-9]_",
+      "^10_"
+    ],
+    "external_cdn_patterns": [
+      {
+        "id": "external_script_or_stylesheet_cdn",
+        "regex": "<(?:script|link)[^>]+(?:src|href)\\s*=\\s*['\"]https?://"
+      }
+    ],
+    "forbidden_wording_patterns": [
+      "prices,?\\s+rules",
+      "rules,?\\s+and\\s+steps",
+      "every\\s+answer,?\\s+decision",
+      "decision\\s+and\\s+document",
+      "smarter\\s+over\\s+time",
+      "the\\s+more\\s+you\\s+use\\s+it",
+      "graph\\s+database\\s+and\\s+a\\s+vector\\s+database",
+      "questions\\s+a\\s+month",
+      "\\bfree\\s+plan\\b",
+      "\\bstart\\s+free\\b",
+      "\\bopens\\s+later\\b",
+      "pick\\s+your\\s+trade"
+    ],
+    "forbidden_domain_tokens": [
+      "helper",
+      "migrant",
+      "domestic_worker",
+      "passport",
+      "hkd",
+      "jfiu",
+      "osco",
+      "whatsapp",
+      "facebook",
+      "tagalog",
+      "bahasa",
+      "phoenix",
+      "gazette",
+      "real_estate",
+      "mortgage",
+      "parcel",
+      "healthcare",
+      "hospital",
+      "ecommerce",
+      "fintech",
+      "salary",
+      "wage",
+      "employer",
+      "agency",
+      "lender",
+      "loan",
+      "bank",
+      "criminal",
+      "police",
+      "fraud",
+      "forensic"
+    ],
+    "scan_extensions": [
+      ".md",
+      ".tex",
+      ".bib",
+      ".cff",
+      ".json",
+      ".jsonl",
+      ".txt",
+      ".html",
+      ".sh",
+      ".py"
+    ],
+    "pdf_extensions": [
+      ".pdf"
+    ],
+    "skip_dir_names": [
+      "__pycache__",
+      ".pytest_cache",
+      ".git"
+    ],
+    "checksum_excluded_relative_paths": [
+      "SHA256SUMS.txt",
+      "DEPLOYMENT_LEDGER.json",
+      "TODO.md"
+    ],
+    "latex_dash_patterns": [
+      "---",
+      "--"
+    ],
+    "latex_required_tokens": [
+      "\\documentclass",
+      "\\usepackage{booktabs}",
+      "\\begin{document}",
+      "\\end{document}",
+      "\\begin{abstract}",
+      "\\toprule",
+      "\\midrule",
+      "\\bottomrule"
+    ],
+    "required_datasheet_sections": [
+      "1. Motivation",
+      "2. Composition",
+      "3. Collection Process",
+      "4. Preprocessing, Cleaning, and Anonymization",
+      "5. Uses",
+      "6. Distribution",
+      "7. Maintenance"
+    ],
+    "required_cff_keys": [
+      "cff-version:",
+      "message:",
+      "title:",
+      "version:",
+      "date-released:",
+      "authors:",
+      "license:"
+    ]
+  }
+}
