@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Escalating Arm Gen 40 (Epoch 4) | Volume 53 Procedural WebGL2 Milestone</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden; background: #141b29;
+      font-family: 'Liberation Sans', 'DejaVu Sans', system-ui, sans-serif; color: #f8fafc;
+    }
+    #gl-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+    .hud-title-group { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .hud-badge {
+      display: inline-block; padding: 2px 6px; border-radius: 4px;
+      background: rgba(30, 58, 95, 0.95); border: 1px solid rgba(148, 197, 255, 0.55);
+      font-family: 'Liberation Mono', monospace; font-size: 10px; font-weight: 700; white-space: nowrap;
+    }
+    
+    #hud-header {
+      position: fixed; top: 10px; left: 10px; right: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 11px;
+      background: rgba(11, 18, 32, 0.90); color: #f8fafc;
+      border: 1.5px solid rgba(148, 197, 255, 0.55); border-radius: 6px;
+      font-size: 12px; line-height: 1.25; z-index: 10;
+      max-width: calc(100vw - 20px); overflow: hidden;
+    }
+    #hud-footer {
+      position: fixed; bottom: 10px; left: 10px; right: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 5px 11px;
+      background: rgba(11, 18, 32, 0.90); color: #f8fafc;
+      border: 1.5px solid rgba(148, 197, 255, 0.55); border-radius: 6px;
+      font-family: 'Liberation Mono', monospace; font-size: 11px; line-height: 1.25; z-index: 10;
+      max-width: calc(100vw - 20px); overflow: hidden;
+    }
+    .hud-title { font-weight: 700; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hud-metrics { display: flex; align-items: center; gap: 8px; font-family: 'Liberation Mono', monospace; font-size: 11px; white-space: nowrap; flex-wrap: nowrap; }
+    .seed-group { display: flex; align-items: center; gap: 4px; }
+    .seed-btn {
+      background: rgba(30, 58, 95, 0.95); color: #f8fafc; border: 1px solid rgba(148, 197, 255, 0.55);
+      border-radius: 4px; padding: 2px 7px; font-size: 10.5px; font-family: 'Liberation Mono', monospace; cursor: pointer;
+    }
+    .seed-btn.active { background: #0f766e; border-color: #99f6e4; color: #ffffff; font-weight: 700; }
+    @media (max-width: 600px) {
+      #hud-header { flex-direction: column; align-items: flex-start; gap: 4px; padding: 6px 8px; top: 8px; left: 8px; right: 8px; }
+      #hud-footer { flex-direction: column; align-items: flex-start; gap: 4px; padding: 5px 8px; bottom: 8px; left: 8px; right: 8px; font-size: 10px; }
+      .hud-metrics { flex-wrap: wrap; gap: 6px; font-size: 10px; }
+      .hud-hide-mobile { display: none; }
+    }
+    @media (min-width: 1600px) {
+      #hud-header, #hud-footer { left: 24px; right: 24px; max-width: calc(100vw - 48px); }
+    }
+    
+</style>
+</head>
+<body>
+  <canvas id="gl-canvas"></canvas>
+  <header id="hud-header">
+    <div class="hud-title-group">
+      <span class="hud-badge">GEN40</span>
+      <span class="hud-title">Escalating Arm Gen 40 (Epoch 4)</span>
+    </div>
+    <div class="hud-metrics">
+      <span id="hud-tris">TRIS: 0</span>
+      <span id="hud-draws">DRAWS: 0</span>
+      <span id="hud-subms" class="hud-hide-mobile">SUB: 0.0ms</span>
+      <span id="hud-shards">SHARDS: 0/0</span>
+      <div class="seed-group">
+        <button class="seed-btn active" data-seed="101" id="seed-btn-101">S101</button>
+        <button class="seed-btn" data-seed="202" id="seed-btn-202">S202</button>
+        <button class="seed-btn" data-seed="303" id="seed-btn-303">S303</button>
+      </div>
+    </div>
+  </header>
+
+  <footer id="hud-footer">
+    <span id="hud-controls">Orbit: Drag | Move: WASD/Arrows | Dash: Space | Gate: E</span>
+    <span id="hud-state">Epoch 4 | Gen 40 | Ready</span>
+  </footer>
+<script>
+(() => {
+  "use strict";
+  const CONFIG = {"alt_seeds": [101, 202, 303], "arm_id": "escalating_4epoch_arm", "axes": {"ambient_mote_density": 0.9285, "atmospheric_fog_depth": 0.9667, "camera_clip_hardening": 0.8612, "camera_damping_cinematography": 0.9635, "contact_ao_decal_strength": 0.953, "deuteranopia_luminance_sep": 0.8326, "diegetic_beacon_clarity": 0.9843, "edge_wear_cavity_mask": 0.9682, "emissive_conduit_pulse": 0.9699, "energy_gate_hazard_depth": 0.9599, "focal_landmark_framing": 0.9558, "hitstop_particle_juice": 0.9545, "hud_wcag_compliance": 0.9882, "instanced_lod_batching": 0.7956, "interactive_collectible_density": 0.9619, "lighting_rig_richness": 0.9711, "material_contrast_hierarchy": 0.9763, "pbr_texture_fidelity": 0.9635, "physics_bounds_stability": 0.9742, "procedural_seed_replayability": 0.7925, "secondary_prop_density": 0.9767, "structural_bevel_detail": 0.9897, "terrace_tier_count": 0.9692, "viewport_invariance_guard": 0.8333}, "default_seed": 101, "epoch_index": 4, "generation": 40, "genome_sha256": "c71845a9f005c17d872925d46041e0b9452471165528a76395f4d20508fce5d4", "milestone_id": "gen40"};
+  const AX = CONFIG.axes;
+  const IS_STATIC_OVERCOOK = (CONFIG.arm_id === "static_12d_arm" && CONFIG.generation >= 20);
+
+  const canvas = document.getElementById("gl-canvas");
+  const gl = canvas.getContext("webgl2", {
+    antialias: true,
+    alpha: false,
+    depth: true,
+    preserveDrawingBuffer: true,
+    powerPreference: "high-performance"
+  });
+  if (!gl) {
+    document.body.innerHTML = "<div style='padding:24px;color:#fff'>WebGL2 unavailable</div>";
+    return;
+  }
+
+  // Deterministic PRNG (Mulberry32)
+  function mulberry32(seed) {
+    let a = (seed >>> 0) || 1;
+    return function() {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Minimal Float32Array math library
+  function mat4Identity() {
+    const m = new Float32Array(16);
+    m[0] = 1; m[5] = 1; m[10] = 1; m[15] = 1;
+    return m;
+  }
+  function mat4Mul(a, b) {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      for (let r = 0; r < 4; r++) {
+        o[c * 4 + r] =
+          a[0 * 4 + r] * b[c * 4 + 0] +
+          a[1 * 4 + r] * b[c * 4 + 1] +
+          a[2 * 4 + r] * b[c * 4 + 2] +
+          a[3 * 4 + r] * b[c * 4 + 3];
+      }
+    }
+    return o;
+  }
+  function mat4Perspective(fovRad, aspect, near, far) {
+    const f = 1.0 / Math.tan(fovRad * 0.5);
+    const nf = 1.0 / (near - far);
+    const m = new Float32Array(16);
+    m[0] = f / Math.max(0.1, aspect);
+    m[5] = f;
+    m[10] = (far + near) * nf;
+    m[11] = -1.0;
+    m[14] = 2.0 * far * near * nf;
+    return m;
+  }
+  function mat4LookAt(eye, target, up) {
+    let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+    let zl = Math.hypot(zx, zy, zz);
+    if (zl < 1e-6) { zx = 0; zy = 0; zz = 1; zl = 1; }
+    zx /= zl; zy /= zl; zz /= zl;
+    let xx = up[1] * zz - up[2] * zy;
+    let xy = up[2] * zx - up[0] * zz;
+    let xz = up[0] * zy - up[1] * zx;
+    let xl = Math.hypot(xx, xy, xz);
+    if (xl < 1e-6) {
+      const altUp = [0, 0, 1];
+      xx = altUp[1] * zz - altUp[2] * zy;
+      xy = altUp[2] * zx - altUp[0] * zz;
+      xz = altUp[0] * zy - altUp[1] * zx;
+      xl = Math.hypot(xx, xy, xz) || 1;
+    }
+    xx /= xl; xy /= xl; xz /= xl;
+    const yx = zy * xz - zz * xy;
+    const yy = zz * xx - zx * xz;
+    const yz = zx * xy - zy * xx;
+    const m = new Float32Array(16);
+    m[0] = xx; m[1] = yx; m[2] = zx; m[3] = 0;
+    m[4] = xy; m[5] = yy; m[6] = zy; m[7] = 0;
+    m[8] = xz; m[9] = yz; m[10] = zz; m[11] = 0;
+    m[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+    m[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+    m[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+    m[15] = 1;
+    return m;
+  }
+  function mat4TRS(tx, ty, tz, ry, sx, sy, sz, rx = 0, rz = 0) {
+    const cy = Math.cos(ry), siny = Math.sin(ry);
+    const cx = Math.cos(rx), sinx = Math.sin(rx);
+    const cz = Math.cos(rz), sinz = Math.sin(rz);
+    const m = new Float32Array(16);
+    // R = Ry * Rx * Rz * S
+    const r00 = cy * cz + siny * sinx * sinz;
+    const r01 = -cy * sinz + siny * sinx * cz;
+    const r02 = siny * cx;
+    const r10 = cx * sinz;
+    const r11 = cx * cz;
+    const r12 = -sinx;
+    const r20 = -siny * cz + cy * sinx * sinz;
+    const r21 = siny * sinz + cy * sinx * cz;
+    const r22 = cy * cx;
+    m[0] = r00 * sx; m[1] = r10 * sx; m[2] = r20 * sx; m[3] = 0;
+    m[4] = r01 * sy; m[5] = r11 * sy; m[6] = r21 * sy; m[7] = 0;
+    m[8] = r02 * sz; m[9] = r12 * sz; m[10] = r22 * sz; m[11] = 0;
+    m[12] = tx; m[13] = ty; m[14] = tz; m[15] = 1;
+    return m;
+  }
+  function isMatFinite(m) {
+    for (let i = 0; i < m.length; i++) {
+      if (!Number.isFinite(m[i])) return false;
+    }
+    return true;
+  }
+
+  // Procedural Canvas PBR Textures (Albedo, Tangent Normal, Roughness/Cavity/EdgeWear/AO)
+  function createProceduralTextures(seed) {
+    const pbr = AX.pbr_texture_fidelity;
+    const wear = AX.edge_wear_cavity_mask;
+    const size = pbr < 0.2 ? 32 : 256;
+    const rand = mulberry32(seed ^ 0x51A7);
+
+    const albC = document.createElement("canvas");
+    albC.width = size; albC.height = size;
+    const albCtx = albC.getContext("2d");
+
+    const hField = new Float32Array(size * size);
+    const albImg = albCtx.createImageData(size, size);
+    const nrmImg = new Uint8Array(size * size * 4);
+    const wearImg = new Uint8Array(size * size * 4);
+
+    const blocks = pbr < 0.2 ? 1 : 8;
+    const blockPx = size / blocks;
+
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const idx = y * size + x;
+        if (pbr < 0.2) {
+          hField[idx] = 0.5;
+          albImg.data[idx * 4 + 0] = 132;
+          albImg.data[idx * 4 + 1] = 136;
+          albImg.data[idx * 4 + 2] = 142;
+          albImg.data[idx * 4 + 3] = 255;
+          wearImg[idx * 4 + 0] = 230;
+          wearImg[idx * 4 + 1] = 255;
+          wearImg[idx * 4 + 2] = 0;
+          wearImg[idx * 4 + 3] = 255;
+        } else {
+          const row = Math.floor(y / blockPx);
+          const stagger = (row % 2) * (blockPx * 0.5);
+          const lx = ((x + stagger) % blockPx) / blockPx;
+          const ly = (y % blockPx) / blockPx;
+          const edgeDist = Math.min(lx, 1.0 - lx, ly, 1.0 - ly);
+          const grout = edgeDist < 0.055 ? (edgeDist / 0.055) : 1.0;
+          const bevelEdge = (edgeDist >= 0.055 && edgeDist < 0.13) ? 1.0 : 0.0;
+          const grain =
+            Math.sin(x * 0.17 + y * 0.11 + seed * 0.1) * 0.25 +
+            Math.cos(x * 0.09 - y * 0.21) * 0.22 +
+            (rand() - 0.5) * 0.18;
+          const blockHash = Math.sin(row * 17.3 + Math.floor((x + stagger) / blockPx) * 31.7 + seed) * 0.5 + 0.5;
+          const h = Math.max(0.0, Math.min(1.0, grout * (0.62 + grain * 0.18 * pbr + blockHash * 0.14)));
+          hField[idx] = h;
+
+          const baseTone = 178 + blockHash * 26 + grain * 18;
+          const cavityDark = 1.0 - (1.0 - grout) * (0.28 + wear * 0.35);
+          const chipLight = bevelEdge * wear * 28.0;
+          const r = Math.max(20, Math.min(255, baseTone * cavityDark * 1.03 + chipLight));
+          const g = Math.max(20, Math.min(255, baseTone * cavityDark * 0.99 + chipLight));
+          const b = Math.max(20, Math.min(255, baseTone * cavityDark * 0.93 + chipLight * 0.85));
+          albImg.data[idx * 4 + 0] = r;
+          albImg.data[idx * 4 + 1] = g;
+          albImg.data[idx * 4 + 2] = b;
+          albImg.data[idx * 4 + 3] = 255;
+
+          const roughByte = Math.max(40, Math.min(250, Math.floor((0.76 - bevelEdge * 0.24 * wear + (1.0 - grout) * 0.2) * 255)));
+          const cavByte = Math.max(30, Math.min(255, Math.floor(cavityDark * 255)));
+          const edgeByte = Math.max(0, Math.min(255, Math.floor(bevelEdge * wear * 255)));
+          const aoByte = Math.max(40, Math.min(255, Math.floor((0.7 + grout * 0.3) * 255)));
+          wearImg[idx * 4 + 0] = roughByte;
+          wearImg[idx * 4 + 1] = cavByte;
+          wearImg[idx * 4 + 2] = edgeByte;
+          wearImg[idx * 4 + 3] = aoByte;
+        }
+      }
+    }
+
+    const nrmStrength = pbr < 0.2 ? 0.0 : (1.2 + pbr * 2.4 + wear * 1.1);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const xm = (x - 1 + size) % size, xp = (x + 1) % size;
+        const ym = (y - 1 + size) % size, yp = (y + 1) % size;
+        const dx = (hField[y * size + xp] - hField[y * size + xm]) * nrmStrength;
+        const dy = (hField[yp * size + x] - hField[ym * size + x]) * nrmStrength;
+        const invL = 1.0 / Math.hypot(dx, dy, 1.0);
+        const idx = (y * size + x) * 4;
+        nrmImg[idx + 0] = Math.floor(((-dx * invL) * 0.5 + 0.5) * 255);
+        nrmImg[idx + 1] = Math.floor(((-dy * invL) * 0.5 + 0.5) * 255);
+        nrmImg[idx + 2] = Math.floor(((1.0 * invL) * 0.5 + 0.5) * 255);
+        nrmImg[idx + 3] = 255;
+      }
+    }
+
+    function uploadTex(data, w, h) {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      return tex;
+    }
+
+    return {
+      albedo: uploadTex(albImg.data, size, size),
+      normal: uploadTex(nrmImg, size, size),
+      wear: uploadTex(wearImg, size, size)
+    };
+  }
+
+  // Geometry builders returning { positions, normals, uvs, indices }
+  function createBoxMesh(bevelFrac) {
+    const pos = [], nrm = [], uv = [], idx = [];
+    const s = 0.5;
+    const b = Math.min(0.16, Math.max(0.0, bevelFrac * 0.14));
+    if (b < 0.02) {
+      const faces = [
+        [[0,0,1], [[-s,-s,s],[s,-s,s],[s,s,s],[-s,s,s]]],
+        [[0,0,-1], [[s,-s,-s],[-s,-s,-s],[-s,s,-s],[s,s,-s]]],
+        [[1,0,0], [[s,-s,s],[s,-s,-s],[s,s,-s],[s,s,s]]],
+        [[-1,0,0], [[-s,-s,-s],[-s,-s,s],[-s,s,s],[-s,s,-s]]],
+        [[0,1,0], [[-s,s,s],[s,s,s],[s,s,-s],[-s,s,-s]]],
+        [[0,-1,0], [[-s,-s,-s],[s,-s,-s],[s,-s,s],[-s,-s,s]]]
+      ];
+      for (const [n, verts] of faces) {
+        const base = pos.length / 3;
+        const uvs = [[0,0],[1,0],[1,1],[0,1]];
+        for (let i = 0; i < 4; i++) {
+          pos.push(verts[i][0], verts[i][1], verts[i][2]);
+          nrm.push(n[0], n[1], n[2]);
+          uv.push(uvs[i][0], uvs[i][1]);
+        }
+        idx.push(base, base+1, base+2, base, base+2, base+3);
+      }
+    } else {
+      // Chamfered 3-ring architectural pillar/block with clean sloped bevel faces
+      const segs = 8;
+      const rings = [
+        [-s, s - b],
+        [-s + b, s],
+        [s - b, s],
+        [s, s - b]
+      ];
+      const angleOff = Math.PI / segs;
+      function pushRing(y0, r0, y1, r1, isCap) {
+        for (let i = 0; i < segs; i++) {
+          const a0 = angleOff + (i / segs) * Math.PI * 2;
+          const a1 = angleOff + ((i + 1) / segs) * Math.PI * 2;
+          const c0 = Math.cos(a0) / Math.cos(angleOff), s0 = Math.sin(a0) / Math.cos(angleOff);
+          const c1 = Math.cos(a1) / Math.cos(angleOff), s1 = Math.sin(a1) / Math.cos(angleOff);
+          const p0 = [c0 * r0, y0, s0 * r0];
+          const p1 = [c1 * r0, y0, s1 * r0];
+          const p2 = [c1 * r1, y1, s1 * r1];
+          const p3 = [c0 * r1, y1, s0 * r1];
+          const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
+          const vx = p3[0] - p0[0], vy = p3[1] - p0[1], vz = p3[2] - p0[2];
+          let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+          const nl = Math.hypot(nx, ny, nz) || 1;
+          nx /= nl; ny /= nl; nz /= nl;
+          if (isCap) { nx = 0; ny = y0 > 0 ? 1 : -1; nz = 0; }
+          const base = pos.length / 3;
+          pos.push(...p0, ...p1, ...p2, ...p3);
+          nrm.push(nx,ny,nz, nx,ny,nz, nx,ny,nz, nx,ny,nz);
+          uv.push(i/segs, 0, (i+1)/segs, 0, (i+1)/segs, 1, i/segs, 1);
+          idx.push(base, base+1, base+2, base, base+2, base+3);
+        }
+      }
+      for (let r = 0; r < rings.length - 1; r++) {
+        pushRing(rings[r][0], rings[r][1], rings[r+1][0], rings[r+1][1], false);
+      }
+      // Top & bottom caps
+      for (const isTop of [true, false]) {
+        const yCap = isTop ? s : -s;
+        const rCap = s - b;
+        const centerIdx = pos.length / 3;
+        pos.push(0, yCap, 0);
+        nrm.push(0, isTop ? 1 : -1, 0);
+        uv.push(0.5, 0.5);
+        for (let i = 0; i < segs; i++) {
+          const a = angleOff + (i / segs) * Math.PI * 2;
+          const c = Math.cos(a) / Math.cos(angleOff), sn = Math.sin(a) / Math.cos(angleOff);
+          pos.push(c * rCap, yCap, sn * rCap);
+          nrm.push(0, isTop ? 1 : -1, 0);
+          uv.push(0.5 + c * 0.5, 0.5 + sn * 0.5);
+        }
+        for (let i = 0; i < segs; i++) {
+          const cur = centerIdx + 1 + i;
+          const nxt = centerIdx + 1 + ((i + 1) % segs);
+          if (isTop) idx.push(centerIdx, nxt, cur);
+          else idx.push(centerIdx, cur, nxt);
+        }
+      }
+    }
+    return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), uv: new Float32Array(uv), idx: new Uint16Array(idx) };
+  }
+
+  function createCylinderMesh(segs, topScale = 1.0) {
+    const pos = [], nrm = [], uv = [], idx = [];
+    for (let i = 0; i <= segs; i++) {
+      const u = i / segs;
+      const a = u * Math.PI * 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const ny = (1.0 - topScale) * 0.5;
+      const nl = Math.hypot(ca, ny, sa) || 1;
+      pos.push(ca * 0.5, -0.5, sa * 0.5, ca * 0.5 * topScale, 0.5, sa * 0.5 * topScale);
+      nrm.push(ca/nl, ny/nl, sa/nl, ca/nl, ny/nl, sa/nl);
+      uv.push(u * 2.0, 0, u * 2.0, 2.0);
+    }
+    for (let i = 0; i < segs; i++) {
+      const b = i * 2;
+      idx.push(b, b+2, b+3, b, b+3, b+1);
+    }
+    // Caps
+    for (const isTop of [true, false]) {
+      const y = isTop ? 0.5 : -0.5;
+      const r = isTop ? 0.5 * topScale : 0.5;
+      const cIdx = pos.length / 3;
+      pos.push(0, y, 0); nrm.push(0, isTop ? 1 : -1, 0); uv.push(0.5, 0.5);
+      for (let i = 0; i < segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        pos.push(Math.cos(a) * r, y, Math.sin(a) * r);
+        nrm.push(0, isTop ? 1 : -1, 0);
+        uv.push(0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5);
+      }
+      for (let i = 0; i < segs; i++) {
+        const cur = cIdx + 1 + i, nxt = cIdx + 1 + ((i + 1) % segs);
+        if (isTop) idx.push(cIdx, nxt, cur);
+        else idx.push(cIdx, cur, nxt);
+      }
+    }
+    return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), uv: new Float32Array(uv), idx: new Uint16Array(idx) };
+  }
+
+  function createTorusMesh(majorSegs, minorSegs, majorR, minorR) {
+    const pos = [], nrm = [], uv = [], idx = [];
+    for (let j = 0; j <= majorSegs; j++) {
+      const v = j / majorSegs, phi = v * Math.PI * 2;
+      const cp = Math.cos(phi), sp = Math.sin(phi);
+      for (let i = 0; i <= minorSegs; i++) {
+        const u = i / minorSegs, th = u * Math.PI * 2;
+        const ct = Math.cos(th), st = Math.sin(th);
+        const r = majorR + minorR * ct;
+        pos.push(r * cp, minorR * st, r * sp);
+        nrm.push(ct * cp, st, ct * sp);
+        uv.push(v * 6.0, u * 2.0);
+      }
+    }
+    const stride = minorSegs + 1;
+    for (let j = 0; j < majorSegs; j++) {
+      for (let i = 0; i < minorSegs; i++) {
+        const a = j * stride + i;
+        const b = (j + 1) * stride + i;
+        idx.push(a, b, b + 1, a, b + 1, a + 1);
+      }
+    }
+    return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), uv: new Float32Array(uv), idx: new Uint16Array(idx) };
+  }
+
+  function createOctahedronMesh() {
+    const pos = [], nrm = [], uv = [], idx = [];
+    const top = [0, 0.65, 0], bot = [0, -0.65, 0];
+    const eq = [[0.46,0,0],[0,0,0.46],[-0.46,0,0],[0,0,-0.46]];
+    const tris = [];
+    for (let i = 0; i < 4; i++) {
+      const a = eq[i], b = eq[(i+1)%4];
+      tris.push([top, b, a], [bot, a, b]);
+    }
+    for (const [p0, p1, p2] of tris) {
+      const ux = p1[0]-p0[0], uy = p1[1]-p0[1], uz = p1[2]-p0[2];
+      const vx = p2[0]-p0[0], vy = p2[1]-p0[1], vz = p2[2]-p0[2];
+      let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nx /= nl; ny /= nl; nz /= nl;
+      const base = pos.length / 3;
+      pos.push(...p0, ...p1, ...p2);
+      nrm.push(nx,ny,nz, nx,ny,nz, nx,ny,nz);
+      uv.push(0.5, 1, 0, 0, 1, 0);
+      idx.push(base, base+1, base+2);
+    }
+    return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), uv: new Float32Array(uv), idx: new Uint16Array(idx) };
+  }
+
+  function createSphereMesh(latSegs, lonSegs) {
+    const pos = [], nrm = [], uv = [], idx = [];
+    for (let y = 0; y <= latSegs; y++) {
+      const v = y / latSegs, th = v * Math.PI;
+      const st = Math.sin(th), ct = Math.cos(th);
+      for (let x = 0; x <= lonSegs; x++) {
+        const u = x / lonSegs, ph = u * Math.PI * 2;
+        const nx = Math.cos(ph) * st, ny = ct, nz = Math.sin(ph) * st;
+        pos.push(nx * 0.5, ny * 0.5, nz * 0.5);
+        nrm.push(nx, ny, nz);
+        uv.push(u, v);
+      }
+    }
+    const st = lonSegs + 1;
+    for (let y = 0; y < latSegs; y++) {
+      for (let x = 0; x < lonSegs; x++) {
+        const a = y * st + x, b = a + st;
+        idx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+    return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), uv: new Float32Array(uv), idx: new Uint16Array(idx) };
+  }
+
+  // Shaders (GLSL 300 es): Sky Dome + PBR Standard + Hardware Instanced PBR
+  function compileProgram(vsSrc, fsSrc) {
+    const vs = gl.createShader(gl.VERTEX_SHADER);
+    gl.shaderSource(vs, vsSrc); gl.compileShader(vs);
+    if (!gl.getShaderParameter(vs, gl.COMPILE_STATUS)) throw new Error("VS: " + gl.getShaderInfoLog(vs));
+    const fs = gl.createShader(gl.FRAGMENT_SHADER);
+    gl.shaderSource(fs, fsSrc); gl.compileShader(fs);
+    if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) throw new Error("FS: " + gl.getShaderInfoLog(fs));
+    const pr = gl.createProgram();
+    gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error("Link: " + gl.getProgramInfoLog(pr));
+    return pr;
+  }
+
+  const SKY_VS = `#version 300 es
+  layout(location=0) in vec2 aPos;
+  out vec2 vUv;
+  void main() { vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.999, 1.0); }`;
+
+  const SKY_FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  uniform float uFogDepth;
+  uniform float uLightRich;
+  uniform float uCvdSafe;
+  uniform float uOvercook;
+  out vec4 oCol;
+  void main() {
+    if (uFogDepth < 0.15) {
+      oCol = vec4(0.19, 0.21, 0.24, 1.0);
+      return;
+    }
+    float h = clamp(vUv.y, 0.0, 1.0);
+    vec3 zen = mix(vec3(0.08, 0.14, 0.26), vec3(0.05, 0.10, 0.21), uCvdSafe);
+    vec3 mid = mix(vec3(0.19, 0.30, 0.48), vec3(0.15, 0.25, 0.42), uCvdSafe);
+    vec3 hor = mix(vec3(0.68, 0.52, 0.38), vec3(0.76, 0.59, 0.41), uLightRich);
+    if (uOvercook > 0.5) {
+      zen = vec3(0.04, 0.05, 0.14);
+      hor = vec3(0.95, 0.55, 0.28);
+    }
+    vec3 col = mix(hor, mid, smoothstep(0.18, 0.58, h));
+    col = mix(col, zen, smoothstep(0.55, 0.98, h));
+    // Subtle sun glow on upper horizon
+    vec2 sunPos = vec2(0.74, 0.62);
+    float d = length((vUv - sunPos) * vec2(1.5, 1.0));
+    col += vec3(1.0, 0.85, 0.62) * exp(-d * 6.5) * (0.28 * uLightRich);
+    oCol = vec4(col, 1.0);
+  }`;
+
+  const PBR_COMMON_FS = `#version 300 es
+  precision highp float;
+  in vec3 vWorldPos;
+  in vec3 vWorldNrm;
+  in vec2 vUv;
+  in vec4 vBaseColor;
+  in vec4 vMatParams; // x=roughness, y=metallic, z=emissive, w=uvScale
+
+  uniform vec3 uCamPos;
+  uniform float uTime;
+  uniform float uPbrFidelity;
+  uniform float uLightRich;
+  uniform float uFogDepth;
+  uniform float uWearStrength;
+  uniform float uContactAo;
+  uniform float uMatContrast;
+  uniform float uOvercook;
+  uniform sampler2D uAlbedoTex;
+  uniform sampler2D uNormalTex;
+  uniform sampler2D uWearTex;
+  out vec4 oCol;
+
+  float ggxD(float ndh, float a) {
+    float a2 = a * a;
+    float d = ndh * ndh * (a2 - 1.0) + 1.0;
+    return a2 / max(0.0001, 3.14159265 * d * d);
+  }
+
+  void main() {
+    vec2 suv = vUv * max(0.5, vMatParams.w);
+    vec3 texAlb = texture(uAlbedoTex, suv).rgb;
+    vec3 texNrm = texture(uNormalTex, suv).rgb * 2.0 - 1.0;
+    vec4 texWear = texture(uWearTex, suv);
+
+    vec3 N = normalize(vWorldNrm);
+    if (uPbrFidelity > 0.2) {
+      vec3 upRef = abs(N.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+      vec3 T = normalize(cross(upRef, N));
+      vec3 B = cross(N, T);
+      float nStr = 0.25 + 0.55 * uPbrFidelity;
+      N = normalize(N + (T * texNrm.x + B * texNrm.y) * nStr);
+    }
+
+    vec3 V = normalize(uCamPos - vWorldPos);
+    vec3 baseCol = mix(vBaseColor.rgb, vBaseColor.rgb * (0.45 + 0.72 * texAlb), uPbrFidelity * (1.0 - vMatParams.z * 0.75));
+
+    // Edge wear & cavity grime storytelling (Epoch 2+)
+    if (uWearStrength > 0.1) {
+      float cavity = mix(1.0, texWear.g, uWearStrength * 0.75);
+      float edgeChip = texWear.b * uWearStrength;
+      float slopeWear = smoothstep(0.3, 0.85, abs(N.y)) * 0.08 * uWearStrength;
+      baseCol = baseCol * cavity + vec3(0.14, 0.13, 0.11) * (edgeChip * 0.55 + slopeWear);
+    }
+
+    // Contact AO darkening near terrace step seams (Epoch 2+)
+    float contactAo = 1.0;
+    if (uContactAo > 0.1) {
+      float seam0 = smoothstep(0.0, 0.55, abs(vWorldPos.y - 0.0));
+      float seam1 = smoothstep(0.0, 0.42, abs(vWorldPos.y - 0.65));
+      float seam2 = smoothstep(0.0, 0.38, abs(vWorldPos.y - 1.30));
+      float radialShadow = smoothstep(0.6, 2.8, length(vWorldPos.xz));
+      contactAo = mix(1.0, 0.64 + 0.36 * min(seam0, min(seam1, seam2)) * (0.85 + 0.15 * radialShadow), uContactAo);
+    }
+
+    float rough = clamp(mix(0.82, vMatParams.x, 0.35 + 0.65 * uMatContrast) * mix(1.0, 0.75 + 0.45 * texWear.r, uPbrFidelity), 0.10, 0.96);
+    float metal = vMatParams.y * (0.3 + 0.7 * uMatContrast);
+    float emiss = vMatParams.z;
+
+    vec3 L1 = normalize(vec3(0.62, 0.78, 0.45));
+    vec3 L2 = normalize(vec3(-0.68, 0.42, -0.58));
+    vec3 L3 = normalize(vec3(0.12, 0.35, -0.92));
+
+    float ndl1 = max(0.0, dot(N, L1));
+    float ndl2 = max(0.0, dot(N, L2));
+    float ndl3 = max(0.0, dot(N, L3));
+    float ndv = max(0.02, dot(N, V));
+
+    vec3 sunCol = mix(vec3(0.76, 0.76, 0.78), vec3(1.12, 0.88, 0.62), uLightRich);
+    vec3 fillCol = vec3(0.22, 0.36, 0.58) * uLightRich;
+    vec3 rimCol = vec3(0.46, 0.74, 1.0) * uLightRich;
+
+    vec3 H1 = normalize(L1 + V);
+    float ndh1 = max(0.0, dot(N, H1));
+    vec3 F0 = mix(vec3(0.04), baseCol, metal);
+    vec3 F = F0 + (1.0 - F0) * pow(1.0 - max(0.0, dot(H1, V)), 5.0);
+    float D = ggxD(ndh1, rough * rough);
+    float specScale = (0.14 + 0.86 * uLightRich) * (uOvercook > 0.5 ? 1.85 : 1.0);
+    vec3 spec = F * D * 0.26 * ndl1 * specScale;
+
+    vec3 hemi = mix(vec3(0.09, 0.11, 0.16), vec3(0.18, 0.25, 0.39), N.y * 0.5 + 0.5) * (0.40 + 0.55 * uLightRich);
+    vec3 kD = (1.0 - F) * (1.0 - metal);
+    vec3 diff = kD * baseCol * (sunCol * ndl1 * 0.82 + fillCol * ndl2 * 0.42 + rimCol * ndl3 * 0.28 + hemi);
+    float fresnelRim = pow(1.0 - ndv, 3.2) * uLightRich * (0.20 + 0.38 * metal);
+    vec3 lit = (diff + spec + rimCol * fresnelRim) * contactAo * mix(1.0, texWear.a, uPbrFidelity * 0.52);
+
+    if (emiss > 0.01) {
+      float pulse = 0.86 + 0.14 * sin(uTime * 3.0 + vWorldPos.x * 0.4 + vWorldPos.z * 0.4);
+      lit += vBaseColor.rgb * emiss * (1.35 * pulse + pow(1.0 - ndv, 2.0) * 0.45);
+    }
+
+    if (uFogDepth > 0.15) {
+      float dist = length(uCamPos - vWorldPos);
+      float fogAmt = 1.0 - exp(-dist * dist * (0.00055 * uFogDepth));
+      vec3 fogCol = mix(vec3(0.25, 0.31, 0.42), vec3(0.42, 0.47, 0.56), uLightRich);
+      lit = mix(lit, fogCol, clamp(fogAmt, 0.0, 0.82));
+    }
+
+    if (uOvercook > 0.5) {
+      lit = pow(max(lit, vec3(0.0)), vec3(1.18)) * 1.15;
+    }
+    // ACES-like filmic curve
+    vec3 mapped = (lit * (2.51 * lit + 0.03)) / (lit * (2.43 * lit + 0.59) + 0.14);
+    oCol = vec4(pow(clamp(mapped, 0.0, 1.0), vec3(1.0 / 2.2)), vBaseColor.a);
+  }`;
+
+  const STD_VS = `#version 300 es
+  layout(location=0) in vec3 aPos;
+  layout(location=1) in vec3 aNrm;
+  layout(location=2) in vec2 aUv;
+  uniform mat4 uVP;
+  uniform mat4 uModel;
+  uniform vec4 uColor;
+  uniform vec4 uMatParams;
+  out vec3 vWorldPos;
+  out vec3 vWorldNrm;
+  out vec2 vUv;
+  out vec4 vBaseColor;
+  out vec4 vMatParams;
+  void main() {
+    vec4 wp = uModel * vec4(aPos, 1.0);
+    vWorldPos = wp.xyz;
+    vWorldNrm = normalize(mat3(uModel) * aNrm);
+    vUv = aUv;
+    vBaseColor = uColor;
+    vMatParams = uMatParams;
+    gl_Position = uVP * wp;
+  }`;
+
+  const INST_VS = `#version 300 es
+  layout(location=0) in vec3 aPos;
+  layout(location=1) in vec3 aNrm;
+  layout(location=2) in vec2 aUv;
+  layout(location=3) in vec4 aInstPosRot;   // xyz = pos, w = rotY
+  layout(location=4) in vec4 aInstScaleUv;  // xyz = scale, w = uvScale
+  layout(location=5) in vec4 aInstColor;    // rgba
+  layout(location=6) in vec4 aInstMat;      // x=rough, y=metal, z=emiss, w=unused
+  uniform mat4 uVP;
+  out vec3 vWorldPos;
+  out vec3 vWorldNrm;
+  out vec2 vUv;
+  out vec4 vBaseColor;
+  out vec4 vMatParams;
+  void main() {
+    float c = cos(aInstPosRot.w), s = sin(aInstPosRot.w);
+    vec3 sp = aPos * aInstScaleUv.xyz;
+    vec3 rp = vec3(c * sp.x + s * sp.z, sp.y, -s * sp.x + c * sp.z);
+    vec3 wp = rp + aInstPosRot.xyz;
+    vec3 rn = vec3(c * aNrm.x + s * aNrm.z, aNrm.y, -s * aNrm.x + c * aNrm.z);
+    vWorldPos = wp;
+    vWorldNrm = normalize(rn);
+    vUv = aUv;
+    vBaseColor = aInstColor;
+    vMatParams = vec4(aInstMat.x, aInstMat.y, aInstMat.z, aInstScaleUv.w);
+    gl_Position = uVP * vec4(wp, 1.0);
+  }`;
+
+  const skyProg = compileProgram(SKY_VS, SKY_FS);
+  const stdProg = compileProgram(STD_VS, PBR_COMMON_FS);
+  const instProg = compileProgram(INST_VS, PBR_COMMON_FS);
+
+  function uploadMesh(geom) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const pb = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, pb);
+    gl.bufferData(gl.ARRAY_BUFFER, geom.pos, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+    const nb = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, nb);
+    gl.bufferData(gl.ARRAY_BUFFER, geom.nrm, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+    const ub = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, ub);
+    gl.bufferData(gl.ARRAY_BUFFER, geom.uv, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
+
+    const ib = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geom.idx, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, count: geom.idx.length, tris: Math.floor(geom.idx.length / 3), geom };
+  }
+
+  function createInstancedBatch(mesh) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const pb = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, pb);
+    gl.bufferData(gl.ARRAY_BUFFER, mesh.geom.pos, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+    const nb = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, nb);
+    gl.bufferData(gl.ARRAY_BUFFER, mesh.geom.nrm, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+    const ub = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, ub);
+    gl.bufferData(gl.ARRAY_BUFFER, mesh.geom.uv, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
+
+    const ib = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.geom.idx, gl.STATIC_DRAW);
+
+    const instBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+    // 16 floats per instance: 4x vec4 (posRot, scaleUv, color, mat)
+    const stride = 16 * 4;
+    for (let k = 0; k < 4; k++) {
+      const loc = 3 + k;
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, stride, k * 16);
+      gl.vertexAttribDivisor(loc, 1);
+    }
+    gl.bindVertexArray(null);
+    return { vao, instBuf, count: mesh.count, trisPerInst: mesh.tris, instanceCount: 0 };
+  }
+
+  function uploadInstanceData(batch, floatArray, instCount) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, batch.instBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, floatArray, gl.DYNAMIC_DRAW);
+    batch.instanceCount = instCount;
+  }
+
+  // Sky quad
+  const skyVao = gl.createVertexArray();
+  gl.bindVertexArray(skyVao);
+  const skyBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+
+  // Meshes parameterized by structural_bevel_detail & instanced_lod_batching
+  const useLodHigh = AX.instanced_lod_batching >= 0.5;
+  const rawBoxMesh = uploadMesh(createBoxMesh(0.0));
+  const bevelBoxMesh = uploadMesh(createBoxMesh(AX.structural_bevel_detail));
+  const pillarMesh = uploadMesh(createCylinderMesh(AX.structural_bevel_detail > 0.5 ? 12 : 6, 0.88));
+  const terraceMesh = uploadMesh(createCylinderMesh(useLodHigh ? 24 : (AX.terrace_tier_count > 0.4 ? 16 : 8), 0.96));
+  const spireMesh = uploadMesh(createCylinderMesh(useLodHigh ? 10 : 8, 0.22));
+  const ringMesh = uploadMesh(createTorusMesh(useLodHigh ? 28 : 20, useLodHigh ? 8 : 6, 1.0, 0.08));
+  const octaMesh = uploadMesh(createOctahedronMesh());
+  const sphereHiMesh = uploadMesh(createSphereMesh(useLodHigh ? 8 : 6, useLodHigh ? 12 : 8));
+  const lanternLodHi = uploadMesh(createBoxMesh(0.95));
+  const lanternLodLo = uploadMesh(createBoxMesh(0.0));
+
+  const instTileBatch = createInstancedBatch(bevelBoxMesh);
+  const instRibBatch = createInstancedBatch(pillarMesh);
+  const instLanternHiBatch = createInstancedBatch(lanternLodHi);
+  const instLanternLoBatch = createInstancedBatch(lanternLodLo);
+  const instMoteBatch = createInstancedBatch(octaMesh);
+  const instBurstBatch = createInstancedBatch(octaMesh);
+
+  // Color palette (Deuteranopia / Protanopia luminance & shape separation on Epoch 4)
+  const cvdSafe = AX.deuteranopia_luminance_sep >= 0.65;
+  const PAL = cvdSafe ? {
+    ground: [0.16, 0.20, 0.27, 1.0],
+    terrace: [0.27, 0.32, 0.41, 1.0],
+    pillar: [0.68, 0.72, 0.79, 1.0],
+    ceramic: [0.84, 0.88, 0.94, 1.0],
+    metal: [0.80, 0.63, 0.36, 1.0],
+    conduit: [0.22, 0.85, 0.98, 1.0],
+    collectible: [1.00, 0.93, 0.49, 1.0],
+    hazard: [0.13, 0.30, 0.88, 1.0],
+    hazardHousing: [0.08, 0.10, 0.16, 1.0],
+    gateActive: [0.28, 0.88, 1.00, 1.0],
+    gateOpen: [1.00, 0.91, 0.48, 1.0],
+    avatar: [0.95, 0.97, 1.00, 1.0],
+    collectibleRgb255: [255, 236, 125],
+    hazardRgb255: [32, 76, 224],
+    groundRgb255: [41, 51, 69],
+    shapeCoded: true
+  } : {
+    // Iso-luminant red-green collectible/hazard clash before Epoch 4 Deuteranopia guard
+    ground: [0.26, 0.28, 0.31, 1.0],
+    terrace: [0.43, 0.41, 0.38, 1.0],
+    pillar: [0.60, 0.57, 0.52, 1.0],
+    ceramic: [0.74, 0.72, 0.69, 1.0],
+    metal: [0.68, 0.56, 0.38, 1.0],
+    conduit: [0.16, 0.70, 0.48, 1.0],
+    collectible: [0.26, 0.68, 0.26, 1.0],
+    hazard: [0.72, 0.31, 0.24, 1.0],
+    hazardHousing: [0.36, 0.32, 0.29, 1.0],
+    gateActive: [0.70, 0.30, 0.25, 1.0],
+    gateOpen: [0.28, 0.66, 0.28, 1.0],
+    avatar: [0.74, 0.76, 0.79, 1.0],
+    collectibleRgb255: [66, 173, 66],
+    hazardRgb255: [184, 79, 61],
+    groundRgb255: [66, 71, 79],
+    shapeCoded: false
+  };
+
+  // Mutable simulation & scene state
+  let currentSeed = CONFIG.default_seed;
+  const texCache = new Map();
+  function getTexturesForSeed(seed) {
+    if (!texCache.has(seed)) texCache.set(seed, createProceduralTextures(seed));
+    return texCache.get(seed);
+  }
+  let textures = getTexturesForSeed(currentSeed);
+  let simTime = 0.0;
+  let renderScale = 1.0;
+
+  let seedLayout = {};
+  let collectibles = [];
+  let gates = [];
+  let motes = [];
+  let burstParticles = [];
+  let staticInstTiles = new Float32Array(0);
+  let staticInstTileCount = 0;
+  let staticInstRibs = new Float32Array(0);
+  let staticInstRibCount = 0;
+  let lanternPositions = [];
+
+  const cam = {
+    yaw: AX.focal_landmark_framing >= 0.5 ? 0.62 : 0.42,
+    pitch: AX.focal_landmark_framing >= 0.5 ? 0.34 : 0.28,
+    dist: AX.focal_landmark_framing >= 0.5 ? 16.5 : 19.0,
+    target: [0, AX.focal_landmark_framing >= 0.5 ? 2.6 : 1.5, 0],
+    fovDeg: 46.0,
+    targetFovDeg: 46.0,
+    pos: [10, 7, 14],
+    groundClipped: false,
+    nearClipped: false,
+    matrixFinite: true,
+    overrideActive: false
+  };
+
+  const avatar = {
+    x: 0.0, y: 1.45, z: 7.2, vx: 0.0, vz: 0.0,
+    yaw: 0.0, dashTimer: 0.0, hitstopTimer: 0.0,
+    distanceTraveled: 0.0, collectedCount: 0, gatesToggled: 0,
+    oobEscapes: 0, nanEvents: 0, particlesSpawned: 0
+  };
+
+  const telemetryHist = {
+    drawCalls: 0,
+    instancedDrawCalls: 0,
+    triangleCount: 0,
+    submitMsList: [],
+    lastSubmitMs: 0.0,
+    lastFrameMs: 0.0,
+    layoutHash: 0
+  };
+
+  function rebuildSeedScene(seedVal) {
+    const effectiveSeed = (AX.procedural_seed_replayability >= 0.5) ? (seedVal | 0) : CONFIG.default_seed;
+    currentSeed = effectiveSeed;
+    textures = getTexturesForSeed(effectiveSeed);
+    const rng = mulberry32(effectiveSeed * 97 + 13);
+
+    const pillarCount = AX.structural_bevel_detail < 0.2 ? 4 : (AX.secondary_prop_density >= 0.5 ? 8 : 6);
+    const angleBias = (rng() - 0.5) * 0.72;
+    const crownTilt = 0.22 + rng() * 0.35;
+    const pillars = [];
+    const pRadius = 8.4 + rng() * 0.8;
+    for (let i = 0; i < pillarCount; i++) {
+      const a = angleBias + (i / pillarCount) * Math.PI * 2;
+      pillars.push({
+        x: Math.cos(a) * pRadius,
+        z: Math.sin(a) * pRadius,
+        a: a,
+        h: 4.8 + (AX.structural_bevel_detail * 2.2) + rng() * 0.7
+      });
+    }
+
+    // Collectibles (Epoch 3+)
+    collectibles = [];
+    const shardCount = AX.interactive_collectible_density >= 0.45 ? 8 : 0;
+    for (let i = 0; i < shardCount; i++) {
+      const a = angleBias + (i / Math.max(1, shardCount)) * Math.PI * 2 + 0.18;
+      const r = (i % 2 === 0) ? 5.6 : 7.4;
+      collectibles.push({
+        x: Math.cos(a) * r,
+        y: 1.85,
+        z: Math.sin(a) * r,
+        picked: false,
+        phase: rng() * Math.PI * 2
+      });
+    }
+    // Ensure a collectible sits right along forward test path for deterministic live pickup
+    if (collectibles.length > 0) {
+      collectibles[0].x = 0.0;
+      collectibles[0].z = 4.9;
+    }
+
+    // Interactive Energy Gates spaced cleanly at orthogonal corridors (Epoch 3+)
+    gates = [];
+    if (AX.energy_gate_hazard_depth >= 0.45) {
+      gates.push({ x: 0.0, z: 5.9, rotY: 0.0, open: false, padX: 0.0, padZ: 6.4 });
+      gates.push({ x: 5.9, z: 0.0, rotY: Math.PI * 0.5, open: false, padX: 5.4, padZ: 0.0 });
+    }
+
+    // Floating dust motes (Epoch 2+)
+    motes = [];
+    const moteCount = AX.ambient_mote_density >= 0.35 ? (useLodHigh ? 120 : 54) : 0;
+    for (let i = 0; i < moteCount; i++) {
+      const a = rng() * Math.PI * 2;
+      const r = 1.5 + rng() * 12.0;
+      motes.push({
+        x: Math.cos(a) * r,
+        y: 0.9 + rng() * 7.5,
+        z: Math.sin(a) * r,
+        spd: 0.25 + rng() * 0.45,
+        sz: 0.09 + rng() * 0.11,
+        ph: rng() * Math.PI * 2
+      });
+    }
+
+    // High-density instanced paving tiles & buttress ribs (Epoch 4 LOD + Instancing -> ~14,500 tris in <= 22 draws)
+    const tileBuf = [];
+    if (useLodHigh) {
+      const ringsCfg = [
+        { r: 6.6, n: 32, y: 0.68, sx: 0.72, sz: 0.48 },
+        { r: 10.6, n: 44, y: 0.06, sx: 0.76, sz: 0.56 },
+        { r: 13.8, n: 52, y: 0.04, sx: 0.78, sz: 0.62 }
+      ];
+      for (const rc of ringsCfg) {
+        for (let i = 0; i < rc.n; i++) {
+          const a = angleBias + (i / rc.n) * Math.PI * 2;
+          const tint = 0.88 + rng() * 0.22;
+          tileBuf.push(
+            Math.cos(a) * rc.r, rc.y, Math.sin(a) * rc.r, a,
+            rc.sx, 0.12, rc.sz, 1.0,
+            PAL.terrace[0] * tint, PAL.terrace[1] * tint, PAL.terrace[2] * tint, 1.0,
+            0.84, 0.06, 0.0, 0.0
+          );
+        }
+      }
+      // Also pack static energy-gate structural posts into instTileBatch to minimize draw calls
+      for (let i = 0; i < gates.length; i++) {
+        const g = gates[i];
+        tileBuf.push(g.x - Math.cos(g.rotY) * 1.35, 2.35, g.z + Math.sin(g.rotY) * 1.35, g.rotY, 0.45, 2.7, 0.45, 1.0, PAL.metal[0], PAL.metal[1], PAL.metal[2], 1.0, 0.26, 0.85, 0.0, 0.0);
+        tileBuf.push(g.x + Math.cos(g.rotY) * 1.35, 2.35, g.z - Math.sin(g.rotY) * 1.35, g.rotY, 0.45, 2.7, 0.45, 1.0, PAL.metal[0], PAL.metal[1], PAL.metal[2], 1.0, 0.26, 0.85, 0.0, 0.0);
+      }
+    }
+    staticInstTiles = new Float32Array(tileBuf);
+    staticInstTileCount = Math.floor(tileBuf.length / 16);
+    if (useLodHigh) {
+      const corniceArr = [];
+      for (let i = 0; i < pillars.length; i++) {
+        const p = pillars[i];
+        const nxt = pillars[(i + 1) % pillars.length];
+        const mx = (p.x + nxt.x) * 0.5, mz = (p.z + nxt.z) * 0.5;
+        const span = Math.hypot(nxt.x - p.x, nxt.z - p.z);
+        const ang = Math.atan2(nxt.x - p.x, nxt.z - p.z);
+        corniceArr.push(mx, 0.6 + Math.min(p.h, nxt.h) + 0.52, mz, ang, 0.72, 0.44, span * 0.96, 3.0, PAL.pillar[0], PAL.pillar[1], PAL.pillar[2], 1.0, 0.64, 0.16, 0.0, 0.0);
+      }
+      const mergedTiles = new Float32Array(tileBuf.length + corniceArr.length);
+      mergedTiles.set(tileBuf, 0);
+      mergedTiles.set(corniceArr, tileBuf.length);
+      uploadInstanceData(instTileBatch, mergedTiles, Math.floor(mergedTiles.length / 16));
+    }
+
+    const ribBuf = [];
+    if (useLodHigh) {
+      for (let i = 0; i < pillars.length; i++) {
+        const p = pillars[i];
+        for (let k = 0; k < 6; k++) {
+          const subA = p.a + (k / 6) * Math.PI * 2;
+          ribBuf.push(
+            p.x + Math.cos(subA) * 0.66, p.h * 0.5 + 0.65, p.z + Math.sin(subA) * 0.66, subA,
+            0.16, p.h * 0.92, 0.16, 1.0,
+            PAL.metal[0], PAL.metal[1], PAL.metal[2], 1.0,
+            0.26, 0.86, 0.0, 0.0
+          );
+        }
+        ribBuf.push(p.x, 0.6 + p.h * 0.5, p.z, p.a, 1.18, p.h, 1.18, 2.0, PAL.pillar[0], PAL.pillar[1], PAL.pillar[2], 1.0, 0.72, 0.10, 0.0, 0.0);
+        ribBuf.push(p.x, 0.85, p.z, p.a, 1.58, 0.5, 1.58, 1.5, PAL.terrace[0], PAL.terrace[1], PAL.terrace[2], 1.0, 0.78, 0.08, 0.0, 0.0);
+        ribBuf.push(p.x, 0.6 + p.h + 0.22, p.z, p.a, 1.66, 0.44, 1.66, 1.5, PAL.metal[0], PAL.metal[1], PAL.metal[2], 1.0, 0.26, 0.86, 0.0, 0.0);
+      }
+    }
+    staticInstRibs = new Float32Array(ribBuf);
+    staticInstRibCount = Math.floor(ribBuf.length / 16);
+    if (staticInstRibCount > 0) uploadInstanceData(instRibBatch, staticInstRibs, staticInstRibCount);
+
+    // Perimeter pylons / lanterns (32 on Epoch 4 with distance LOD; 8 on Epoch 2-3)
+    lanternPositions = [];
+    const lCount = useLodHigh ? 32 : (AX.secondary_prop_density >= 0.45 ? 8 : 0);
+    for (let i = 0; i < lCount; i++) {
+      const a = angleBias + (i / Math.max(1, lCount)) * Math.PI * 2 + 0.1;
+      const r = (i % 2 === 0) ? 12.2 : 14.8;
+      lanternPositions.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, a: a, h: 2.1 + (i % 3) * 0.45 });
+    }
+
+    seedLayout = { pillars, angleBias, crownTilt };
+    telemetryHist.layoutHash = Math.floor((angleBias + 2.0) * 100000 + crownTilt * 10000 + effectiveSeed);
+
+    // Update active seed button styling
+    document.querySelectorAll(".seed-btn").forEach((btn) => {
+      const s = parseInt(btn.getAttribute("data-seed") || "0", 10);
+      if (s === currentSeed) btn.classList.add("active");
+      else btn.classList.remove("active");
+    });
+  }
+
+  function spawnBurst(x, y, z, count) {
+    if (AX.hitstop_particle_juice < 0.35) return;
+    for (let i = 0; i < count; i++) {
+      const a = (i / Math.max(1, count)) * Math.PI * 2;
+      burstParticles.push({
+        x, y, z,
+        vx: Math.cos(a) * (2.6 + (i % 3) * 0.8),
+        vy: 1.8 + (i % 4) * 0.5,
+        vz: Math.sin(a) * (2.6 + (i % 3) * 0.8),
+        life: 0.75
+      });
+      avatar.particlesSpawned += 1;
+    }
+  }
+
+  function resetScene(seedOpt) {
+    if (seedOpt !== undefined && seedOpt !== null) {
+      rebuildSeedScene(seedOpt);
+    } else {
+      rebuildSeedScene(currentSeed);
+    }
+    simTime = 0.0;
+    avatar.x = 0.0; avatar.y = 1.45; avatar.z = 7.2;
+    avatar.vx = 0.0; avatar.vz = 0.0; avatar.yaw = 0.0;
+    avatar.dashTimer = 0.0; avatar.hitstopTimer = 0.0;
+    avatar.distanceTraveled = 0.0; avatar.collectedCount = 0; avatar.gatesToggled = 0;
+    avatar.oobEscapes = 0; avatar.nanEvents = 0; avatar.particlesSpawned = 0;
+    burstParticles = [];
+    cam.yaw = AX.focal_landmark_framing >= 0.5 ? 0.39 : 0.38;
+    cam.pitch = AX.focal_landmark_framing >= 0.5 ? 0.38 : 0.34;
+    cam.dist = AX.focal_landmark_framing >= 0.5 ? 24.4 : 24.8;
+    cam.target = [0, AX.focal_landmark_framing >= 0.5 ? 3.4 : 2.6, 0];
+    cam.fovDeg = 46.0; cam.targetFovDeg = 46.0;
+    cam.groundClipped = false; cam.nearClipped = false; cam.matrixFinite = true;
+    cam.overrideActive = false;
+    telemetryHist.submitMsList = [];
+  }
+
+  function applyCameraLimits(reqYaw, reqPitch, reqDist, yOverride) {
+    const guarded = AX.camera_clip_hardening >= 0.65;
+    let yw = Number.isFinite(reqYaw) ? reqYaw : cam.yaw;
+    let pt = Number.isFinite(reqPitch) ? reqPitch : cam.pitch;
+    let ds = Number.isFinite(reqDist) ? reqDist : cam.dist;
+
+    if (guarded) {
+      pt = Math.max(0.08, Math.min(1.42, pt));
+      ds = Math.max(3.4, Math.min(34.0, ds));
+    }
+    cam.yaw = yw;
+    cam.pitch = pt;
+    cam.dist = ds;
+
+    const cp = Math.cos(pt), sp = Math.sin(pt);
+    let ex = cam.target[0] + Math.sin(yw) * cp * ds;
+    let ey = cam.target[1] + sp * ds;
+    let ez = cam.target[2] + Math.cos(yw) * cp * ds;
+
+    if (yOverride !== undefined && yOverride !== null) {
+      ey = guarded ? Math.max(1.05, yOverride) : yOverride;
+    } else if (guarded) {
+      ey = Math.max(1.05, ey);
+    }
+
+    cam.pos = [ex, ey, ez];
+    cam.groundClipped = (ey < 0.75);
+    cam.nearClipped = (ds < 2.6);
+  }
+
+  function resizeCanvas() {
+    const dpr = Math.min(2.0, window.devicePixelRatio || 1.0) * renderScale;
+    const w = Math.max(64, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(64, Math.floor(window.innerHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+
+  // Cached uniform locations
+  const uSky = {
+    fogDepth: gl.getUniformLocation(skyProg, "uFogDepth"),
+    lightRich: gl.getUniformLocation(skyProg, "uLightRich"),
+    cvdSafe: gl.getUniformLocation(skyProg, "uCvdSafe"),
+    overcook: gl.getUniformLocation(skyProg, "uOvercook")
+  };
+  function getPbrUniforms(prog) {
+    return {
+      vp: gl.getUniformLocation(prog, "uVP"),
+      model: gl.getUniformLocation(prog, "uModel"),
+      color: gl.getUniformLocation(prog, "uColor"),
+      matParams: gl.getUniformLocation(prog, "uMatParams"),
+      camPos: gl.getUniformLocation(prog, "uCamPos"),
+      time: gl.getUniformLocation(prog, "uTime"),
+      pbr: gl.getUniformLocation(prog, "uPbrFidelity"),
+      light: gl.getUniformLocation(prog, "uLightRich"),
+      fog: gl.getUniformLocation(prog, "uFogDepth"),
+      wear: gl.getUniformLocation(prog, "uWearStrength"),
+      cao: gl.getUniformLocation(prog, "uContactAo"),
+      mc: gl.getUniformLocation(prog, "uMatContrast"),
+      oc: gl.getUniformLocation(prog, "uOvercook"),
+      alb: gl.getUniformLocation(prog, "uAlbedoTex"),
+      nrm: gl.getUniformLocation(prog, "uNormalTex"),
+      wtex: gl.getUniformLocation(prog, "uWearTex")
+    };
+  }
+  const uStd = getPbrUniforms(stdProg);
+  const uInst = getPbrUniforms(instProg);
+
+  function bindCommonPbr(u, vp) {
+    gl.uniformMatrix4fv(u.vp, false, vp);
+    gl.uniform3f(u.camPos, cam.pos[0], cam.pos[1], cam.pos[2]);
+    gl.uniform1f(u.time, simTime);
+    gl.uniform1f(u.pbr, AX.pbr_texture_fidelity);
+    gl.uniform1f(u.light, AX.lighting_rig_richness);
+    gl.uniform1f(u.fog, AX.atmospheric_fog_depth);
+    gl.uniform1f(u.wear, AX.edge_wear_cavity_mask);
+    gl.uniform1f(u.cao, AX.contact_ao_decal_strength);
+    gl.uniform1f(u.mc, AX.material_contrast_hierarchy);
+    gl.uniform1f(u.oc, IS_STATIC_OVERCOOK ? 1.0 : 0.0);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, textures.albedo); gl.uniform1i(u.alb, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, textures.normal); gl.uniform1i(u.nrm, 1);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, textures.wear); gl.uniform1i(u.wtex, 2);
+  }
+
+  function renderFrame() {
+    const t0 = performance.now();
+    resizeCanvas();
+    const aspect = canvas.width / Math.max(1, canvas.height);
+    if (!cam.overrideActive) applyCameraLimits(cam.yaw, cam.pitch, cam.dist, null);
+
+    const proj = mat4Perspective((cam.fovDeg * Math.PI) / 180.0, aspect, 0.25, 160.0);
+    const view = mat4LookAt(cam.pos, cam.target, [0, 1, 0]);
+    const vp = mat4Mul(proj, view);
+    cam.matrixFinite = isMatFinite(proj) && isMatFinite(view) && isMatFinite(vp);
+
+    gl.clearColor(0.12, 0.14, 0.18, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST);
+
+    let draws = 0;
+    let instDraws = 0;
+    let tris = 0;
+
+    // 1. Sky backdrop
+    gl.useProgram(skyProg);
+    gl.uniform1f(uSky.fogDepth, AX.atmospheric_fog_depth);
+    gl.uniform1f(uSky.lightRich, AX.lighting_rig_richness);
+    gl.uniform1f(uSky.cvdSafe, cvdSafe ? 1.0 : 0.0);
+    gl.uniform1f(uSky.overcook, IS_STATIC_OVERCOOK ? 1.0 : 0.0);
+    gl.bindVertexArray(skyVao);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    draws += 1; tris += 2;
+
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LESS);
+
+    // 2. Standard unique architectural hero geometry
+    gl.useProgram(stdProg);
+    bindCommonPbr(uStd, vp);
+
+    function drawStd(mesh, model, col, rough, metal, emiss, uvScale) {
+      gl.bindVertexArray(mesh.vao);
+      gl.uniformMatrix4fv(uStd.model, false, model);
+      gl.uniform4f(uStd.color, col[0], col[1], col[2], col[3]);
+      gl.uniform4f(uStd.matParams, rough, metal, emiss, uvScale);
+      gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+      draws += 1;
+      tris += mesh.tris;
+    }
+
+    // Base ground slab
+    drawStd(rawBoxMesh, mat4TRS(0, -0.25, 0, 0, 44, 0.5, 44), PAL.ground, 0.88, 0.04, 0.0, 10.0);
+
+    // Stepped Terrace Plinths (terrace_tier_count)
+    const nTerraces = AX.terrace_tier_count < 0.2 ? 1 : (AX.terrace_tier_count < 0.55 ? 2 : 3);
+    const terraceSpecs = [
+      { r: 22.0, y: 0.30, h: 0.60, uv: 6.0 },
+      { r: 14.4, y: 0.92, h: 0.64, uv: 4.5 },
+      { r: 7.4, y: 1.52, h: 0.58, uv: 3.0 }
+    ];
+    for (let i = 0; i < nTerraces; i++) {
+      const ts = terraceSpecs[i];
+      drawStd(terraceMesh, mat4TRS(0, ts.y, 0, seedLayout.angleBias, ts.r, ts.h, ts.r), PAL.terrace, 0.82, 0.06, 0.0, ts.uv);
+    }
+
+    // Central Monolith Spire (Satin Ceramic + Metallic Crown)
+    const spireH = AX.structural_bevel_detail < 0.2 ? 3.2 : (6.8 + AX.structural_bevel_detail * 2.2);
+    const spireMeshUse = AX.structural_bevel_detail < 0.2 ? rawBoxMesh : spireMesh;
+    drawStd(spireMeshUse, mat4TRS(0, 1.55 + spireH * 0.5, 0, seedLayout.angleBias, 2.5, spireH, 2.5), PAL.ceramic, 0.30, 0.14, 0.0, 2.5);
+
+    // Pillars & Cornice Caps
+    const pMesh = AX.structural_bevel_detail < 0.2 ? rawBoxMesh : pillarMesh;
+    for (let i = 0; i < seedLayout.pillars.length; i++) {
+      const p = seedLayout.pillars[i];
+      if (!useLodHigh) {
+        // Non-instanced naive individual draws on Epochs 1-3 & Static_Gen40
+        drawStd(pMesh, mat4TRS(p.x, 0.6 + p.h * 0.5, p.z, p.a, 1.15, p.h, 1.15), PAL.pillar, 0.72, 0.10, 0.0, 2.0);
+        if (AX.structural_bevel_detail >= 0.45) {
+          drawStd(bevelBoxMesh, mat4TRS(p.x, 0.85, p.z, p.a, 1.55, 0.5, 1.55), PAL.terrace, 0.78, 0.08, 0.0, 1.5);
+          drawStd(bevelBoxMesh, mat4TRS(p.x, 0.6 + p.h + 0.22, p.z, p.a, 1.62, 0.44, 1.62), PAL.metal, 0.28, 0.84, 0.0, 1.5);
+        }
+        if (AX.secondary_prop_density >= 0.45) {
+          // Architrave cornice connecting adjacent pillars
+          const nxt = seedLayout.pillars[(i + 1) % seedLayout.pillars.length];
+          const mx = (p.x + nxt.x) * 0.5, mz = (p.z + nxt.z) * 0.5;
+          const span = Math.hypot(nxt.x - p.x, nxt.z - p.z);
+          const ang = Math.atan2(nxt.x - p.x, nxt.z - p.z);
+          drawStd(bevelBoxMesh, mat4TRS(mx, 0.6 + Math.min(p.h, nxt.h) + 0.52, mz, ang, 0.68, 0.42, span * 0.96), PAL.pillar, 0.65, 0.16, 0.0, 3.0);
+        }
+      }
+    }
+
+    // Static_Gen40 naive un-instanced decorative blocks to demonstrate draw-call bloat without LOD instancing
+    if (IS_STATIC_OVERCOOK) {
+      for (let i = 0; i < 32; i++) {
+        const a = (i / 32) * Math.PI * 2;
+        drawStd(rawBoxMesh, mat4TRS(Math.cos(a) * 11.4, 0.45, Math.sin(a) * 11.4, a, 0.55, 0.35, 0.55), PAL.pillar, 0.35, 0.2, 0.0, 1.0);
+      }
+    }
+
+    // Epoch 2+ Secondary Storytelling: Twin Orbiting Monolithic Metallic Rings & Pulsing Ground Conduits
+    if (AX.secondary_prop_density >= 0.45) {
+      const ringY = 4.6 + AX.structural_bevel_detail * 1.4;
+      drawStd(ringMesh, mat4TRS(0, ringY, 0, simTime * 0.38, 3.6, 3.6, 3.6, seedLayout.crownTilt, 0.25), PAL.metal, 0.22, 0.90, 0.08, 4.0);
+      drawStd(ringMesh, mat4TRS(0, ringY + 0.45, 0, -simTime * 0.26, 4.7, 4.7, 4.7, -seedLayout.crownTilt * 0.85, 0.4), PAL.metal, 0.24, 0.88, 0.06, 4.0);
+    }
+    if (AX.emissive_conduit_pulse >= 0.4) {
+      drawStd(ringMesh, mat4TRS(0, 1.84, 0, 0, 3.4, 0.55, 3.4), PAL.conduit, 0.20, 0.10, 1.15 * AX.emissive_conduit_pulse, 2.0);
+      drawStd(ringMesh, mat4TRS(0, 1.26, 0, 0, 6.7, 0.45, 6.7), PAL.conduit, 0.20, 0.10, 0.95 * AX.emissive_conduit_pulse, 2.0);
+      drawStd(spireMesh, mat4TRS(0, 1.85 + spireH * 0.55, 0, simTime * 0.5, 1.15, spireH * 0.72, 1.15), PAL.conduit, 0.18, 0.12, 1.05 * AX.emissive_conduit_pulse, 1.0);
+    }
+
+    // Epoch 3+ Interactive Gameplay: Player Avatar Hover-Drone, Collectibles, Energy Gates, Hazard Sweeps & Diegetic Beacons
+    if (AX.interactive_collectible_density >= 0.4 || AX.energy_gate_hazard_depth >= 0.4) {
+      const bob = Math.sin(simTime * 3.2) * 0.12;
+      drawStd(sphereHiMesh, mat4TRS(avatar.x, avatar.y + bob, avatar.z, avatar.yaw, 1.05, 0.72, 1.35), PAL.avatar, 0.24, 0.45, 0.18, 1.0);
+      drawStd(ringMesh, mat4TRS(avatar.x, avatar.y - 0.15 + bob, avatar.z, simTime * 2.0, 0.78, 0.65, 0.78), PAL.conduit, 0.20, 0.20, 1.0, 1.0);
+    }
+
+    if (!useLodHigh) {
+      for (let i = 0; i < collectibles.length; i++) {
+        const c = collectibles[i];
+        if (c.picked) continue;
+        const cy = c.y + Math.sin(simTime * 2.8 + c.phase) * 0.26;
+        drawStd(octaMesh, mat4TRS(c.x, cy, c.z, simTime * 1.9 + c.phase, 0.95, 0.95, 0.95), PAL.collectible, 0.16, 0.10, 1.25, 1.0);
+        if (AX.diegetic_beacon_clarity >= 0.5) {
+          drawStd(octaMesh, mat4TRS(c.x, cy + 1.15, c.z, -simTime * 1.4, 0.36, 0.55, 0.36), PAL.collectible, 0.2, 0.1, 1.1, 1.0);
+        }
+      }
+    }
+
+    // Energy Gates & Sweeping Hazard Beams
+    for (let i = 0; i < gates.length; i++) {
+      const g = gates[i];
+      const gCol = g.open ? PAL.gateOpen : PAL.gateActive;
+      if (!useLodHigh) {
+        drawStd(bevelBoxMesh, mat4TRS(g.x - Math.cos(g.rotY) * 1.35, 2.35, g.z + Math.sin(g.rotY) * 1.35, g.rotY, 0.45, 2.7, 0.45), PAL.metal, 0.26, 0.85, 0.0, 1.0);
+        drawStd(bevelBoxMesh, mat4TRS(g.x + Math.cos(g.rotY) * 1.35, 2.35, g.z - Math.sin(g.rotY) * 1.35, g.rotY, 0.45, 2.7, 0.45), PAL.metal, 0.26, 0.85, 0.0, 1.0);
+      }
+      drawStd(bevelBoxMesh, mat4TRS(g.x, 3.8, g.z, g.rotY, 3.2, 0.38, 0.52), gCol, 0.22, 0.35, 0.95, 1.0);
+      if (!g.open) {
+        drawStd(rawBoxMesh, mat4TRS(g.x, 2.35, g.z, g.rotY, 2.25, 2.2, 0.12), gCol, 0.20, 0.10, 0.72, 1.0);
+      }
+    }
+
+    if (AX.energy_gate_hazard_depth >= 0.45) {
+      // Twin sweeping turret hazards with dark high-contrast housing & twin-ring silhouette for CVD shape coding
+      for (let h = 0; h < 2; h++) {
+        const ang = simTime * (h === 0 ? 0.65 : -0.52) + h * Math.PI + seedLayout.angleBias;
+        const hx = Math.cos(ang) * 4.5, hz = Math.sin(ang) * 4.5;
+        if (!useLodHigh) {
+          drawStd(bevelBoxMesh, mat4TRS(hx, 1.75, hz, ang, 0.85, 0.95, 0.85), PAL.hazardHousing, 0.40, 0.60, 0.0, 1.0);
+        }
+        drawStd(ringMesh, mat4TRS(hx, 2.05, hz, ang, 0.62, 0.62, 0.62), PAL.hazard, 0.22, 0.15, 1.25, 1.0);
+        // Sweeping beam arm
+        drawStd(rawBoxMesh, mat4TRS(hx + Math.cos(ang) * 1.5, 1.85, hz + Math.sin(ang) * 1.5, -ang, 2.8, 0.14, 0.14), PAL.hazard, 0.18, 0.10, 1.35, 1.0);
+      }
+    } else if (IS_STATIC_OVERCOOK) {
+      // Static arm leaves iso-luminant red/green test cubes with no shape coding
+      drawStd(rawBoxMesh, mat4TRS(-2.5, 1.85, 4.2, 0, 0.8, 0.8, 0.8), PAL.collectible, 0.5, 0.1, 0.3, 1.0);
+      drawStd(rawBoxMesh, mat4TRS(2.5, 1.85, 4.2, 0, 0.8, 0.8, 0.8), PAL.hazard, 0.5, 0.1, 0.3, 1.0);
+    }
+
+    // Non-instanced lanterns & motes on Epochs 2-3
+    if (!useLodHigh) {
+      for (let i = 0; i < lanternPositions.length; i++) {
+        const lp = lanternPositions[i];
+        drawStd(bevelBoxMesh, mat4TRS(lp.x, lp.h * 0.5, lp.z, lp.a, 0.65, lp.h, 0.65), PAL.metal, 0.30, 0.82, 0.0, 1.0);
+        drawStd(octaMesh, mat4TRS(lp.x, lp.h + 0.45, lp.z, simTime + i, 0.5, 0.5, 0.5), PAL.conduit, 0.2, 0.1, 1.1, 1.0);
+      }
+      for (let i = 0; i < Math.min(motes.length, 24); i++) {
+        const m = motes[i];
+        const my = 0.8 + ((m.y + simTime * m.spd) % 7.8);
+        drawStd(octaMesh, mat4TRS(m.x, my, m.z, simTime, m.sz * 1.4, m.sz * 1.4, m.sz * 1.4), PAL.conduit, 0.2, 0.0, 1.2, 1.0);
+      }
+    }
+
+    // 3. Hardware Instanced Geometry & Distance LOD (Epoch 4: 14,000+ tris in <= 20 draw calls!)
+    if (useLodHigh) {
+      gl.useProgram(instProg);
+      bindCommonPbr(uInst, vp);
+
+      function drawInstBatch(batch) {
+        if (batch.instanceCount <= 0) return;
+        gl.bindVertexArray(batch.vao);
+        gl.drawElementsInstanced(gl.TRIANGLES, batch.count, gl.UNSIGNED_SHORT, 0, batch.instanceCount);
+        draws += 1;
+        instDraws += 1;
+        tris += batch.trisPerInst * batch.instanceCount;
+      }
+
+      // Static pre-uploaded instanced pillars + fluted buttress ribs + 240 beveled paving tiles + architraves
+      drawInstBatch(instRibBatch);
+      drawInstBatch(instTileBatch);
+
+      // Distance-based LOD split for 32 perimeter lanterns + moving turret housings (near < 21u -> beveled LOD0; far >= 21u -> box LOD1)
+      const hiLan = [], loLan = [];
+      for (let i = 0; i < lanternPositions.length; i++) {
+        const lp = lanternPositions[i];
+        const dCam = Math.hypot(lp.x - cam.pos[0], lp.z - cam.pos[2]);
+        const dst = (dCam < 21.0) ? hiLan : loLan;
+        dst.push(lp.x, lp.h * 0.5, lp.z, lp.a, 0.62, lp.h, 0.62, 1.0, PAL.metal[0], PAL.metal[1], PAL.metal[2], 1.0, 0.28, 0.84, 0.0, 0.0);
+        dst.push(lp.x, lp.h + 0.32, lp.z, simTime + i, 0.42, 0.46, 0.42, 1.0, PAL.conduit[0], PAL.conduit[1], PAL.conduit[2], 1.0, 0.18, 0.10, 1.15, 0.0);
+      }
+      if (AX.energy_gate_hazard_depth >= 0.45) {
+        for (let h = 0; h < 2; h++) {
+          const ang = simTime * (h === 0 ? 0.65 : -0.52) + h * Math.PI + seedLayout.angleBias;
+          hiLan.push(Math.cos(ang) * 4.5, 1.75, Math.sin(ang) * 4.5, ang, 0.85, 0.95, 0.85, 1.0, PAL.hazardHousing[0], PAL.hazardHousing[1], PAL.hazardHousing[2], 1.0, 0.40, 0.60, 0.0, 0.0);
+        }
+      }
+      if (hiLan.length > 0) {
+        uploadInstanceData(instLanternHiBatch, new Float32Array(hiLan), Math.floor(hiLan.length / 16));
+        drawInstBatch(instLanternHiBatch);
+      }
+      if (loLan.length > 0) {
+        uploadInstanceData(instLanternLoBatch, new Float32Array(loLan), Math.floor(loLan.length / 16));
+        drawInstBatch(instLanternLoBatch);
+      }
+
+      // 120 instanced volumetric dust motes (high-tessellation spheres)
+      const moteArr = new Float32Array(motes.length * 16);
+      for (let i = 0; i < motes.length; i++) {
+        const m = motes[i];
+        const my = 0.85 + ((m.y + simTime * m.spd) % 7.6);
+        const mx = m.x + Math.sin(simTime * 0.6 + m.ph) * 0.35;
+        const o = i * 16;
+        moteArr[o] = mx; moteArr[o+1] = my; moteArr[o+2] = m.z; moteArr[o+3] = simTime;
+        moteArr[o+4] = m.sz; moteArr[o+5] = m.sz; moteArr[o+6] = m.sz; moteArr[o+7] = 1.0;
+        moteArr[o+8] = 0.98; moteArr[o+9] = 0.90; moteArr[o+10] = 0.72; moteArr[o+11] = 1.0;
+        moteArr[o+12] = 0.20; moteArr[o+13] = 0.0; moteArr[o+14] = 1.35; moteArr[o+15] = 0.0;
+      }
+      uploadInstanceData(instMoteBatch, moteArr, motes.length);
+      drawInstBatch(instMoteBatch);
+
+      // Instanced collectibles + diegetic beacons + burst particles in ONE draw call
+      const shardArr = [];
+      for (let i = 0; i < collectibles.length; i++) {
+        const c = collectibles[i];
+        if (c.picked) continue;
+        const cy = c.y + Math.sin(simTime * 2.8 + c.phase) * 0.26;
+        shardArr.push(c.x, cy, c.z, simTime * 1.9 + c.phase, 0.98, 0.98, 0.98, 1.0, PAL.collectible[0], PAL.collectible[1], PAL.collectible[2], 1.0, 0.16, 0.10, 1.30, 0.0);
+        shardArr.push(c.x, cy + 1.15, c.z, -simTime * 1.4, 0.34, 0.56, 0.34, 1.0, PAL.collectible[0], PAL.collectible[1], PAL.collectible[2], 1.0, 0.18, 0.10, 1.15, 0.0);
+      }
+      for (let i = 0; i < burstParticles.length; i++) {
+        const bp = burstParticles[i];
+        const s = Math.max(0.08, bp.life * 0.45);
+        shardArr.push(bp.x, bp.y, bp.z, simTime * 4.0, s, s, s, 1.0, PAL.collectible[0], PAL.collectible[1], PAL.collectible[2], 1.0, 0.15, 0.1, 1.4, 0.0);
+      }
+      if (shardArr.length > 0) {
+        uploadInstanceData(instBurstBatch, new Float32Array(shardArr), Math.floor(shardArr.length / 16));
+        drawInstBatch(instBurstBatch);
+      }
+    }
+
+    const submitMs = performance.now() - t0;
+    telemetryHist.drawCalls = draws;
+    telemetryHist.instancedDrawCalls = instDraws;
+    telemetryHist.triangleCount = tris;
+    telemetryHist.lastSubmitMs = submitMs;
+    telemetryHist.lastFrameMs = submitMs;
+    telemetryHist.submitMsList.push(submitMs);
+    if (telemetryHist.submitMsList.length > 240) telemetryHist.submitMsList.shift();
+
+    // Update HUD readouts
+    const elT = document.getElementById("hud-tris");
+    const elD = document.getElementById("hud-draws");
+    const elS = document.getElementById("hud-subms");
+    const elC = document.getElementById("hud-shards");
+    if (elT) elT.textContent = "TRIS: " + tris.toLocaleString();
+    if (elD) elD.textContent = "DRAWS: " + draws + (instDraws > 0 ? " (INST:" + instDraws + ")" : "");
+    if (elS) elS.textContent = "SUB: " + submitMs.toFixed(2) + "ms";
+    if (elC) elC.textContent = "SHARDS: " + avatar.collectedCount + "/" + collectibles.length;
+    return submitMs;
+  }
+
+  function stepSimulation(dt, inp, doRender = true) {
+    const safeDt = Math.max(0.001, Math.min(0.05, Number.isFinite(dt) ? dt : 0.0166667));
+    const input = inp || {};
+    if (avatar.hitstopTimer > 0) {
+      avatar.hitstopTimer = Math.max(0, avatar.hitstopTimer - safeDt);
+    } else {
+      simTime += safeDt;
+    }
+
+    const physGuarded = AX.physics_bounds_stability >= 0.65;
+    let mx = input.moveX !== undefined ? input.moveX : 0;
+    let mz = input.moveZ !== undefined ? input.moveZ : 0;
+    const rawInvalid = !Number.isFinite(mx) || !Number.isFinite(mz) || Math.abs(mx) > 50 || Math.abs(mz) > 50;
+
+    if (physGuarded) {
+      mx = Number.isFinite(mx) ? Math.max(-1.0, Math.min(1.0, mx)) : 0.0;
+      mz = Number.isFinite(mz) ? Math.max(-1.0, Math.min(1.0, mz)) : 0.0;
+    } else if (rawInvalid) {
+      avatar.nanEvents += 1;
+    }
+
+    if (input.dash && avatar.dashTimer <= 0) {
+      avatar.dashTimer = 0.28;
+      if (AX.camera_damping_cinematography >= 0.5) cam.targetFovDeg = 54.0;
+      spawnBurst(avatar.x, avatar.y, avatar.z, 8);
+    }
+    if (avatar.dashTimer > 0) {
+      avatar.dashTimer = Math.max(0, avatar.dashTimer - safeDt);
+      if (avatar.dashTimer <= 0) cam.targetFovDeg = 46.0;
+    }
+    cam.fovDeg += (cam.targetFovDeg - cam.fovDeg) * Math.min(1.0, safeDt * 10.0);
+
+    const speed = (avatar.dashTimer > 0 ? 11.0 : 5.4);
+    const prevX = avatar.x, prevZ = avatar.z;
+    avatar.x += mx * speed * safeDt;
+    avatar.z += mz * speed * safeDt;
+
+    const rNow = Math.hypot(avatar.x, avatar.z);
+    if (!Number.isFinite(rNow)) {
+      avatar.nanEvents += 1;
+      if (physGuarded) { avatar.x = 0; avatar.z = 7.2; }
+    } else if (rNow > 12.8) {
+      if (physGuarded) {
+        avatar.x = (avatar.x / rNow) * 12.8;
+        avatar.z = (avatar.z / rNow) * 12.8;
+      } else {
+        avatar.oobEscapes += 1;
+      }
+    }
+
+    if (Number.isFinite(avatar.x) && Number.isFinite(avatar.z)) {
+      avatar.distanceTraveled += Math.hypot(avatar.x - prevX, avatar.z - prevZ);
+    }
+
+    // Collectibles pickup check
+    for (let i = 0; i < collectibles.length; i++) {
+      const c = collectibles[i];
+      if (!c.picked && Math.hypot(avatar.x - c.x, avatar.z - c.z) < 1.55) {
+        c.picked = true;
+        avatar.collectedCount += 1;
+        if (AX.hitstop_particle_juice >= 0.5) avatar.hitstopTimer = 0.03;
+        spawnBurst(c.x, c.y, c.z, 12);
+      }
+    }
+
+    // Energy-gate floor switch trigger
+    for (let i = 0; i < gates.length; i++) {
+      const g = gates[i];
+      if (!g.open && (input.interact || Math.hypot(avatar.x - g.padX, avatar.z - g.padZ) < 1.75)) {
+        g.open = true;
+        avatar.gatesToggled += 1;
+        spawnBurst(g.x, 2.2, g.z, 10);
+      }
+    }
+
+    // Update burst particles
+    for (let i = burstParticles.length - 1; i >= 0; i--) {
+      const p = burstParticles[i];
+      p.x += p.vx * safeDt;
+      p.y += p.vy * safeDt;
+      p.z += p.vz * safeDt;
+      p.vy -= 5.0 * safeDt;
+      p.life -= safeDt;
+      if (p.life <= 0) burstParticles.splice(i, 1);
+    }
+
+    if (input.orbitDeltaYaw || input.orbitDeltaPitch) {
+      applyCameraLimits(
+        cam.yaw + (input.orbitDeltaYaw || 0),
+        cam.pitch + (input.orbitDeltaPitch || 0),
+        cam.dist,
+        null
+      );
+    }
+
+    const submitMs = doRender ? renderFrame() : telemetryHist.lastSubmitMs;
+    return {
+      frame_ms: submitMs,
+      submit_ms: submitMs,
+      draw_calls: telemetryHist.drawCalls,
+      instanced_draw_calls: telemetryHist.instancedDrawCalls,
+      triangle_count: telemetryHist.triangleCount,
+      matrix_finite: cam.matrixFinite,
+      avatar_x: avatar.x,
+      avatar_z: avatar.z,
+      oob_escapes: avatar.oobEscapes,
+      nan_events: avatar.nanEvents,
+      collected_count: avatar.collectedCount,
+      gates_toggled: avatar.gatesToggled,
+      active_particles: burstParticles.length,
+      fov_deg: cam.fovDeg
+    };
+  }
+
+  function parseRgbaStr(str) {
+    const m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    return m ? [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)] : [248, 250, 252];
+  }
+  function relLuma(rgb) {
+    const lin = rgb.map((c) => {
+      const s = c / 255.0;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  }
+  function contrastRatio(a, b) {
+    const la = relLuma(a), lb = relLuma(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+  function rectOverlapArea(r1, r2) {
+    const ox = Math.max(0, Math.min(r1.right, r2.right) - Math.max(r1.left, r2.left));
+    const oy = Math.max(0, Math.min(r1.bottom, r2.bottom) - Math.max(r1.top, r2.top));
+    return ox * oy;
+  }
+
+  function getHudMetrics() {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const hdr = document.getElementById("hud-header");
+    const ftr = document.getElementById("hud-footer");
+    const clt = document.getElementById("hud-clutter-box");
+    const hR = hdr.getBoundingClientRect();
+    const fR = ftr.getBoundingClientRect();
+    const els = [hR, fR];
+    if (clt) els.push(clt.getBoundingClientRect());
+
+    let maxRight = 0, totalArea = 0, overlapArea = 0;
+    for (let i = 0; i < els.length; i++) {
+      maxRight = Math.max(maxRight, els[i].right);
+      totalArea += els[i].width * els[i].height;
+      for (let j = i + 1; j < els.length; j++) {
+        overlapArea += rectOverlapArea(els[i], els[j]);
+      }
+    }
+    const overflowPx = Math.max(0, maxRight - vw, document.documentElement.scrollWidth - vw);
+    const covFrac = Math.min(1.0, totalArea / Math.max(1, vw * vh));
+
+    // Center 36% framing window occlusion check
+    const cRect = { left: vw * 0.32, right: vw * 0.68, top: vh * 0.32, bottom: vh * 0.68 };
+    let cOcc = 0;
+    for (const r of els) cOcc += rectOverlapArea(r, cRect);
+    const cOccFrac = cOcc / Math.max(1, (cRect.right - cRect.left) * (cRect.bottom - cRect.top));
+
+    const cs = getComputedStyle(hdr);
+    const fgRgb = parseRgbaStr(cs.color);
+    const bgRgb = parseRgbaStr(cs.backgroundColor);
+
+    return {
+      viewport_w: vw,
+      viewport_h: vh,
+      header_rect: { left: hR.left, top: hR.top, width: hR.width, height: hR.height },
+      footer_rect: { left: fR.left, top: fR.top, width: fR.width, height: fR.height },
+      horizontal_overflow_px: overflowPx,
+      hud_overlap_area_px: overlapArea,
+      hud_viewport_coverage_frac: covFrac,
+      center_occlusion_frac: cOccFrac,
+      hud_fg_rgb: fgRgb,
+      hud_bg_rgb: bgRgb,
+      effective_min_wcag_contrast: contrastRatio(fgRgb, bgRgb)
+    };
+  }
+
+  function getTelemetry() {
+    const sortedMs = telemetryHist.submitMsList.slice().sort((a, b) => a - b);
+    const meanMs = sortedMs.length ? (sortedMs.reduce((a, b) => a + b, 0) / sortedMs.length) : telemetryHist.lastSubmitMs;
+    const p95Ms = sortedMs.length ? sortedMs[Math.min(sortedMs.length - 1, Math.floor(sortedMs.length * 0.95))] : telemetryHist.lastSubmitMs;
+    return {
+      milestone_id: CONFIG.milestone_id,
+      arm_id: CONFIG.arm_id,
+      generation: CONFIG.generation,
+      epoch_index: CONFIG.epoch_index,
+      genome_sha256: CONFIG.genome_sha256,
+      axes: AX,
+      camera_state: {
+        pos: cam.pos,
+        yaw: cam.yaw,
+        pitch: cam.pitch,
+        distance: cam.dist,
+        fov_deg: cam.fovDeg,
+        ground_clipped: cam.groundClipped,
+        near_clipped: cam.nearClipped,
+        matrix_finite: cam.matrixFinite
+      },
+      hud_metrics: getHudMetrics(),
+      palette_srgb: {
+        collectible_rgb: PAL.collectibleRgb255,
+        hazard_rgb: PAL.hazardRgb255,
+        ground_rgb: PAL.groundRgb255,
+        shape_coded: PAL.shapeCoded,
+        cvd_safe_enabled: cvdSafe
+      },
+      render_stats: {
+        triangle_count: telemetryHist.triangleCount,
+        draw_calls: telemetryHist.drawCalls,
+        instanced_draw_calls: telemetryHist.instancedDrawCalls,
+        lod_active: useLodHigh,
+        submit_ms_mean: meanMs,
+        submit_ms_p95: p95Ms,
+        seed: currentSeed,
+        seed_switcher_enabled: AX.procedural_seed_replayability >= 0.5,
+        layout_hash: telemetryHist.layoutHash
+      },
+      gameplay: {
+        collectibles_total: collectibles.length,
+        collected_count: avatar.collectedCount,
+        gates_total: gates.length,
+        gates_toggled: avatar.gatesToggled,
+        hazard_sweeps_active: AX.energy_gate_hazard_depth >= 0.45 ? 2 : 0,
+        diegetic_beacons_count: (AX.diegetic_beacon_clarity >= 0.5 ? collectibles.length : 0),
+        distance_traveled: avatar.distanceTraveled,
+        particles_spawned: avatar.particlesSpawned,
+        oob_escapes: avatar.oobEscapes,
+        nan_events: avatar.nanEvents
+      }
+    };
+  }
+
+  // Interactive mouse drag + controls + seed switcher buttons
+  let dragging = false, lastX = 0, lastY = 0;
+  canvas.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+  window.addEventListener("pointerup", () => { dragging = false; });
+  window.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    applyCameraLimits(cam.yaw - dx * 0.008, cam.pitch + dy * 0.006, cam.dist, null);
+    renderFrame();
+  });
+  canvas.addEventListener("wheel", (e) => {
+    applyCameraLimits(cam.yaw, cam.pitch, cam.dist + e.deltaY * 0.012, null);
+    renderFrame();
+  }, { passive: true });
+
+  document.querySelectorAll(".seed-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const s = parseInt(btn.getAttribute("data-seed") || "101", 10);
+      rebuildSeedScene(s);
+      renderFrame();
+    });
+  });
+
+  window.addEventListener("resize", () => { renderFrame(); });
+
+  const syncPixel = new Uint8Array(4);
+  // Expose verification & playtest automation API
+  window.__EVOL_API__ = {
+    resetScene(seedOpt) {
+      resetScene(seedOpt);
+      renderFrame();
+      return getTelemetry();
+    },
+    setSeed(seedVal) {
+      rebuildSeedScene(seedVal);
+      renderFrame();
+      return getTelemetry();
+    },
+    setVirtualState(tSec) {
+      simTime = Number.isFinite(tSec) ? tSec : 0.5;
+      cam.overrideActive = false;
+      applyCameraLimits(cam.yaw, cam.pitch, cam.dist, null);
+      renderFrame();
+      return getTelemetry();
+    },
+    setCameraOverride(ov) {
+      const cfg = ov || {};
+      cam.overrideActive = true;
+      const yw = cfg.yaw !== undefined ? cfg.yaw : cam.yaw;
+      const pt = cfg.pitch !== undefined ? cfg.pitch : cam.pitch;
+      const ds = cfg.dist !== undefined ? cfg.dist : cam.dist;
+      const yo = cfg.yOverride !== undefined ? cfg.yOverride : null;
+      applyCameraLimits(yw, pt, ds, yo);
+      renderFrame();
+      return getTelemetry();
+    },
+    setRenderScale(s) {
+      renderScale = Math.max(0.25, Math.min(1.0, Number(s) || 1.0));
+      renderFrame();
+    },
+    stepFrame(dt, input, doRender = true) {
+      return stepSimulation(dt, input, doRender);
+    },
+    flushGpu() {
+      gl.finish();
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, syncPixel);
+    },
+    captureCanvasDataUrl() {
+      gl.finish();
+      return canvas.toDataURL("image/png");
+    },
+    getTelemetry() {
+      return getTelemetry();
+    }
+  };
+
+  // Boot deterministic initial hero pose
+  resetScene(CONFIG.default_seed);
+  simTime = 0.85;
+  renderFrame();
+})();
+</script>
+</body>
+</html>

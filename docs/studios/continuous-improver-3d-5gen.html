@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Volume 42 - OpenCode v2.4.3 Continuous Auditor-Improver 3D Evolution Studio</title>
+<style>
+ :root {
+ --bg: #ffffff;
+ --ink: #111827;
+ --navy: #1e3a5f;
+ --muted: #4b5563;
+ --line: #d1d5db;
+ --soft: #f8fafc;
+ --reject: #991b1b;
+ }
+ * { box-sizing: border-box; }
+ body { margin: 0; background: var(--bg); color: var(--ink); font-family: Arial, Helvetica, sans-serif; line-height: 1.5; }
+ header { border-bottom: 2px solid var(--navy); padding: 20px 28px; background: var(--soft); }
+ header h1 { margin: 0 0 6px 0; font-family: Georgia, serif; color: var(--navy); font-size: 24px; }
+ header p { margin: 0; color: var(--muted); font-size: 13px; }
+ main { max-width: 1260px; margin: 0 auto; padding: 20px 28px 40px 28px; }
+ h2 { font-family: Georgia, serif; color: var(--navy); border-bottom: 1px solid var(--navy); padding-bottom: 4px; margin-top: 28px; font-size: 18px; }
+ .kpiRow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 20px 0; }
+ .kpi { border: 1px solid var(--line); border-top: 3px solid var(--navy); padding: 12px 14px; background: #fff; }
+ .kpi .v { font-family: monospace; font-size: 21px; font-weight: 700; color: var(--navy); }
+ .kpi .k { font-size: 12px; color: var(--muted); margin-top: 2px; }
+ .filmstrip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 14px 0; }
+ .card { border: 1px solid var(--line); padding: 10px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
+ .card.rejected { border-color: var(--reject); background: #fef2f2; }
+ .card img { width: 100%; height: auto; border: 1px solid var(--line); display: block; }
+ .card h3 { margin: 0; font-size: 13px; color: var(--navy); }
+ .card.rejected h3 { color: var(--reject); }
+ .card .meta { font-family: monospace; font-size: 11px; color: var(--muted); }
+ .card .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+ .btn { display: inline-block; padding: 5px 9px; font-size: 11px; font-weight: 700; text-decoration: none; border: 1px solid var(--navy); color: var(--navy); background: #fff; cursor: pointer; }
+ .btn.primary { background: var(--navy); color: #fff; }
+ .diffBox { border: 1px solid var(--line); padding: 14px; background: var(--soft); margin-top: 14px; }
+ .diffControls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; font-size: 12px; }
+ .diffGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+ .diffGrid img { width: 100%; border: 1px solid var(--line); display: block; }
+ .chartGrid { display: grid; grid-template-columns: 1fr; gap: 18px; margin: 14px 0; }
+ .chartWrap { border: 1px solid var(--line); padding: 12px; background: #fff; }
+ .chartWrap svg { width: 100%; height: auto; display: block; }
+ table { width: 100%; border-collapse: collapse; margin: 10px 0 18px 0; font-size: 12px; }
+ th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+ th { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); color: var(--navy); font-weight: 700; }
+ td.num, th.num { text-align: right; font-family: monospace; }
+ code { font-family: monospace; background: #f1f5f9; padding: 1px 4px; font-size: 11px; }
+ .extraGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+ .extraGrid img { width: 100%; border: 1px solid var(--line); display: block; }
+</style>
+</head>
+<body>
+<header>
+ <h1>Volume 42: OpenCode v2.4.3 Continuous Auditor-Improver Harness - 3D Evolution Studio</h1>
+ <p>100% Offline Zero-CDN Interactive Inspector | Real Headless Playwright WebGL2 Captures | SQLite WAL N-Tier Genome | Fail-Closed Rollback Guard</p>
+</header>
+<main>
+ <div class="kpiRow">
+ <div class="kpi"><div class="v">40.5 -&gt; 97.6</div><div class="k">12D Composite Progression (Gen 0 to Gen 4, measured live)</div></div>
+ <div class="kpi"><div class="v">+53.1 [+28.7, +76.5]</div><div class="k">Paired 5,000-Bootstrap 95% CI (Gen 4 minus Gen 0)</div></div>
+ <div class="kpi"><div class="v">186 -&gt; 8852</div><div class="k">Real WebGL2 Triangles &amp; 0 -&gt; 5 PBR Channels</div></div>
+ <div class="kpi"><div class="v">100% Rollback + WAL</div><div class="k">Gen 3b Rejected | Crash Resumed | Cloud $0.0068</div></div>
+ </div>
+
+ <h2>1. 5-Generation Playable WebGL2 Filmstrip &amp; Rejected Candidate Proof</h2>
+ <div id="filmstrip" class="filmstrip"></div>
+
+ <h2>2. Interactive Side-by-Side Generation Diff Inspector</h2>
+ <div class="diffBox">
+ <div class="diffControls">
+ <label>Left Baseline: <select id="selLeft"></select></label>
+ <label>Right Target: <select id="selRight"></select></label>
+ <span id="diffSummary" style="font-family:monospace;font-weight:700;color:#1e3a5f;"></span>
+ </div>
+ <div class="diffGrid">
+ <div><img id="imgLeft" alt="Left generation"/><div id="capLeft" style="font-size:12px;margin-top:4px;font-family:monospace;"></div></div>
+ <div><img id="imgRight" alt="Right generation"/><div id="capRight" style="font-size:12px;margin-top:4px;font-family:monospace;"></div></div>
+ </div>
+ <table id="diffTable">
+ <thead><tr><th>Dim</th><th>Artifact Node</th><th class="num">Left Score</th><th class="num">Right Score</th><th class="num">Delta</th></tr></thead>
+ <tbody></tbody>
+ </table>
+ </div>
+
+ <h2>3. Gen 4 High-Craft Closeup PBR &amp; Action Dash Captures</h2>
+ <div class="extraGrid">
+ <div><img src="captures/gen4_closeup.png" alt="Gen 4 PBR Closeup"/><div style="font-size:12px;margin-top:4px;"><b>Gen 4 Closeup:</b> Offscreen canvas carved stonework, brushed alloy, Sobel normal bump, GGX specular, and Fresnel rim.</div></div>
+ <div><img src="captures/gen4_action.png" alt="Gen 4 Action Dash"/><div style="font-size:12px;margin-top:4px;"><b>Gen 4 Action:</b> Mid-dash kinetic burst, 3D GPU particle trails, orbital shards, and WCAG &gt;= 8:1 editorial HUD.</div></div>
+ </div>
+
+ <h2>4. Quantitative 12D Progression &amp; Live Cloud Calibration Charts</h2>
+ <div class="chartGrid">
+ <div class="chartWrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 265" width="680" height="265">
+<rect x="0" y="0" width="680" height="265" fill="#ffffff"/>
+<text x="56" y="16" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="11.0" font-weight="700" fill="#1e3a5f">5-Generation Composite 12D Critic Trajectory &amp; Gen 3b Fail-Closed Rollback (measured live)</text>
+<line x1="56" y1="223.0" x2="652" y2="223.0" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="48" y="226.0" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.5" fill="#4b5563">0</text>
+<line x1="56" y1="185.6" x2="652" y2="185.6" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="48" y="188.6" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.5" fill="#4b5563">20</text>
+<line x1="56" y1="148.2" x2="652" y2="148.2" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="48" y="151.2" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.5" fill="#4b5563">40</text>
+<line x1="56" y1="110.8" x2="652" y2="110.8" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="48" y="113.8" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.5" fill="#4b5563">60</text>
+<line x1="56" y1="73.4" x2="652" y2="73.4" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="48" y="76.4" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.5" fill="#4b5563">80</text>
+<line x1="56" y1="36.0" x2="652" y2="36.0" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="48" y="39.0" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.5" fill="#4b5563">100</text>
+<line x1="56" y1="65.9" x2="652" y2="65.9" stroke="#1e3a5f" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="652" y="62.9" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.5" fill="#1e3a5f">Composite Floor (84.0)</text>
+<line x1="56" y1="36" x2="56" y2="223" stroke="#111827" stroke-width="1"/>
+<line x1="56" y1="223" x2="652" y2="223" stroke="#111827" stroke-width="1"/>
+<polyline fill="none" stroke="#1e3a5f" stroke-width="2.2" points="56.0,147.4 205.0,100.6 354.0,73.8 503.0,47.9 652.0,40.4"/>
+<line x1="56.0" y1="182.6" x2="56.0" y2="94.4" stroke="#374151" stroke-width="1"/>
+<line x1="53.0" y1="182.6" x2="59.0" y2="182.6" stroke="#374151" stroke-width="1"/>
+<line x1="53.0" y1="94.4" x2="59.0" y2="94.4" stroke="#374151" stroke-width="1"/>
+<circle cx="56.0" cy="147.4" r="4.2" fill="#1e3a5f" stroke="#ffffff" stroke-width="1"/>
+<text x="56.0" y="138.4" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#111827">40.5</text>
+<text x="56.0" y="239" text-anchor="middle" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.5" fill="#374151">Gen 0</text>
+<line x1="205.0" y1="132.6" x2="205.0" y2="61.3" stroke="#374151" stroke-width="1"/>
+<line x1="202.0" y1="132.6" x2="208.0" y2="132.6" stroke="#374151" stroke-width="1"/>
+<line x1="202.0" y1="61.3" x2="208.0" y2="61.3" stroke="#374151" stroke-width="1"/>
+<circle cx="205.0" cy="100.6" r="4.2" fill="#1e3a5f" stroke="#ffffff" stroke-width="1"/>
+<text x="205.0" y="91.6" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#111827">65.5</text>
+<text x="205.0" y="239" text-anchor="middle" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.5" fill="#374151">Gen 1</text>
+<line x1="354.0" y1="105.5" x2="354.0" y2="47.3" stroke="#374151" stroke-width="1"/>
+<line x1="351.0" y1="105.5" x2="357.0" y2="105.5" stroke="#374151" stroke-width="1"/>
+<line x1="351.0" y1="47.3" x2="357.0" y2="47.3" stroke="#374151" stroke-width="1"/>
+<circle cx="354.0" cy="73.8" r="4.2" fill="#1e3a5f" stroke="#ffffff" stroke-width="1"/>
+<text x="354.0" y="64.8" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#111827">79.8</text>
+<text x="354.0" y="239" text-anchor="middle" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.5" fill="#374151">Gen 2</text>
+<line x1="503.0" y1="64.8" x2="503.0" y2="37.3" stroke="#374151" stroke-width="1"/>
+<line x1="500.0" y1="64.8" x2="506.0" y2="64.8" stroke="#374151" stroke-width="1"/>
+<line x1="500.0" y1="37.3" x2="506.0" y2="37.3" stroke="#374151" stroke-width="1"/>
+<circle cx="503.0" cy="47.9" r="4.2" fill="#1e3a5f" stroke="#ffffff" stroke-width="1"/>
+<text x="503.0" y="38.9" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#111827">93.7</text>
+<text x="503.0" y="239" text-anchor="middle" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.5" fill="#374151">Gen 3</text>
+<line x1="652.0" y1="46.5" x2="652.0" y2="36.0" stroke="#374151" stroke-width="1"/>
+<line x1="649.0" y1="46.5" x2="655.0" y2="46.5" stroke="#374151" stroke-width="1"/>
+<line x1="649.0" y1="36.0" x2="655.0" y2="36.0" stroke="#374151" stroke-width="1"/>
+<circle cx="652.0" cy="40.4" r="4.2" fill="#1e3a5f" stroke="#ffffff" stroke-width="1"/>
+<text x="652.0" y="31.4" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#111827">97.6</text>
+<text x="652.0" y="239" text-anchor="middle" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.5" fill="#374151">Gen 4</text>
+<line x1="503.0" y1="47.9" x2="577.5" y2="153.2" stroke="#991b1b" stroke-width="1.5" stroke-dasharray="3 3"/>
+<circle cx="577.5" cy="153.2" r="4.2" fill="#991b1b" stroke="#ffffff" stroke-width="1"/>
+<text x="577.5" y="169.2" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#991b1b">Gen 3b Rejected (37.3) -&gt; Rollback</text>
+</svg></div>
+ <div class="chartWrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 382" width="680" height="382">
+<rect x="0" y="0" width="680" height="382" fill="#ffffff"/>
+<text x="8" y="16" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="11.0" font-weight="700" fill="#1e3a5f">12-Dimensional Quantitative Critic: Gen 0 Baseline vs Gen 4 Final (0-100, measured live)</text>
+<rect x="215" y="23" width="8" height="8" fill="#1e3a5f"/>
+<text x="227" y="31" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.2" fill="#374151">Gen 4 Promoted Final</text>
+<rect x="380" y="23" width="8" height="8" fill="#94a3b8"/>
+<text x="392" y="31" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.2" fill="#374151">Gen 0 Raw Low-Poly</text>
+<line x1="215.0" y1="42" x2="215.0" y2="354" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="215.0" y="366" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#4b5563">0</text>
+<line x1="296.8" y1="42" x2="296.8" y2="354" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="296.8" y="366" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#4b5563">20</text>
+<line x1="378.6" y1="42" x2="378.6" y2="354" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="378.6" y="366" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#4b5563">40</text>
+<line x1="460.4" y1="42" x2="460.4" y2="354" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="460.4" y="366" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#4b5563">60</text>
+<line x1="542.2" y1="42" x2="542.2" y2="354" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="542.2" y="366" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#4b5563">80</text>
+<line x1="624.0" y1="42" x2="624.0" y2="354" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="624.0" y="366" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#4b5563">100</text>
+<line x1="517.7" y1="42" x2="517.7" y2="354" stroke="#1e3a5f" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="207" y="58" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.2" fill="#111827">D1: Triangle &amp; Silhouette Density</text>
+<rect x="215" y="45" width="409.0" height="8" fill="#1e3a5f"/>
+<rect x="215" y="55" width="93.3" height="8" fill="#94a3b8"/>
+<line x1="619.1" y1="49.0" x2="624.0" y2="49.0" stroke="#111827" stroke-width="1"/>
+<text x="628.0" y="52" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" font-weight="700" fill="#1e3a5f">100.0</text>
+<text x="207" y="84" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.2" fill="#111827">D2: Surface Texture Entropy &amp; PBR Coverage</text>
+<rect x="215" y="71" width="395.9" height="8" fill="#1e3a5f"/>
+<rect x="215" y="81" width="53.6" height="8" fill="#94a3b8"/>
+<line x1="605.5" y1="75.0" x2="616.2" y2="75.0" stroke="#111827" stroke-width="1"/>
+<text x="614.9" y="78" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" font-weight="700" fill="#1e3a5f">96.8</text>
+<text x="207" y="110" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.2" fill="#111827">D3: Specular/Fresnel Depth &amp; Dynamic Range</text>
+<rect x="215" y="97" width="409.0" height="8" fill="#1e3a5f"/>
+<rect x="215" y="107" width="0.0" height="8" fill="#94a3b8"/>
+<line x1="619.1" y1="101.0" x2="624.0" y2="101.0" stroke="#111827" stroke-width="1"/>
+<text x="628.0" y="104" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" font-weight="700" fill="#1e3a5f">100.0</text>
+<text x="207" y="136" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.2" fill="#111827">D4: Shadow &amp; Ground Anchoring</text>
+<rect x="215" y="123" width="409.0" height="8" fill="#1e3a5f"/>
+<rect x="215" y="133" width="156.3" height="8" fill="#94a3b8"/>
+<line x1="619.1" y1="127.0" x2="624.0" y2="127.0" stroke="#111827" stroke-width="1"/>
+<text x="628.0" y="130" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" font-weight="700" fill="#1e3a5f">100.0</text>
+<text x="207" y="162" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.2" fill="#111827">D5: Atmospheric Depth &amp; Horizon Separation</text>
+<rect x="215" y="149" width="351.8" height="8" fill="#1e3a5f"/>
+<rect x="215" y="159" width="55.8" height="8" fill="#94a3b8"/>
+<line x1="559.9" y1="153.0" x2="573.7" y2="153.0" stroke="#111827" stroke-width="1"/>
+<text x="570.8" y="156" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" font-weight="700" fill="#1e3a5f">86.0</text>
+<text x="207" y="188" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.2" fill="#111827">D6: Color Restraint &amp; Zero Neon Slop</text>
+<rect x="215" y="175" width="409.0" height="8" fill="#1e3a5f"/>
+<rect x="215" y="185" width="409.0" height="8" fill="#94a3b8"/>
+<line x1="619.1" y1="179.0" x2="624.0" y2="179.0" stroke="#111827" stroke-width="1"/>
+<text x="628.0" y="182" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" font-weight="700" fill="#1e3a5f">100.0</text>
+<text x="207" y="214" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.2" fill="#111827">D7: Framing &amp; Zero Clipping</text>
+<rect x="215" y="201" width="357.1" height="8" fill="#1e3a5f"/>
+<rect x="215" y="211" width="409.0" height="8" fill="#94a3b8"/>
+<line x1="565.3" y1="205.0" x2="578.8" y2="205.0" stroke="#111827" stroke-width="1"/>
+<text x="576.1" y="208" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" font-weight="700" fill="#1e3a5f">87.3</text>
+<text x="207" y="240" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.2" fill="#111827">D8: HUD Typography &amp; WCAG Contrast</text>
+<rect x="215" y="227" width="409.0" height="8" fill="#1e3a5f"/>
+<rect x="215" y="237" width="182.7" height="8" fill="#94a3b8"/>
+<line x1="619.1" y1="231.0" x2="624.0" y2="231.0" stroke="#111827" stroke-width="1"/>
+<text x="628.0" y="234" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" font-weight="700" fill="#1e3a5f">100.0</text>
+<text x="207" y="266" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.2" fill="#111827">D9: Interactive Input Responsiveness</text>
+<rect x="215" y="253" width="409.0" height="8" fill="#1e3a5f"/>
+<rect x="215" y="263" width="0.0" height="8" fill="#94a3b8"/>
+<line x1="619.1" y1="257.0" x2="624.0" y2="257.0" stroke="#111827" stroke-width="1"/>
+<text x="628.0" y="260" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" font-weight="700" fill="#1e3a5f">100.0</text>
+<text x="207" y="292" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.2" fill="#111827">D10: Frame-Time Budget (ms/frame)</text>
+<rect x="215" y="279" width="409.0" height="8" fill="#1e3a5f"/>
+<rect x="215" y="289" width="409.0" height="8" fill="#94a3b8"/>
+<line x1="619.1" y1="283.0" x2="624.0" y2="283.0" stroke="#111827" stroke-width="1"/>
+<text x="628.0" y="286" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" font-weight="700" fill="#1e3a5f">100.0</text>
+<text x="207" y="318" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.2" fill="#111827">D11: Runtime Integrity (0 Errors, 0 CDN)</text>
+<rect x="215" y="305" width="409.0" height="8" fill="#1e3a5f"/>
+<rect x="215" y="315" width="409.0" height="8" fill="#94a3b8"/>
+<line x1="619.1" y1="309.0" x2="624.0" y2="309.0" stroke="#111827" stroke-width="1"/>
+<text x="628.0" y="312" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" font-weight="700" fill="#1e3a5f">100.0</text>
+<text x="207" y="344" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.2" fill="#111827">D12: Idea-Backlog Coverage &amp; Polish</text>
+<rect x="215" y="331" width="409.0" height="8" fill="#1e3a5f"/>
+<rect x="215" y="341" width="0.0" height="8" fill="#94a3b8"/>
+<line x1="619.1" y1="335.0" x2="624.0" y2="335.0" stroke="#111827" stroke-width="1"/>
+<text x="628.0" y="338" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" font-weight="700" fill="#1e3a5f">100.0</text>
+</svg></div>
+ <div class="chartWrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 172" width="680" height="172">
+<rect x="0" y="0" width="680" height="172" fill="#ffffff"/>
+<text x="8" y="16" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="11.0" font-weight="700" fill="#1e3a5f">Live Cloudflare Calibration: Bare vs OpenCode-Fork Guided (0-100, measured live)</text>
+<rect x="215" y="23" width="8" height="8" fill="#1e3a5f"/>
+<text x="227" y="31" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.2" fill="#374151">OpenCode-Fork Guided</text>
+<rect x="380" y="23" width="8" height="8" fill="#94a3b8"/>
+<text x="392" y="31" font-family="'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif" font-size="8.2" fill="#374151">Bare Single-Shot</text>
+<line x1="215.0" y1="42" x2="215.0" y2="144" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="215.0" y="156" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#4b5563">0</text>
+<line x1="296.8" y1="42" x2="296.8" y2="144" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="296.8" y="156" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#4b5563">20</text>
+<line x1="378.6" y1="42" x2="378.6" y2="144" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="378.6" y="156" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#4b5563">40</text>
+<line x1="460.4" y1="42" x2="460.4" y2="144" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="460.4" y="156" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#4b5563">60</text>
+<line x1="542.2" y1="42" x2="542.2" y2="144" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="542.2" y="156" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#4b5563">80</text>
+<line x1="624.0" y1="42" x2="624.0" y2="144" stroke="#e5e7eb" stroke-width="0.6"/>
+<text x="624.0" y="156" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#4b5563">100</text>
+<text x="207" y="59" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#111827">deepseek-v4.1-flash-1214</text>
+<rect x="215" y="45" width="357.9" height="10" fill="#1e3a5f"/>
+<rect x="215" y="57" width="178.9" height="10" fill="#94a3b8"/>
+<text x="576.9" y="54" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" font-weight="700" fill="#1e3a5f">87.5</text>
+<text x="397.9" y="66" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#4b5563">43.8</text>
+<text x="207" y="93" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#111827">inkling-2-small</text>
+<rect x="215" y="79" width="383.4" height="10" fill="#1e3a5f"/>
+<rect x="215" y="91" width="255.6" height="10" fill="#94a3b8"/>
+<text x="602.4" y="88" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" font-weight="700" fill="#1e3a5f">93.8</text>
+<text x="474.6" y="100" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#4b5563">62.5</text>
+<text x="207" y="127" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#111827">gemma-4-26b-a4b-it</text>
+<rect x="215" y="113" width="409.0" height="10" fill="#1e3a5f"/>
+<rect x="215" y="125" width="127.8" height="10" fill="#94a3b8"/>
+<text x="628.0" y="122" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" font-weight="700" fill="#1e3a5f">100.0</text>
+<text x="346.8" y="134" font-family="'DejaVu Sans Mono', 'Liberation Mono', Consolas, monospace" font-size="8.2" fill="#4b5563">31.2</text>
+</svg></div>
+ </div>
+
+ <h2>5. Fail-Closed Rejection Ledger &amp; WAL Crash Recovery Receipts</h2>
+ <table>
+ <thead><tr><th>Rejection ID</th><th>Candidate</th><th>Rolled Back To</th><th class="num">Composite Delta</th><th>Failed Invariants &amp; Critical Dims</th><th>Receipt SHA-256</th></tr></thead>
+ <tbody><tr><td><code>REJ-gen3b_bad_neon_flat_regression</code></td><td><code>gen3b_bad_neon_flat_regression</code></td><td><code>gen3</code></td><td class='num'>-56.34</td><td>D1:-80.52, D2:-87.67, D3:-63.57, D6:-100.00, D8:-56.43, D9:-86.25, neon_slop_invariant_violation, wcag_contrast_regression</td><td><code>dee903c69d6dcce1...</code></td></tr></tbody>
+ </table>
+ <p style="font-size:12px;color:#4b5563;">
+ <b>SQLite WAL Crash Recovery Proof:</b> Resumed checkpoint <code>CKPT-002</code>
+ at active generation <code>gen2</code>
+ (journal_mode=<code>wal</code>).
+ <b>Anti-Premature-Stop Proof:</b> Blocked exit at Gen 0 (<code>BLOCK_PREMATURE_STOP</code>,
+ 8 nodes below floor);
+ allowed exit only at Gen 4 (<code>ALLOW_STOP</code>, composite 97.64).
+ </p>
+
+ <h2>6. Live 6-Call Cloudflare Creative Critique Calibration (measured live)</h2>
+ <table>
+ <thead><tr><th>Model</th><th>Condition</th><th class="num">Total</th><th class="num">Diagnosis</th><th class="num">Specificity</th><th class="num">Anti-Regr</th><th class="num">Stop Gate</th><th class="num">Spend</th></tr></thead>
+ <tbody><tr><td><code>deepseek-v4.1-flash-1214</code></td><td>bare_single_shot</td><td class='num'>43.8</td><td class='num'>18.8</td><td class='num'>18.8</td><td class='num'>0.0</td><td class='num'>6.2</td><td class='num'>$0.00050</td></tr><tr><td><code>deepseek-v4.1-flash-1214</code></td><td>opencode_graph_critic_guided</td><td class='num'>87.5</td><td class='num'>25.0</td><td class='num'>25.0</td><td class='num'>18.8</td><td class='num'>18.8</td><td class='num'>$0.00269</td></tr><tr><td><code>inkling-2-small</code></td><td>bare_single_shot</td><td class='num'>62.5</td><td class='num'>18.8</td><td class='num'>25.0</td><td class='num'>6.2</td><td class='num'>12.5</td><td class='num'>$0.00074</td></tr><tr><td><code>inkling-2-small</code></td><td>opencode_graph_critic_guided</td><td class='num'>93.8</td><td class='num'>25.0</td><td class='num'>25.0</td><td class='num'>25.0</td><td class='num'>18.8</td><td class='num'>$0.00230</td></tr><tr><td><code>gemma-4-26b-a4b-it</code></td><td>bare_single_shot</td><td class='num'>31.2</td><td class='num'>12.5</td><td class='num'>12.5</td><td class='num'>0.0</td><td class='num'>6.2</td><td class='num'>$0.00014</td></tr><tr><td><code>gemma-4-26b-a4b-it</code></td><td>opencode_graph_critic_guided</td><td class='num'>100.0</td><td class='num'>25.0</td><td class='num'>25.0</td><td class='num'>25.0</td><td class='num'>25.0</td><td class='num'>$0.00047</td></tr></tbody>
+ </table>
+
+ <h2>7. Live Stdio JSON-RPC 2.0 MCP Server (oc-improver-mcp) - 12 Universal Tools</h2>
+ <table>
+ <thead><tr><th class="num">#</th><th>Tool Name</th><th>Universal Persistent-Improver Responsibility</th></tr></thead>
+ <tbody><tr><td class='num'>1</td><td><code>graph_scan_nodes</code></td><td>Scan all 12 universal artifact_nodes, floor gaps, and idea_backlog counts from SQLite WAL.</td></tr><tr><td class='num'>2</td><td><code>critic_capture_and_score</code></td><td>Render an embodiment generation live in offline headless Playwright WebGL2 and compute 12D quantitative critic scores.</td></tr><tr><td class='num'>3</td><td><code>weakest_node_select</code></td><td>Select the highest-priority weakest artifact_node under the active NodeGrid selection_policy.</td></tr><tr><td class='num'>4</td><td><code>idea_ideator_propose</code></td><td>Insert a structured improvement idea targeting a weak artifact_node into SQLite idea_backlog.</td></tr><tr><td class='num'>5</td><td><code>mutation_apply_and_snapshot</code></td><td>Stage a candidate generation to active_embodiment.html with immutable SHA-256 snapshot receipts.</td></tr><tr><td class='num'>6</td><td><code>regression_guard_verify</code></td><td>Fail-closed regression verifier comparing candidate against parent; rolls back and logs permanent rejection_ledger entry on drop.</td></tr><tr><td class='num'>7</td><td><code>grid_ledger_promote</code></td><td>Advance the active NodeGrid cell through its verified lifecycle and optionally run Boundary Auto-Expansion.</td></tr><tr><td class='num'>8</td><td><code>rollback_to_snapshot</code></td><td>Restore active_embodiment.html atomically from a verified generation snapshot.</td></tr><tr><td class='num'>9</td><td><code>daemon_tick</code></td><td>Execute one persistent auditor-improver cycle and write a crash-safe SQLite WAL checkpoint.</td></tr><tr><td class='num'>10</td><td><code>daemon_resume_from_crash</code></td><td>Recover persistent daemon state deterministically from the latest SQLite WAL checkpoint.</td></tr><tr><td class='num'>11</td><td><code>stop_condition_audit</code></td><td>Fail-closed Anti-Premature-Stop Gate blocking session exit while any node is below floor or any idea is unpromoted.</td></tr><tr><td class='num'>12</td><td><code>export_evolution_timeline</code></td><td>Export full evolution timeline, 12D scores, paired bootstrap CIs, rejection ledger, and receipts.</td></tr></tbody>
+ </table>
+</main>
+<script>
+"use strict";
+(function () {
+ const GENS = [{"gen_id": "gen0", "title": "Gen 0: Raw Low-Poly Graybox Baseline", "status": "baseline", "composite": 40.45, "ci_low": 21.6, "ci_high": 68.77, "triangles": 186, "pbr_channels": [], "wcag": 1.49, "frame_ms": 0.1, "neon_frac": 0.0, "summary": "Initial flat-shaded low-poly arena baseline (~240 triangles, unlit/diffuse cubes, zero textures, minimal HUD).", "launch_href": "embodiments/target_3d_scene/gen0_raw_lowpoly.html", "img_src": "captures/gen0_hero.png", "scores": [{"band_high": 26.72, "band_low": 18.92, "created_utc": "2026-12-27T04:14:57Z", "details": {"articulated_parts": 5, "edge_density": 0.024, "triangle_count": 186}, "dimension_id": "D1", "gen_id": "gen0", "id": 1, "metric_provenance": "measured live", "node_id": "geometry_mesh_topology", "passed_floor": false, "score": 22.82}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:14:57Z", "details": {"median_frame_ms": 0.1, "median_raf_wall_ms": 16.7, "samples": 24}, "dimension_id": "D10", "gen_id": "gen0", "id": 10, "metric_provenance": "measured live", "node_id": "frame_timing_budget", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:14:57Z", "details": {"console_errors": 0, "external_requests": 0, "page_errors": 0, "webgl2_ok": true}, "dimension_id": "D11", "gen_id": "gen0", "id": 11, "metric_provenance": "measured live", "node_id": "runtime_integrity_sandbox", "passed_floor": true, "score": 100.0}, {"band_high": 4.7, "band_low": 0.0, "created_utc": "2026-12-27T04:14:57Z", "details": {"has_audio_toggle": false, "has_inspector": false, "promoted_ideas": []}, "dimension_id": "D12", "gen_id": "gen0", "id": 12, "metric_provenance": "measured live", "node_id": "backlog_mechanic_polish", "passed_floor": false, "score": 0.0}, {"band_high": 17.34, "band_low": 8.86, "created_utc": "2026-12-27T04:14:57Z", "details": {"entropy_bits": 2.34, "micro_detail": 0.002, "pbr_channels": []}, "dimension_id": "D2", "gen_id": "gen0", "id": 2, "metric_provenance": "measured live", "node_id": "surface_pbr_channels", "passed_floor": false, "score": 13.1}, {"band_high": 4.7, "band_low": 0.0, "created_utc": "2026-12-27T04:14:57Z", "details": {"dyn_range": 0.22, "optical_features": [], "spec_frac": 0.0}, "dimension_id": "D3", "gen_id": "gen0", "id": 3, "metric_provenance": "measured live", "node_id": "lighting_optical_rig", "passed_floor": false, "score": 0.0}, {"band_high": 41.58, "band_low": 34.86, "created_utc": "2026-12-27T04:14:57Z", "details": {"ground_contrast": 0.19, "shadows_enabled": false}, "dimension_id": "D4", "gen_id": "gen0", "id": 4, "metric_provenance": "measured live", "node_id": "ground_shadow_anchoring", "passed_floor": false, "score": 38.22}, {"band_high": 17.87, "band_low": 9.43, "created_utc": "2026-12-27T04:14:57Z", "details": {"atmosphere_enabled": false, "horizon_sep": 0.05}, "dimension_id": "D5", "gen_id": "gen0", "id": 5, "metric_provenance": "measured live", "node_id": "atmospheric_depth_field", "passed_floor": false, "score": 13.65}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:14:57Z", "details": {"mean_sat": 0.08, "neon_frac": 0.0}, "dimension_id": "D6", "gen_id": "gen0", "id": 6, "metric_provenance": "measured live", "node_id": "color_palette_restraint", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:14:57Z", "details": {"border_clip_frac": 0.25, "center_fg_cov": 0.64}, "dimension_id": "D7", "gen_id": "gen0", "id": 7, "metric_provenance": "measured live", "node_id": "viewport_framing_bounds", "passed_floor": true, "score": 100.0}, {"band_high": 47.82, "band_low": 41.54, "created_utc": "2026-12-27T04:14:57Z", "details": {"hud_present": true, "wcag_contrast_ratio": 1.49}, "dimension_id": "D8", "gen_id": "gen0", "id": 8, "metric_provenance": "measured live", "node_id": "editorial_hud_contrast", "passed_floor": false, "score": 44.68}, {"band_high": 4.7, "band_low": 0.0, "created_utc": "2026-12-27T04:14:57Z", "details": {"dash_delta": 0, "input_pixel_rmse": 0.0, "move_delta": 0.0, "yaw_delta": 0.0}, "dimension_id": "D9", "gen_id": "gen0", "id": 9, "metric_provenance": "measured live", "node_id": "interactive_control_loop", "passed_floor": false, "score": 0.0}]}, {"gen_id": "gen1", "title": "Gen 1: Beveled Geometry & Articulated Silhouettes", "status": "promoted", "composite": 65.48, "ci_low": 48.35, "ci_high": 86.47, "triangles": 7076, "pbr_channels": [], "wcag": 14.79, "frame_ms": 0.1, "neon_frac": 0.0, "summary": "Upgraded polygon topology to ~5,200+ triangles: chamfered monolith rings, beveled architectural columns, stepped terraces, articulated craft, floating beacon pylons.", "launch_href": "embodiments/target_3d_scene/gen1_geometry_silhouettes.html", "img_src": "captures/gen1_hero.png", "scores": [{"band_high": 93.89, "band_low": 90.95, "created_utc": "2026-12-27T04:15:33Z", "details": {"articulated_parts": 16, "edge_density": 0.065, "triangle_count": 7076}, "dimension_id": "D1", "gen_id": "gen1", "id": 25, "metric_provenance": "measured live", "node_id": "geometry_mesh_topology", "passed_floor": true, "score": 92.42}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:15:33Z", "details": {"median_frame_ms": 0.1, "median_raf_wall_ms": 308.35, "samples": 24}, "dimension_id": "D10", "gen_id": "gen1", "id": 34, "metric_provenance": "measured live", "node_id": "frame_timing_budget", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:15:33Z", "details": {"console_errors": 0, "external_requests": 0, "page_errors": 0, "webgl2_ok": true}, "dimension_id": "D11", "gen_id": "gen1", "id": 35, "metric_provenance": "measured live", "node_id": "runtime_integrity_sandbox", "passed_floor": true, "score": 100.0}, {"band_high": 16.76, "band_low": 8.24, "created_utc": "2026-12-27T04:15:33Z", "details": {"has_audio_toggle": false, "has_inspector": false, "promoted_ideas": ["IDEA-01"]}, "dimension_id": "D12", "gen_id": "gen1", "id": 36, "metric_provenance": "measured live", "node_id": "backlog_mechanic_polish", "passed_floor": false, "score": 12.5}, {"band_high": 23.97, "band_low": 15.97, "created_utc": "2026-12-27T04:15:33Z", "details": {"entropy_bits": 3.12, "micro_detail": 0.01, "pbr_channels": []}, "dimension_id": "D2", "gen_id": "gen1", "id": 26, "metric_provenance": "measured live", "node_id": "surface_pbr_channels", "passed_floor": false, "score": 19.97}, {"band_high": 44.7, "band_low": 38.2, "created_utc": "2026-12-27T04:15:33Z", "details": {"dyn_range": 0.43, "optical_features": ["smooth_normals", "hemisphere_fill"], "spec_frac": 0.0}, "dimension_id": "D3", "gen_id": "gen1", "id": 27, "metric_provenance": "measured live", "node_id": "lighting_optical_rig", "passed_floor": false, "score": 41.45}, {"band_high": 48.12, "band_low": 41.88, "created_utc": "2026-12-27T04:15:33Z", "details": {"ground_contrast": 0.45, "shadows_enabled": false}, "dimension_id": "D4", "gen_id": "gen1", "id": 28, "metric_provenance": "measured live", "node_id": "ground_shadow_anchoring", "passed_floor": false, "score": 45.0}, {"band_high": 34.84, "band_low": 27.62, "created_utc": "2026-12-27T04:15:33Z", "details": {"atmosphere_enabled": false, "horizon_sep": 0.1}, "dimension_id": "D5", "gen_id": "gen1", "id": 29, "metric_provenance": "measured live", "node_id": "atmospheric_depth_field", "passed_floor": false, "score": 31.23}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:15:33Z", "details": {"mean_sat": 0.25, "neon_frac": 0.0}, "dimension_id": "D6", "gen_id": "gen1", "id": 30, "metric_provenance": "measured live", "node_id": "color_palette_restraint", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:15:33Z", "details": {"border_clip_frac": 0.43, "center_fg_cov": 0.67}, "dimension_id": "D7", "gen_id": "gen1", "id": 31, "metric_provenance": "measured live", "node_id": "viewport_framing_bounds", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:15:33Z", "details": {"hud_present": true, "wcag_contrast_ratio": 14.79}, "dimension_id": "D8", "gen_id": "gen1", "id": 32, "metric_provenance": "measured live", "node_id": "editorial_hud_contrast", "passed_floor": true, "score": 100.0}, {"band_high": 74.66, "band_low": 70.34, "created_utc": "2026-12-27T04:15:33Z", "details": {"dash_delta": 0, "input_pixel_rmse": 0.046, "move_delta": 0.65, "yaw_delta": 0.0}, "dimension_id": "D9", "gen_id": "gen1", "id": 33, "metric_provenance": "measured live", "node_id": "interactive_control_loop", "passed_floor": false, "score": 72.5}]}, {"gen_id": "gen2", "title": "Gen 2: Offscreen Canvas Procedural PBR Texture Suite", "status": "promoted", "composite": 79.77, "ci_low": 62.82, "ci_high": 93.97, "triangles": 7076, "pbr_channels": ["albedo", "normal", "roughness", "ao"], "wcag": 16.75, "frame_ms": 0.1, "neon_frac": 0.0, "summary": "Synthesized procedural offscreen canvas PBR maps (albedo stonework/anodized alloy/ceramic hex panels, Sobel normal bump maps, spatial roughness, contact AO, edge wear) bound to WebGL2 sampler2D units.", "launch_href": "embodiments/target_3d_scene/gen2_procedural_pbr_textures.html", "img_src": "captures/gen2_hero.png", "scores": [{"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:16:35Z", "details": {"articulated_parts": 16, "edge_density": 0.517, "triangle_count": 7076}, "dimension_id": "D1", "gen_id": "gen2", "id": 49, "metric_provenance": "measured live", "node_id": "geometry_mesh_topology", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:16:35Z", "details": {"median_frame_ms": 0.1, "median_raf_wall_ms": 374.95, "samples": 24}, "dimension_id": "D10", "gen_id": "gen2", "id": 58, "metric_provenance": "measured live", "node_id": "frame_timing_budget", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:16:35Z", "details": {"console_errors": 0, "external_requests": 0, "page_errors": 0, "webgl2_ok": true}, "dimension_id": "D11", "gen_id": "gen2", "id": 59, "metric_provenance": "measured live", "node_id": "runtime_integrity_sandbox", "passed_floor": true, "score": 100.0}, {"band_high": 28.82, "band_low": 21.18, "created_utc": "2026-12-27T04:16:35Z", "details": {"has_audio_toggle": false, "has_inspector": false, "promoted_ideas": ["IDEA-01", "IDEA-02"]}, "dimension_id": "D12", "gen_id": "gen2", "id": 60, "metric_provenance": "measured live", "node_id": "backlog_mechanic_polish", "passed_floor": false, "score": 25.0}, {"band_high": 84.43, "band_low": 80.81, "created_utc": "2026-12-27T04:16:35Z", "details": {"entropy_bits": 3.89, "micro_detail": 0.09, "pbr_channels": ["albedo", "normal", "roughness", "ao"]}, "dimension_id": "D2", "gen_id": "gen2", "id": 50, "metric_provenance": "measured live", "node_id": "surface_pbr_channels", "passed_floor": true, "score": 82.62}, {"band_high": 92.19, "band_low": 89.13, "created_utc": "2026-12-27T04:16:35Z", "details": {"dyn_range": 0.57, "optical_features": ["smooth_normals", "tangent_normal_bump", "roughness_modulation"], "spec_frac": 0.018}, "dimension_id": "D3", "gen_id": "gen2", "id": 51, "metric_provenance": "measured live", "node_id": "lighting_optical_rig", "passed_floor": true, "score": 90.66}, {"band_high": 48.12, "band_low": 41.88, "created_utc": "2026-12-27T04:16:35Z", "details": {"ground_contrast": 0.64, "shadows_enabled": false}, "dimension_id": "D4", "gen_id": "gen2", "id": 52, "metric_provenance": "measured live", "node_id": "ground_shadow_anchoring", "passed_floor": false, "score": 45.0}, {"band_high": 30.17, "band_low": 22.61, "created_utc": "2026-12-27T04:16:35Z", "details": {"atmosphere_enabled": false, "horizon_sep": 0.09}, "dimension_id": "D5", "gen_id": "gen2", "id": 53, "metric_provenance": "measured live", "node_id": "atmospheric_depth_field", "passed_floor": false, "score": 26.39}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:16:35Z", "details": {"mean_sat": 0.29, "neon_frac": 0.0}, "dimension_id": "D6", "gen_id": "gen2", "id": 54, "metric_provenance": "measured live", "node_id": "color_palette_restraint", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:16:35Z", "details": {"border_clip_frac": 0.32, "center_fg_cov": 0.6}, "dimension_id": "D7", "gen_id": "gen2", "id": 55, "metric_provenance": "measured live", "node_id": "viewport_framing_bounds", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:16:35Z", "details": {"hud_present": true, "wcag_contrast_ratio": 16.75}, "dimension_id": "D8", "gen_id": "gen2", "id": 56, "metric_provenance": "measured live", "node_id": "editorial_hud_contrast", "passed_floor": true, "score": 100.0}, {"band_high": 87.93, "band_low": 84.57, "created_utc": "2026-12-27T04:16:35Z", "details": {"dash_delta": 0, "input_pixel_rmse": 0.213, "move_delta": 0.58, "yaw_delta": 0.9}, "dimension_id": "D9", "gen_id": "gen2", "id": 57, "metric_provenance": "measured live", "node_id": "interactive_control_loop", "passed_floor": true, "score": 86.25}]}, {"gen_id": "gen3", "title": "Gen 3: Cook-Torrance GGX Lighting, Shadows & Horizon Fog", "status": "promoted", "composite": 93.65, "ci_low": 84.58, "ci_high": 99.28, "triangles": 7076, "pbr_channels": ["albedo", "normal", "roughness", "ao", "emissive"], "wcag": 17.37, "frame_ms": 0.2, "neon_frac": 0.0, "summary": "Added Cook-Torrance GGX microfacet specular, Fresnel rim lighting, projected ground contact shadows, exponential horizon depth fog, pulsing emissive veins, and studio sky gradient.", "launch_href": "embodiments/target_3d_scene/gen3_lighting_atmosphere_rim.html", "img_src": "captures/gen3_hero.png", "scores": [{"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:18:33Z", "details": {"articulated_parts": 16, "edge_density": 0.458, "triangle_count": 7076}, "dimension_id": "D1", "gen_id": "gen3", "id": 73, "metric_provenance": "measured live", "node_id": "geometry_mesh_topology", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:18:33Z", "details": {"median_frame_ms": 0.2, "median_raf_wall_ms": 16.7, "samples": 24}, "dimension_id": "D10", "gen_id": "gen3", "id": 82, "metric_provenance": "measured live", "node_id": "frame_timing_budget", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:18:33Z", "details": {"console_errors": 0, "external_requests": 0, "page_errors": 0, "webgl2_ok": true}, "dimension_id": "D11", "gen_id": "gen3", "id": 83, "metric_provenance": "measured live", "node_id": "runtime_integrity_sandbox", "passed_floor": true, "score": 100.0}, {"band_high": 52.95, "band_low": 47.05, "created_utc": "2026-12-27T04:18:33Z", "details": {"has_audio_toggle": false, "has_inspector": false, "promoted_ideas": ["IDEA-01", "IDEA-02", "IDEA-03", "IDEA-04"]}, "dimension_id": "D12", "gen_id": "gen3", "id": 84, "metric_provenance": "measured live", "node_id": "backlog_mechanic_polish", "passed_floor": false, "score": 50.0}, {"band_high": 97.98, "band_low": 95.34, "created_utc": "2026-12-27T04:18:33Z", "details": {"entropy_bits": 4.36, "micro_detail": 0.068, "pbr_channels": ["albedo", "normal", "roughness", "ao", "emissive"]}, "dimension_id": "D2", "gen_id": "gen3", "id": 74, "metric_provenance": "measured live", "node_id": "surface_pbr_channels", "passed_floor": true, "score": 96.66}, {"band_high": 99.36, "band_low": 96.82, "created_utc": "2026-12-27T04:18:33Z", "details": {"dyn_range": 0.59, "optical_features": ["cook_torrance_ggx", "fresnel_rim", "projected_shadows", "aces_filmic", "horizon_sky_fog"], "spec_frac": 0.071}, "dimension_id": "D3", "gen_id": "gen3", "id": 75, "metric_provenance": "measured live", "node_id": "lighting_optical_rig", "passed_floor": true, "score": 98.09}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:18:33Z", "details": {"ground_contrast": 0.64, "shadows_enabled": true}, "dimension_id": "D4", "gen_id": "gen3", "id": 76, "metric_provenance": "measured live", "node_id": "ground_shadow_anchoring", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:18:33Z", "details": {"atmosphere_enabled": true, "horizon_sep": 0.22}, "dimension_id": "D5", "gen_id": "gen3", "id": 77, "metric_provenance": "measured live", "node_id": "atmospheric_depth_field", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:18:33Z", "details": {"mean_sat": 0.21, "neon_frac": 0.0}, "dimension_id": "D6", "gen_id": "gen3", "id": 78, "metric_provenance": "measured live", "node_id": "color_palette_restraint", "passed_floor": true, "score": 100.0}, {"band_high": 91.65, "band_low": 88.55, "created_utc": "2026-12-27T04:18:33Z", "details": {"border_clip_frac": 0.55, "center_fg_cov": 0.77}, "dimension_id": "D7", "gen_id": "gen3", "id": 79, "metric_provenance": "measured live", "node_id": "viewport_framing_bounds", "passed_floor": true, "score": 90.1}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:18:33Z", "details": {"hud_present": true, "wcag_contrast_ratio": 17.37}, "dimension_id": "D8", "gen_id": "gen3", "id": 80, "metric_provenance": "measured live", "node_id": "editorial_hud_contrast", "passed_floor": true, "score": 100.0}, {"band_high": 87.93, "band_low": 84.57, "created_utc": "2026-12-27T04:18:33Z", "details": {"dash_delta": 0, "input_pixel_rmse": 0.247, "move_delta": 0.4, "yaw_delta": 0.9}, "dimension_id": "D9", "gen_id": "gen3", "id": 81, "metric_provenance": "measured live", "node_id": "interactive_control_loop", "passed_floor": true, "score": 86.25}]}, {"gen_id": "gen4", "title": "Gen 4: Promoted Backlog Mechanics, Particles & Editorial HUD", "status": "promoted", "composite": 97.64, "ci_low": 94.39, "ci_high": 100.0, "triangles": 8852, "pbr_channels": ["albedo", "normal", "roughness", "ao", "emissive"], "wcag": 17.06, "frame_ms": 0.4, "neon_frac": 0.0, "summary": "Promoted all 7 backlog ideas: WASD/Arrow movement, mouse orbit/zoom, Space dash with FOV/camera kick, collectible energy shards, particle burst system, WCAG >= 8:1 editorial HUD, Web Audio synth toggle, and live wireframe/PBR channel inspector.", "launch_href": "embodiments/target_3d_scene/gen4_mechanics_juice_ideas_promoted.html", "img_src": "captures/gen4_hero.png", "scores": [{"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:23:03Z", "details": {"articulated_parts": 20, "edge_density": 0.458, "triangle_count": 8852}, "dimension_id": "D1", "gen_id": "gen4", "id": 121, "metric_provenance": "measured live", "node_id": "geometry_mesh_topology", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:23:03Z", "details": {"median_frame_ms": 0.4, "median_raf_wall_ms": 91.65, "samples": 24}, "dimension_id": "D10", "gen_id": "gen4", "id": 130, "metric_provenance": "measured live", "node_id": "frame_timing_budget", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:23:03Z", "details": {"console_errors": 0, "external_requests": 0, "page_errors": 0, "webgl2_ok": true}, "dimension_id": "D11", "gen_id": "gen4", "id": 131, "metric_provenance": "measured live", "node_id": "runtime_integrity_sandbox", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:23:03Z", "details": {"has_audio_toggle": true, "has_inspector": true, "promoted_ideas": ["IDEA-01", "IDEA-02", "IDEA-03", "IDEA-04", "IDEA-05", "IDEA-06", "IDEA-07"]}, "dimension_id": "D12", "gen_id": "gen4", "id": 132, "metric_provenance": "measured live", "node_id": "backlog_mechanic_polish", "passed_floor": true, "score": 100.0}, {"band_high": 98.1, "band_low": 95.48, "created_utc": "2026-12-27T04:23:03Z", "details": {"entropy_bits": 4.38, "micro_detail": 0.069, "pbr_channels": ["albedo", "normal", "roughness", "ao", "emissive"]}, "dimension_id": "D2", "gen_id": "gen4", "id": 122, "metric_provenance": "measured live", "node_id": "surface_pbr_channels", "passed_floor": true, "score": 96.79}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:23:03Z", "details": {"dyn_range": 0.68, "optical_features": ["cook_torrance_ggx", "fresnel_rim", "projected_shadows", "aces_filmic", "horizon_sky_fog", "gpu_particles", "wireframe_inspector"], "spec_frac": 0.084}, "dimension_id": "D3", "gen_id": "gen4", "id": 123, "metric_provenance": "measured live", "node_id": "lighting_optical_rig", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:23:03Z", "details": {"ground_contrast": 0.62, "shadows_enabled": true}, "dimension_id": "D4", "gen_id": "gen4", "id": 124, "metric_provenance": "measured live", "node_id": "ground_shadow_anchoring", "passed_floor": true, "score": 100.0}, {"band_high": 87.71, "band_low": 84.33, "created_utc": "2026-12-27T04:23:03Z", "details": {"atmosphere_enabled": true, "horizon_sep": 0.11}, "dimension_id": "D5", "gen_id": "gen4", "id": 125, "metric_provenance": "measured live", "node_id": "atmospheric_depth_field", "passed_floor": true, "score": 86.02}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:23:03Z", "details": {"mean_sat": 0.24, "neon_frac": 0.0}, "dimension_id": "D6", "gen_id": "gen4", "id": 126, "metric_provenance": "measured live", "node_id": "color_palette_restraint", "passed_floor": true, "score": 100.0}, {"band_high": 88.94, "band_low": 85.66, "created_utc": "2026-12-27T04:23:03Z", "details": {"border_clip_frac": 0.58, "center_fg_cov": 0.81}, "dimension_id": "D7", "gen_id": "gen4", "id": 127, "metric_provenance": "measured live", "node_id": "viewport_framing_bounds", "passed_floor": true, "score": 87.3}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:23:03Z", "details": {"hud_present": true, "wcag_contrast_ratio": 17.06}, "dimension_id": "D8", "gen_id": "gen4", "id": 128, "metric_provenance": "measured live", "node_id": "editorial_hud_contrast", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:23:03Z", "details": {"dash_delta": 1, "input_pixel_rmse": 0.24, "move_delta": 4.49, "yaw_delta": 0.9}, "dimension_id": "D9", "gen_id": "gen4", "id": 129, "metric_provenance": "measured live", "node_id": "interactive_control_loop", "passed_floor": true, "score": 100.0}]}, {"gen_id": "gen3b_bad_neon_flat_regression", "title": "Gen 3b (Injected Bad Candidate): Flat Oversaturated Neon Regression", "status": "rejected_rolled_back", "composite": 37.31, "ci_low": 21.21, "ci_high": 63.46, "triangles": 144, "pbr_channels": [], "wcag": 1.36, "frame_ms": 0.1, "neon_frac": 0.983, "summary": "Deliberate adverse mutation stripping GGX/PBR lighting for flat high-saturation neon magenta/cyan fills and broken low-contrast HUD to validate fail-closed rollback_guard.", "launch_href": "embodiments/target_3d_scene/gen3b_bad_neon_flat_regression.html", "img_src": "captures/gen3b_bad_neon_flat_regression_hero.png", "scores": [{"band_high": 23.5, "band_low": 15.46, "created_utc": "2026-12-27T04:19:02Z", "details": {"articulated_parts": 5, "edge_density": 0.014, "triangle_count": 144}, "dimension_id": "D1", "gen_id": "gen3b_bad_neon_flat_regression", "id": 97, "metric_provenance": "measured live", "node_id": "geometry_mesh_topology", "passed_floor": false, "score": 19.48}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:19:02Z", "details": {"median_frame_ms": 0.1, "median_raf_wall_ms": 25.0, "samples": 24}, "dimension_id": "D10", "gen_id": "gen3b_bad_neon_flat_regression", "id": 106, "metric_provenance": "measured live", "node_id": "frame_timing_budget", "passed_floor": true, "score": 100.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:19:02Z", "details": {"console_errors": 0, "external_requests": 0, "page_errors": 0, "webgl2_ok": true}, "dimension_id": "D11", "gen_id": "gen3b_bad_neon_flat_regression", "id": 107, "metric_provenance": "measured live", "node_id": "runtime_integrity_sandbox", "passed_floor": true, "score": 100.0}, {"band_high": 4.7, "band_low": 0.0, "created_utc": "2026-12-27T04:19:02Z", "details": {"has_audio_toggle": false, "has_inspector": false, "promoted_ideas": []}, "dimension_id": "D12", "gen_id": "gen3b_bad_neon_flat_regression", "id": 108, "metric_provenance": "measured live", "node_id": "backlog_mechanic_polish", "passed_floor": false, "score": 0.0}, {"band_high": 13.38, "band_low": 4.6, "created_utc": "2026-12-27T04:19:02Z", "details": {"entropy_bits": 1.46, "micro_detail": 0.004, "pbr_channels": []}, "dimension_id": "D2", "gen_id": "gen3b_bad_neon_flat_regression", "id": 98, "metric_provenance": "measured live", "node_id": "surface_pbr_channels", "passed_floor": false, "score": 8.99}, {"band_high": 38.01, "band_low": 31.03, "created_utc": "2026-12-27T04:19:02Z", "details": {"dyn_range": 0.51, "optical_features": [], "spec_frac": 0.285}, "dimension_id": "D3", "gen_id": "gen3b_bad_neon_flat_regression", "id": 99, "metric_provenance": "measured live", "node_id": "lighting_optical_rig", "passed_floor": false, "score": 34.52}, {"band_high": 48.12, "band_low": 41.88, "created_utc": "2026-12-27T04:19:02Z", "details": {"ground_contrast": 0.5, "shadows_enabled": false}, "dimension_id": "D4", "gen_id": "gen3b_bad_neon_flat_regression", "id": 100, "metric_provenance": "measured live", "node_id": "ground_shadow_anchoring", "passed_floor": false, "score": 45.0}, {"band_high": 51.02, "band_low": 44.98, "created_utc": "2026-12-27T04:19:02Z", "details": {"atmosphere_enabled": false, "horizon_sep": 0.48}, "dimension_id": "D5", "gen_id": "gen3b_bad_neon_flat_regression", "id": 101, "metric_provenance": "measured live", "node_id": "atmospheric_depth_field", "passed_floor": false, "score": 48.0}, {"band_high": 4.7, "band_low": 0.0, "created_utc": "2026-12-27T04:19:02Z", "details": {"mean_sat": 0.99, "neon_frac": 0.983}, "dimension_id": "D6", "gen_id": "gen3b_bad_neon_flat_regression", "id": 102, "metric_provenance": "measured live", "node_id": "color_palette_restraint", "passed_floor": false, "score": 0.0}, {"band_high": 100.0, "band_low": 98.8, "created_utc": "2026-12-27T04:19:02Z", "details": {"border_clip_frac": 0.26, "center_fg_cov": 0.48}, "dimension_id": "D7", "gen_id": "gen3b_bad_neon_flat_regression", "id": 103, "metric_provenance": "measured live", "node_id": "viewport_framing_bounds", "passed_floor": true, "score": 100.0}, {"band_high": 46.75, "band_low": 40.39, "created_utc": "2026-12-27T04:19:02Z", "details": {"hud_present": true, "wcag_contrast_ratio": 1.36}, "dimension_id": "D8", "gen_id": "gen3b_bad_neon_flat_regression", "id": 104, "metric_provenance": "measured live", "node_id": "editorial_hud_contrast", "passed_floor": false, "score": 43.57}, {"band_high": 4.7, "band_low": 0.0, "created_utc": "2026-12-27T04:19:02Z", "details": {"dash_delta": 0, "input_pixel_rmse": 0.0, "move_delta": 0.0, "yaw_delta": 0.0}, "dimension_id": "D9", "gen_id": "gen3b_bad_neon_flat_regression", "id": 105, "metric_provenance": "measured live", "node_id": "interactive_control_loop", "passed_floor": false, "score": 0.0}]}];
+ const filmstrip = document.getElementById("filmstrip");
+ const selLeft = document.getElementById("selLeft");
+ const selRight = document.getElementById("selRight");
+
+ for (const g of GENS) {
+ const card = document.createElement("div");
+ card.className = "card" + (g.status.indexOf("rejected") >= 0 ? " rejected" : "");
+ card.innerHTML =
+ '<img src="' + g.img_src + '" alt="' + g.title + '"/>' +
+ '<h3>' + g.title + '</h3>' +
+ '<div class="meta">Composite: <b>' + g.composite.toFixed(1) + '</b> [' + g.ci_low.toFixed(1) + ', ' + g.ci_high.toFixed(1) + '] | Tris: ' + g.triangles + ' | PBR: ' + g.pbr_channels.length + ' | WCAG: ' + g.wcag.toFixed(1) + ':1</div>' +
+ '<div style="font-size:11px;color:#374151;">' + g.summary + '</div>' +
+ '<div class="actions">' +
+ '<a class="btn primary" href="' + g.launch_href + '" target="_blank">Launch Playable WebGL2</a>' +
+ '<button class="btn" data-compare="' + g.gen_id + '">Compare Right</button>' +
+ '</div>';
+ filmstrip.appendChild(card);
+
+ const optL = document.createElement("option");
+ optL.value = g.gen_id;
+ optL.textContent = g.gen_id + " (" + g.composite.toFixed(1) + ")";
+ selLeft.appendChild(optL);
+
+ const optR = document.createElement("option");
+ optR.value = g.gen_id;
+ optR.textContent = g.gen_id + " (" + g.composite.toFixed(1) + ")";
+ selRight.appendChild(optR);
+ }
+
+ selLeft.value = "gen0";
+ selRight.value = "gen4";
+
+ function updateDiff() {
+ const gL = GENS.find((x) => x.gen_id === selLeft.value) || GENS[0];
+ const gR = GENS.find((x) => x.gen_id === selRight.value) || GENS[GENS.length - 1];
+ document.getElementById("imgLeft").src = gL.img_src;
+ document.getElementById("imgRight").src = gR.img_src;
+ document.getElementById("capLeft").textContent = gL.gen_id + " | Composite " + gL.composite.toFixed(2) + " | Tris " + gL.triangles + " | PBR " + gL.pbr_channels.length;
+ document.getElementById("capRight").textContent = gR.gen_id + " | Composite " + gR.composite.toFixed(2) + " | Tris " + gR.triangles + " | PBR " + gR.pbr_channels.length;
+ const dComp = gR.composite - gL.composite;
+ document.getElementById("diffSummary").textContent = "Composite Delta (" + gR.gen_id + " minus " + gL.gen_id + "): " + (dComp >= 0 ? "+" : "") + dComp.toFixed(2);
+
+ const mapL = {};
+ for (const s of gL.scores) mapL[s.dimension_id] = s.score;
+ const tbody = document.querySelector("#diffTable tbody");
+ tbody.innerHTML = "";
+ for (const s of gR.scores) {
+ const lVal = mapL[s.dimension_id] !== undefined ? mapL[s.dimension_id] : 0;
+ const delta = s.score - lVal;
+ const tr = document.createElement("tr");
+ tr.innerHTML =
+ "<td><b>" + s.dimension_id + "</b></td>" +
+ "<td><code>" + s.node_id + "</code></td>" +
+ '<td class="num">' + lVal.toFixed(1) + "</td>" +
+ '<td class="num">' + s.score.toFixed(1) + "</td>" +
+ '<td class="num" style="font-weight:700;color:' + (delta >= 0 ? "#1e3a5f" : "#991b1b") + ';">' + (delta >= 0 ? "+" : "") + delta.toFixed(1) + "</td>";
+ tbody.appendChild(tr);
+ }
+ }
+
+ selLeft.addEventListener("change", updateDiff);
+ selRight.addEventListener("change", updateDiff);
+ filmstrip.addEventListener("click", (e) => {
+ const target = e.target;
+ if (target && target.getAttribute && target.getAttribute("data-compare")) {
+ selRight.value = target.getAttribute("data-compare");
+ updateDiff();
+ }
+ });
+ updateDiff();
+})();
+</script>
+</body>
+</html>

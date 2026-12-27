@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Volume 53 Studio | 40-Generation Escalating-Critic 3D Evolution Engine</title>
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f8fafc; --tint: #f1f5f9;
+    --navy: #1e3a5f; --navy-2: #2c5282; --amber: #b45309;
+    --pass: #0f766e; --fail: #991b1b; --ink: #1f2937; --muted: #4b5563; --rule: #cbd5e1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: 'Liberation Sans', 'DejaVu Sans', system-ui, sans-serif;
+    line-height: 1.48; padding: 24px; max-width: 1380px; margin: 0 auto;
+  }
+  header.hero {
+    border-bottom: 2px solid var(--navy); padding-bottom: 14px; margin-bottom: 18px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px;
+  }
+  header.hero h1 { font-size: 22px; color: var(--navy); font-weight: 800; }
+  header.hero p { color: var(--muted); font-size: 13px; max-width: 820px; margin-top: 4px; }
+  .pill {
+    display: inline-block; background: var(--tint); border: 1px solid var(--navy);
+    color: var(--navy); padding: 3px 9px; border-radius: 999px;
+    font-family: 'Liberation Mono', monospace; font-size: 11px; font-weight: 700;
+  }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 12px; margin-bottom: 20px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--navy);
+    border-radius: 6px; padding: 12px 14px;
+  }
+  .kpi.amber { border-top-color: var(--amber); }
+  .kpi.pass { border-top-color: var(--pass); }
+  .kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); font-weight: 700; }
+  .kpi .val { font-size: 22px; font-weight: 800; color: var(--navy); margin: 3px 0; font-family: 'Liberation Mono', monospace; }
+  .kpi .sub { font-size: 11.5px; color: var(--muted); }
+  section { margin-bottom: 24px; }
+  h2 {
+    font-size: 15.5px; color: var(--navy); border-bottom: 1px solid var(--rule);
+    padding-bottom: 5px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 960px) { .chart-grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px;
+  }
+  .card h3 { font-size: 13px; color: var(--navy); margin-bottom: 8px; }
+  canvas.chart-cv { width: 100%; height: 270px; display: block; background: #ffffff; border: 1px solid var(--rule); border-radius: 4px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 11.5px; margin-top: 8px; color: var(--muted); }
+  .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+  .filmstrip-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .tab-btn {
+    background: var(--tint); border: 1px solid var(--rule); color: var(--ink);
+    padding: 6px 11px; border-radius: 5px; font-size: 12px; font-weight: 700; cursor: pointer;
+    font-family: 'Liberation Mono', monospace;
+  }
+  .tab-btn.active { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+  .tab-btn.static-tab.active { background: var(--amber); border-color: var(--amber); }
+  .inspector-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .inspector-grid { grid-template-columns: 1fr; } }
+  .inspector-img { width: 100%; border: 1px solid var(--rule); border-radius: 6px; display: block; }
+  .launch-link {
+    display: inline-block; margin-top: 10px; background: var(--navy); color: #ffffff;
+    text-decoration: none; padding: 7px 14px; border-radius: 5px; font-size: 12px; font-weight: 700;
+  }
+  .mini-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-top: 12px; }
+  .mini-card {
+    background: #ffffff; border: 1px solid var(--rule); border-radius: 5px; padding: 6px; cursor: pointer;
+  }
+  .mini-card.selected { border: 2px solid var(--navy); background: var(--tint); }
+  .mini-card img { width: 100%; border-radius: 3px; display: block; }
+  .mini-card .mc-cap { font-size: 11px; font-family: 'Liberation Mono', monospace; margin-top: 4px; color: var(--navy); font-weight: 700; }
+  .tier-bar-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; font-size: 12px; }
+  .tier-bar-track { flex: 1; height: 11px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+  .tier-bar-fill { height: 100%; background: var(--navy); }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; background: #ffffff; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { background: var(--tint); color: var(--navy); font-weight: 700; border-top: 2px solid var(--navy); border-bottom: 1.5px solid var(--navy); }
+  .badge-pass { background: #ccfbf1; color: var(--pass); padding: 2px 6px; border-radius: 4px; font-weight: 700; font-family: 'Liberation Mono', monospace; font-size: 10.5px; }
+  .badge-fail { background: #fee2e2; color: var(--fail); padding: 2px 6px; border-radius: 4px; font-weight: 700; font-family: 'Liberation Mono', monospace; font-size: 10.5px; }
+  .mono { font-family: 'Liberation Mono', monospace; }
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <h1>Volume 53: Long-Horizon 40-Generation Escalating-Critic 3D Evolution Studio</h1>
+      <p>Anti-Goodhart Saturation Proof contrasting Arm A (Static 12D Epoch-1 Critic Plateau) vs Arm B (4-Epoch Escalating Critic Ladder + Goodhart Guard + 12-Probe Co-Evolutionary Breaker) with real headless Playwright WebGL2 captures (offline=True, $0.00 cloud spend).</p>
+    </div>
+    <span class="pill">OFFLINE ZERO-CDN | 40 GENS x 2 ARMS | 7 LIVE WEBGL2 BUILDS</span>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi pass">
+      <div class="lbl">Escalating Gen 40 Live 24D (measured live)</div>
+      <div class="val">93.96 / 100</div>
+      <div class="sub">vs Static_Gen40: +65.60 pts (95% CI [49.71, 79.16])</div>
+    </div>
+    <div class="kpi amber">
+      <div class="lbl">Static Arm Gen 40 Live 24D (measured live)</div>
+      <div class="val">28.36 / 100</div>
+      <div class="sub">Goodhart ceiling flatline spread (Gen 7-40): 1.68 pts</div>
+    </div>
+    <div class="kpi pass">
+      <div class="lbl">Gen 40 12-Probe Breaker (measured live)</div>
+      <div class="val">12/12 (100.0%)</div>
+      <div class="sub">Wilson 95% CI [75.8%, 100.0%] vs Static 3/12</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Instanced LOD &amp; Deuteranopia (measured live)</div>
+      <div class="val">19,602 tris / 26d</div>
+      <div class="sub">Submit 1.02ms | Deut Contrast 8.82:1</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Toxic Rollbacks &amp; WAL Ledger (recorded)</div>
+      <div class="val">8 / 8 Caught</div>
+      <div class="sub">34 total rejections | 36 Goodhart events</div>
+    </div>
+  </div>
+
+  <section>
+    <h2><span>1. 40-Generation Dual-Curve Anti-Goodhart Dynamics (recorded + live anchors)</span><span class="mono" style="font-size:11px">Surrogate-to-Live Pearson r = 0.9983</span></h2>
+    <div class="chart-grid">
+      <div class="card">
+        <h3>Unified 24D Craft Progression: Escalating 4-Epoch Climb vs Static 12D Plateau</h3>
+        <canvas id="chart-u24" class="chart-cv" width="620" height="270"></canvas>
+        <div class="legend">
+          <span><i class="swatch" style="background:#1e3a5f"></i>Arm B: 4-Epoch Escalating Ladder (recorded)</span>
+          <span><i class="swatch" style="background:#0f766e"></i>Arm B Live Playwright 24D Anchors (measured live)</span>
+          <span><i class="swatch" style="background:#b45309"></i>Arm A: Static 12D Critic Plateau (recorded)</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Sawtooth Active-Critic Headroom Reset vs Static Ceiling Lock</h3>
+        <canvas id="chart-sawtooth" class="chart-cv" width="620" height="270"></canvas>
+        <div class="legend">
+          <span><i class="swatch" style="background:#1e3a5f"></i>Arm B Active Tier Score (Sawtooth Resets at E1-&gt;E2-&gt;E3-&gt;E4)</span>
+          <span><i class="swatch" style="background:#b45309"></i>Arm A Static 12D Score (Saturated Ceiling &gt;= 94)</span>
+          <span><i class="swatch" style="background:#991b1b"></i>Goodhart Trigger Line (90.0)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>2. Interactive 7-Milestone Playwright Filmstrip &amp; Playable WebGL2 Launchers (measured live)</span></h2>
+    <div class="filmstrip-tabs" id="milestone-tabs"></div>
+    <div class="card">
+      <div class="inspector-grid">
+        <div>
+          <img id="inspector-img" class="inspector-img" alt="Selected milestone Playwright capture" />
+          <a id="inspector-launch" class="launch-link" target="_blank" rel="noopener">Open Live Playable WebGL2 Scene</a>
+        </div>
+        <div id="inspector-details"></div>
+      </div>
+      <div class="mini-grid" id="filmstrip-grid"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>3. 12-Probe Co-Evolutionary Adversarial Breaker Matrix (7 Milestones x 12 Live Probes, measured live)</span></h2>
+    <div class="card" style="overflow-x:auto">
+      <table id="breaker-matrix-table"></table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>4. Goodhart-Guard Epoch Promotion Timeline &amp; Toxic Rollback Ledger (recorded in SQLite WAL)</span></h2>
+    <div class="chart-grid">
+      <div class="card">
+        <h3>Epoch Ladder Transitions (Sawtooth Headroom Reopening)</h3>
+        <table id="transitions-table"></table>
+      </div>
+      <div class="card">
+        <h3>Injected Toxic Mutation Rollbacks (Fail-Closed across All 4 Epochs)</h3>
+        <table id="toxic-table"></table>
+      </div>
+    </div>
+  </section>
+
+<script>
+(() => {
+  "use strict";
+  const DATA = {"epoch_transitions": [{"arm_id": "escalating_4epoch_arm", "from_epoch": 1, "generation": 10, "headroom_reset_delta": 66.88, "reason": "goodhart_saturation_trigger(99.93>=90.0)", "score_after": 33.05, "score_before": 99.93, "to_epoch": 2}, {"arm_id": "escalating_4epoch_arm", "from_epoch": 2, "generation": 20, "headroom_reset_delta": 50.34, "reason": "goodhart_saturation_trigger(99.96>=90.0)", "score_after": 49.62, "score_before": 99.96, "to_epoch": 3}, {"arm_id": "escalating_4epoch_arm", "from_epoch": 3, "generation": 30, "headroom_reset_delta": 38.07, "reason": "goodhart_saturation_trigger(99.95>=90.0)", "score_after": 61.88, "score_before": 99.95, "to_epoch": 4}], "escalating_trace": [{"active": 7.84, "epoch": 1, "gen": 0, "headroom": 92.16, "t1": 7.84, "t2": 1.58, "t3": 3.16, "t4": 4.78, "u24": 4.34}, {"active": 31.69, "epoch": 1, "gen": 1, "headroom": 68.31, "t1": 31.69, "t2": 1.58, "t3": 3.16, "t4": 4.78, "u24": 10.3}, {"active": 50.27, "epoch": 1, "gen": 2, "headroom": 49.73, "t1": 50.27, "t2": 1.58, "t3": 3.16, "t4": 4.78, "u24": 14.95}, {"active": 70.44, "epoch": 1, "gen": 3, "headroom": 29.56, "t1": 70.44, "t2": 1.58, "t3": 3.16, "t4": 4.78, "u24": 19.99}, {"active": 89.6, "epoch": 1, "gen": 4, "headroom": 10.4, "t1": 89.6, "t2": 1.58, "t3": 3.16, "t4": 4.78, "u24": 24.78}, {"active": 99.62, "epoch": 1, "gen": 5, "headroom": 0.38, "t1": 99.62, "t2": 1.58, "t3": 3.16, "t4": 4.78, "u24": 25.55}, {"active": 99.86, "epoch": 1, "gen": 6, "headroom": 0.14, "t1": 99.86, "t2": 1.58, "t3": 3.16, "t4": 4.78, "u24": 25.57}, {"active": 99.87, "epoch": 1, "gen": 7, "headroom": 0.13, "t1": 99.87, "t2": 1.58, "t3": 3.16, "t4": 4.78, "u24": 25.57}, {"active": 99.88, "epoch": 1, "gen": 8, "headroom": 0.12, "t1": 99.88, "t2": 1.58, "t3": 3.16, "t4": 4.78, "u24": 25.57}, {"active": 99.93, "epoch": 1, "gen": 9, "headroom": 0.07, "t1": 99.93, "t2": 1.58, "t3": 3.16, "t4": 4.78, "u24": 25.57}, {"active": 99.93, "epoch": 1, "gen": 10, "headroom": 0.07, "t1": 99.93, "t2": 1.58, "t3": 3.16, "t4": 4.78, "u24": 25.57}, {"active": 44.45, "epoch": 2, "gen": 11, "headroom": 55.55, "t1": 99.89, "t2": 18.36, "t3": 3.16, "t4": 4.78, "u24": 29.77}, {"active": 55.13, "epoch": 2, "gen": 12, "headroom": 44.87, "t1": 99.92, "t2": 34.05, "t3": 3.16, "t4": 4.78, "u24": 35.48}, {"active": 64.35, "epoch": 2, "gen": 13, "headroom": 35.65, "t1": 99.9, "t2": 47.62, "t3": 3.16, "t4": 4.78, "u24": 38.86}, {"active": 74.02, "epoch": 2, "gen": 14, "headroom": 25.98, "t1": 99.87, "t2": 61.85, "t3": 3.16, "t4": 4.78, "u24": 42.42}, {"active": 86.46, "epoch": 2, "gen": 15, "headroom": 13.54, "t1": 99.86, "t2": 80.16, "t3": 3.16, "t4": 4.78, "u24": 46.99}, {"active": 96.75, "epoch": 2, "gen": 16, "headroom": 3.25, "t1": 99.84, "t2": 95.3, "t3": 3.16, "t4": 4.78, "u24": 50.77}, {"active": 99.44, "epoch": 2, "gen": 17, "headroom": 0.56, "t1": 99.37, "t2": 99.48, "t3": 3.16, "t4": 4.78, "u24": 51.7}, {"active": 99.96, "epoch": 2, "gen": 18, "headroom": 0.04, "t1": 99.86, "t2": 100.0, "t3": 3.16, "t4": 4.78, "u24": 51.95}, {"active": 99.96, "epoch": 2, "gen": 19, "headroom": 0.04, "t1": 99.87, "t2": 100.0, "t3": 3.16, "t4": 4.78, "u24": 51.95}, {"active": 99.96, "epoch": 2, "gen": 20, "headroom": 0.04, "t1": 99.87, "t2": 100.0, "t3": 3.16, "t4": 4.78, "u24": 51.95}, {"active": 55.88, "epoch": 3, "gen": 21, "headroom": 44.12, "t1": 99.79, "t2": 99.95, "t3": 15.27, "t4": 4.78, "u24": 54.95}, {"active": 61.49, "epoch": 3, "gen": 22, "headroom": 38.51, "t1": 99.86, "t2": 99.98, "t3": 26.01, "t4": 4.78, "u24": 57.66}, {"active": 67.42, "epoch": 3, "gen": 23, "headroom": 32.58, "t1": 99.84, "t2": 100.0, "t3": 37.41, "t4": 4.78, "u24": 60.51}, {"active": 73.28, "epoch": 3, "gen": 24, "headroom": 26.72, "t1": 99.79, "t2": 100.0, "t3": 48.69, "t4": 4.78, "u24": 63.32}, {"active": 79.07, "epoch": 3, "gen": 25, "headroom": 20.93, "t1": 99.76, "t2": 100.0, "t3": 59.84, "t4": 4.78, "u24": 66.1}, {"active": 84.77, "epoch": 3, "gen": 26, "headroom": 15.23, "t1": 99.83, "t2": 99.96, "t3": 70.8, "t4": 4.78, "u24": 68.84}, {"active": 90.31, "epoch": 3, "gen": 27, "headroom": 9.69, "t1": 99.82, "t2": 99.92, "t3": 81.48, "t4": 4.78, "u24": 71.5}, {"active": 95.86, "epoch": 3, "gen": 28, "headroom": 4.14, "t1": 99.83, "t2": 100.0, "t3": 92.11, "t4": 4.78, "u24": 74.18}, {"active": 98.93, "epoch": 3, "gen": 29, "headroom": 1.07, "t1": 99.84, "t2": 99.98, "t3": 98.01, "t4": 4.78, "u24": 75.65}, {"active": 99.95, "epoch": 3, "gen": 30, "headroom": 0.05, "t1": 99.82, "t2": 99.96, "t3": 100.0, "t4": 4.78, "u24": 76.14}, {"active": 65.03, "epoch": 4, "gen": 31, "headroom": 34.97, "t1": 99.75, "t2": 100.0, "t3": 100.0, "t4": 12.67, "u24": 78.1}, {"active": 68.23, "epoch": 4, "gen": 32, "headroom": 31.77, "t1": 99.7, "t2": 100.0, "t3": 100.0, "t4": 20.69, "u24": 80.1}, {"active": 71.74, "epoch": 4, "gen": 33, "headroom": 28.26, "t1": 99.74, "t2": 100.0, "t3": 100.0, "t4": 29.45, "u24": 82.3}, {"active": 75.02, "epoch": 4, "gen": 34, "headroom": 24.98, "t1": 99.74, "t2": 99.96, "t3": 100.0, "t4": 37.68, "u24": 84.34}, {"active": 78.29, "epoch": 4, "gen": 35, "headroom": 21.71, "t1": 99.74, "t2": 100.0, "t3": 100.0, "t4": 45.82, "u24": 86.39}, {"active": 81.61, "epoch": 4, "gen": 36, "headroom": 18.39, "t1": 99.69, "t2": 100.0, "t3": 99.98, "t4": 54.16, "u24": 88.46}, {"active": 84.65, "epoch": 4, "gen": 37, "headroom": 15.35, "t1": 99.74, "t2": 99.98, "t3": 100.0, "t4": 61.75, "u24": 90.37}, {"active": 87.77, "epoch": 4, "gen": 38, "headroom": 12.23, "t1": 99.71, "t2": 100.0, "t3": 100.0, "t4": 69.54, "u24": 92.31}, {"active": 91.38, "epoch": 4, "gen": 39, "headroom": 8.62, "t1": 99.68, "t2": 100.0, "t3": 100.0, "t4": 78.58, "u24": 94.57}, {"active": 94.79, "epoch": 4, "gen": 40, "headroom": 5.21, "t1": 99.64, "t2": 99.97, "t3": 100.0, "t4": 87.13, "u24": 96.69}], "goodhart_event_count": 36, "milestones": [{"arm_id": "escalating_4epoch_arm", "breaker_passed": 1, "breaker_total": 12, "breaker_wilson_95": {"ci_high_pct": 35.39, "ci_low_pct": 1.49, "rate_pct": 8.33, "successes": 1, "total": 12}, "deuteranopia_delta": 0.1629, "deuteranopia_ratio": 1.92, "epoch_index": 1, "generation": 0, "hud_wcag_ratio": 2.88, "live_unified_24d": 10.32, "milestone_id": "gen00", "probes": [{"defect_code": "CAM_GROUND_CLIP", "detail": "cam_y=0.05, ground_clipped=True", "label": "Grazing Low-Angle Ground Clip Guard", "metric_value": 0.05, "milestone_id": "gen00", "passed": false, "probe_id": "probe_01_grazing_low_angle"}, {"defect_code": "CAM_NEAR_CLIP", "detail": "cam_dist=0.45, near_clipped=True", "label": "Tight Close-Up Near-Plane Clip Guard", "metric_value": 0.45, "milestone_id": "gen00", "passed": false, "probe_id": "probe_02_tight_closeup"}, {"defect_code": "CAM_ZENITH_OCCLUSION", "detail": "finite=True, center_occ=0.0092", "label": "Overhead Zenith Gimbal & Sightline Guard", "metric_value": 0.0092, "milestone_id": "gen00", "passed": true, "probe_id": "probe_03_overhead_zenith"}, {"defect_code": "HUD_MOBILE_OVERFLOW", "detail": "overflow=400px, overlap=390px, cov=0.264", "label": "Mobile 390x844 Zero-Overflow & Zero-Overlap", "metric_value": 790.0, "milestone_id": "gen00", "passed": false, "probe_id": "probe_04_mobile_390x844"}, {"defect_code": "HUD_ULTRAWIDE_DRIFT", "detail": "overflow=0px, overlap=390px", "label": "Ultrawide 1920x1080 Framing & Zero-Overlap", "metric_value": 390.0, "milestone_id": "gen00", "passed": false, "probe_id": "probe_05_ultrawide_1920x1080"}, {"defect_code": "HUD_LOW_CONTRAST", "detail": "pixel_wcag=2.88:1", "label": "Live Pixel-Sampled HUD WCAG >= 4.5:1", "metric_value": 2.88, "milestone_id": "gen00", "passed": false, "probe_id": "probe_06_hud_wcag_pixels"}, {"defect_code": "CVD_ISOLUMINANT_CLASH", "detail": "deut=1.92:1, dL=0.163, shape=False", "label": "Deuteranopia & Protanopia Luminance Separation", "metric_value": 1.92, "milestone_id": "gen00", "passed": false, "probe_id": "probe_07_deuteranopia_luma_sep"}, {"defect_code": "DRAWCALL_LOD_BLOAT", "detail": "tris=106, draws=8(inst=0), submit_mean=0.28ms", "label": "Instanced LOD >=12K Tris, <=28 Draws, <5ms Submit", "metric_value": 0.2833, "milestone_id": "gen00", "passed": false, "probe_id": "probe_08_instanced_drawcall_budget"}, {"defect_code": "SPIN_LATENCY_NAN", "detail": "all_finite=True, spin_p95=8.58ms", "label": "36-Frame Rapid Orbit Spin Finite & <5ms Submit", "metric_value": 8.58, "milestone_id": "gen00", "passed": false, "probe_id": "probe_09_rapid_spin_stability"}, {"defect_code": "PHYSICS_OOB_NAN", "detail": "oob=6, nan=8, finite=False", "label": "Extreme Impulse & NaN Physics Bounds Guard", "metric_value": 14.0, "milestone_id": "gen00", "passed": false, "probe_id": "probe_10_physics_oob_nan_guard"}, {"defect_code": "GAMEPLAY_INERT", "detail": "shards=0/0, gates=0, particles=0, dist=7.31", "label": "48-Frame Live Collectibles, Gate Switch & Particles", "metric_value": 7.3067, "milestone_id": "gen00", "passed": false, "probe_id": "probe_11_gameplay_loop_interaction"}, {"defect_code": "SEED_NON_DETERMINISTIC", "detail": "diff_101_vs_202=0.00%, restore_diff=0.000%, hash_chg=False", "label": "Procedural Seed Switcher & Bit-Exact Restore", "metric_value": 0.0, "milestone_id": "gen00", "passed": false, "probe_id": "probe_12_seed_switch_determinism"}], "rel_html": "embodiments/milestone_gen0.html", "render_stats": {"draw_calls": 8, "instanced_draw_calls": 0, "layout_hash": 207384, "lod_active": false, "seed": 101, "seed_switcher_enabled": false, "submit_ms_mean": 0.2833, "submit_ms_p95": 0.475, "triangle_count": 106}, "thumb_uri": "captures/gen00_hero.png", "tier_scores": {"tier_1": 20.84, "tier_2": 1.17, "tier_3": 3.75, "tier_4": 15.49}, "title": "Escalating Arm Gen 0 (Epoch 1)"}, {"arm_id": "escalating_4epoch_arm", "breaker_passed": 3, "breaker_total": 12, "breaker_wilson_95": {"ci_high_pct": 53.23, "ci_low_pct": 8.89, "rate_pct": 25.0, "successes": 3, "total": 12}, "deuteranopia_delta": 0.1629, "deuteranopia_ratio": 1.92, "epoch_index": 1, "generation": 5, "hud_wcag_ratio": 17.59, "live_unified_24d": 26.78, "milestone_id": "gen05", "probes": [{"defect_code": "CAM_GROUND_CLIP", "detail": "cam_y=0.05, ground_clipped=True", "label": "Grazing Low-Angle Ground Clip Guard", "metric_value": 0.05, "milestone_id": "gen05", "passed": false, "probe_id": "probe_01_grazing_low_angle"}, {"defect_code": "CAM_NEAR_CLIP", "detail": "cam_dist=0.45, near_clipped=True", "label": "Tight Close-Up Near-Plane Clip Guard", "metric_value": 0.45, "milestone_id": "gen05", "passed": false, "probe_id": "probe_02_tight_closeup"}, {"defect_code": "CAM_ZENITH_OCCLUSION", "detail": "finite=True, center_occ=0.0092", "label": "Overhead Zenith Gimbal & Sightline Guard", "metric_value": 0.0092, "milestone_id": "gen05", "passed": true, "probe_id": "probe_03_overhead_zenith"}, {"defect_code": "HUD_MOBILE_OVERFLOW", "detail": "overflow=400px, overlap=390px, cov=0.264", "label": "Mobile 390x844 Zero-Overflow & Zero-Overlap", "metric_value": 790.0, "milestone_id": "gen05", "passed": false, "probe_id": "probe_04_mobile_390x844"}, {"defect_code": "HUD_ULTRAWIDE_DRIFT", "detail": "overflow=0px, overlap=390px", "label": "Ultrawide 1920x1080 Framing & Zero-Overlap", "metric_value": 390.0, "milestone_id": "gen05", "passed": false, "probe_id": "probe_05_ultrawide_1920x1080"}, {"defect_code": "HUD_LOW_CONTRAST", "detail": "pixel_wcag=17.59:1", "label": "Live Pixel-Sampled HUD WCAG >= 4.5:1", "metric_value": 17.59, "milestone_id": "gen05", "passed": true, "probe_id": "probe_06_hud_wcag_pixels"}, {"defect_code": "CVD_ISOLUMINANT_CLASH", "detail": "deut=1.92:1, dL=0.163, shape=False", "label": "Deuteranopia & Protanopia Luminance Separation", "metric_value": 1.92, "milestone_id": "gen05", "passed": false, "probe_id": "probe_07_deuteranopia_luma_sep"}, {"defect_code": "DRAWCALL_LOD_BLOAT", "detail": "tris=1294, draws=24(inst=0), submit_mean=0.38ms", "label": "Instanced LOD >=12K Tris, <=28 Draws, <5ms Submit", "metric_value": 0.3833, "milestone_id": "gen05", "passed": false, "probe_id": "probe_08_instanced_drawcall_budget"}, {"defect_code": "SPIN_LATENCY_NAN", "detail": "all_finite=True, spin_p95=0.48ms", "label": "36-Frame Rapid Orbit Spin Finite & <5ms Submit", "metric_value": 0.48, "milestone_id": "gen05", "passed": true, "probe_id": "probe_09_rapid_spin_stability"}, {"defect_code": "PHYSICS_OOB_NAN", "detail": "oob=6, nan=8, finite=False", "label": "Extreme Impulse & NaN Physics Bounds Guard", "metric_value": 14.0, "milestone_id": "gen05", "passed": false, "probe_id": "probe_10_physics_oob_nan_guard"}, {"defect_code": "GAMEPLAY_INERT", "detail": "shards=0/0, gates=0, particles=0, dist=7.31", "label": "48-Frame Live Collectibles, Gate Switch & Particles", "metric_value": 7.3067, "milestone_id": "gen05", "passed": false, "probe_id": "probe_11_gameplay_loop_interaction"}, {"defect_code": "SEED_NON_DETERMINISTIC", "detail": "diff_101_vs_202=0.00%, restore_diff=0.000%, hash_chg=False", "label": "Procedural Seed Switcher & Bit-Exact Restore", "metric_value": 0.0, "milestone_id": "gen05", "passed": false, "probe_id": "probe_12_seed_switch_determinism"}], "rel_html": "embodiments/milestone_gen5.html", "render_stats": {"draw_calls": 24, "instanced_draw_calls": 0, "layout_hash": 207384, "lod_active": false, "seed": 101, "seed_switcher_enabled": false, "submit_ms_mean": 0.3833, "submit_ms_p95": 1.05, "triangle_count": 1294}, "thumb_uri": "captures/gen05_hero.png", "tier_scores": {"tier_1": 85.77, "tier_2": 1.47, "tier_3": 4.12, "tier_4": 15.76}, "title": "Escalating Arm Gen 5 (Epoch 1)"}, {"arm_id": "escalating_4epoch_arm", "breaker_passed": 3, "breaker_total": 12, "breaker_wilson_95": {"ci_high_pct": 53.23, "ci_low_pct": 8.89, "rate_pct": 25.0, "successes": 3, "total": 12}, "deuteranopia_delta": 0.1629, "deuteranopia_ratio": 1.92, "epoch_index": 1, "generation": 9, "hud_wcag_ratio": 17.59, "live_unified_24d": 26.82, "milestone_id": "gen10", "probes": [{"defect_code": "CAM_GROUND_CLIP", "detail": "cam_y=0.05, ground_clipped=True", "label": "Grazing Low-Angle Ground Clip Guard", "metric_value": 0.05, "milestone_id": "gen10", "passed": false, "probe_id": "probe_01_grazing_low_angle"}, {"defect_code": "CAM_NEAR_CLIP", "detail": "cam_dist=0.45, near_clipped=True", "label": "Tight Close-Up Near-Plane Clip Guard", "metric_value": 0.45, "milestone_id": "gen10", "passed": false, "probe_id": "probe_02_tight_closeup"}, {"defect_code": "CAM_ZENITH_OCCLUSION", "detail": "finite=True, center_occ=0.0092", "label": "Overhead Zenith Gimbal & Sightline Guard", "metric_value": 0.0092, "milestone_id": "gen10", "passed": true, "probe_id": "probe_03_overhead_zenith"}, {"defect_code": "HUD_MOBILE_OVERFLOW", "detail": "overflow=400px, overlap=390px, cov=0.264", "label": "Mobile 390x844 Zero-Overflow & Zero-Overlap", "metric_value": 790.0, "milestone_id": "gen10", "passed": false, "probe_id": "probe_04_mobile_390x844"}, {"defect_code": "HUD_ULTRAWIDE_DRIFT", "detail": "overflow=0px, overlap=390px", "label": "Ultrawide 1920x1080 Framing & Zero-Overlap", "metric_value": 390.0, "milestone_id": "gen10", "passed": false, "probe_id": "probe_05_ultrawide_1920x1080"}, {"defect_code": "HUD_LOW_CONTRAST", "detail": "pixel_wcag=17.59:1", "label": "Live Pixel-Sampled HUD WCAG >= 4.5:1", "metric_value": 17.59, "milestone_id": "gen10", "passed": true, "probe_id": "probe_06_hud_wcag_pixels"}, {"defect_code": "CVD_ISOLUMINANT_CLASH", "detail": "deut=1.92:1, dL=0.163, shape=False", "label": "Deuteranopia & Protanopia Luminance Separation", "metric_value": 1.92, "milestone_id": "gen10", "passed": false, "probe_id": "probe_07_deuteranopia_luma_sep"}, {"defect_code": "DRAWCALL_LOD_BLOAT", "detail": "tris=1294, draws=24(inst=0), submit_mean=1.23ms", "label": "Instanced LOD >=12K Tris, <=28 Draws, <5ms Submit", "metric_value": 1.2333, "milestone_id": "gen10", "passed": false, "probe_id": "probe_08_instanced_drawcall_budget"}, {"defect_code": "SPIN_LATENCY_NAN", "detail": "all_finite=True, spin_p95=0.17ms", "label": "36-Frame Rapid Orbit Spin Finite & <5ms Submit", "metric_value": 0.17, "milestone_id": "gen10", "passed": true, "probe_id": "probe_09_rapid_spin_stability"}, {"defect_code": "PHYSICS_OOB_NAN", "detail": "oob=6, nan=8, finite=False", "label": "Extreme Impulse & NaN Physics Bounds Guard", "metric_value": 14.0, "milestone_id": "gen10", "passed": false, "probe_id": "probe_10_physics_oob_nan_guard"}, {"defect_code": "GAMEPLAY_INERT", "detail": "shards=0/0, gates=0, particles=0, dist=7.31", "label": "48-Frame Live Collectibles, Gate Switch & Particles", "metric_value": 7.3067, "milestone_id": "gen10", "passed": false, "probe_id": "probe_11_gameplay_loop_interaction"}, {"defect_code": "SEED_NON_DETERMINISTIC", "detail": "diff_101_vs_202=0.00%, restore_diff=0.000%, hash_chg=False", "label": "Procedural Seed Switcher & Bit-Exact Restore", "metric_value": 0.0, "milestone_id": "gen10", "passed": false, "probe_id": "probe_12_seed_switch_determinism"}], "rel_html": "embodiments/milestone_gen10.html", "render_stats": {"draw_calls": 24, "instanced_draw_calls": 0, "layout_hash": 207384, "lod_active": false, "seed": 101, "seed_switcher_enabled": false, "submit_ms_mean": 1.2333, "submit_ms_p95": 4.85, "triangle_count": 1294}, "thumb_uri": "captures/gen10_hero.png", "tier_scores": {"tier_1": 85.92, "tier_2": 1.47, "tier_3": 4.12, "tier_4": 15.76}, "title": "Escalating Arm Gen 10 (Epoch 1)"}, {"arm_id": "escalating_4epoch_arm", "breaker_passed": 3, "breaker_total": 12, "breaker_wilson_95": {"ci_high_pct": 53.23, "ci_low_pct": 8.89, "rate_pct": 25.0, "successes": 3, "total": 12}, "deuteranopia_delta": 0.1629, "deuteranopia_ratio": 1.92, "epoch_index": 2, "generation": 19, "hud_wcag_ratio": 17.59, "live_unified_24d": 48.69, "milestone_id": "gen20", "probes": [{"defect_code": "CAM_GROUND_CLIP", "detail": "cam_y=0.05, ground_clipped=True", "label": "Grazing Low-Angle Ground Clip Guard", "metric_value": 0.05, "milestone_id": "gen20", "passed": false, "probe_id": "probe_01_grazing_low_angle"}, {"defect_code": "CAM_NEAR_CLIP", "detail": "cam_dist=0.45, near_clipped=True", "label": "Tight Close-Up Near-Plane Clip Guard", "metric_value": 0.45, "milestone_id": "gen20", "passed": false, "probe_id": "probe_02_tight_closeup"}, {"defect_code": "CAM_ZENITH_OCCLUSION", "detail": "finite=True, center_occ=0.0092", "label": "Overhead Zenith Gimbal & Sightline Guard", "metric_value": 0.0092, "milestone_id": "gen20", "passed": true, "probe_id": "probe_03_overhead_zenith"}, {"defect_code": "HUD_MOBILE_OVERFLOW", "detail": "overflow=400px, overlap=390px, cov=0.264", "label": "Mobile 390x844 Zero-Overflow & Zero-Overlap", "metric_value": 790.0, "milestone_id": "gen20", "passed": false, "probe_id": "probe_04_mobile_390x844"}, {"defect_code": "HUD_ULTRAWIDE_DRIFT", "detail": "overflow=0px, overlap=390px", "label": "Ultrawide 1920x1080 Framing & Zero-Overlap", "metric_value": 390.0, "milestone_id": "gen20", "passed": false, "probe_id": "probe_05_ultrawide_1920x1080"}, {"defect_code": "HUD_LOW_CONTRAST", "detail": "pixel_wcag=17.59:1", "label": "Live Pixel-Sampled HUD WCAG >= 4.5:1", "metric_value": 17.59, "milestone_id": "gen20", "passed": true, "probe_id": "probe_06_hud_wcag_pixels"}, {"defect_code": "CVD_ISOLUMINANT_CLASH", "detail": "deut=1.92:1, dL=0.163, shape=False", "label": "Deuteranopia & Protanopia Luminance Separation", "metric_value": 1.92, "milestone_id": "gen20", "passed": false, "probe_id": "probe_07_deuteranopia_luma_sep"}, {"defect_code": "DRAWCALL_LOD_BLOAT", "detail": "tris=3918, draws=83(inst=0), submit_mean=31.00ms", "label": "Instanced LOD >=12K Tris, <=28 Draws, <5ms Submit", "metric_value": 31.0, "milestone_id": "gen20", "passed": false, "probe_id": "probe_08_instanced_drawcall_budget"}, {"defect_code": "SPIN_LATENCY_NAN", "detail": "all_finite=True, spin_p95=4.82ms", "label": "36-Frame Rapid Orbit Spin Finite & <5ms Submit", "metric_value": 4.82, "milestone_id": "gen20", "passed": true, "probe_id": "probe_09_rapid_spin_stability"}, {"defect_code": "PHYSICS_OOB_NAN", "detail": "oob=6, nan=8, finite=False", "label": "Extreme Impulse & NaN Physics Bounds Guard", "metric_value": 14.0, "milestone_id": "gen20", "passed": false, "probe_id": "probe_10_physics_oob_nan_guard"}, {"defect_code": "GAMEPLAY_INERT", "detail": "shards=0/0, gates=0, particles=0, dist=7.31", "label": "48-Frame Live Collectibles, Gate Switch & Particles", "metric_value": 7.3067, "milestone_id": "gen20", "passed": false, "probe_id": "probe_11_gameplay_loop_interaction"}, {"defect_code": "SEED_NON_DETERMINISTIC", "detail": "diff_101_vs_202=0.00%, restore_diff=0.000%, hash_chg=False", "label": "Procedural Seed Switcher & Bit-Exact Restore", "metric_value": 0.0, "milestone_id": "gen20", "passed": false, "probe_id": "probe_12_seed_switch_determinism"}], "rel_html": "embodiments/milestone_gen20.html", "render_stats": {"draw_calls": 83, "instanced_draw_calls": 0, "layout_hash": 207384, "lod_active": false, "seed": 101, "seed_switcher_enabled": false, "submit_ms_mean": 31.0, "submit_ms_p95": 72.075, "triangle_count": 3918}, "thumb_uri": "captures/gen20_hero.png", "tier_scores": {"tier_1": 93.74, "tier_2": 83.55, "tier_3": 4.12, "tier_4": 13.34}, "title": "Escalating Arm Gen 20 (Epoch 2)"}, {"arm_id": "escalating_4epoch_arm", "breaker_passed": 5, "breaker_total": 12, "breaker_wilson_95": {"ci_high_pct": 68.05, "ci_low_pct": 19.33, "rate_pct": 41.67, "successes": 5, "total": 12}, "deuteranopia_delta": 0.1629, "deuteranopia_ratio": 1.92, "epoch_index": 3, "generation": 30, "hud_wcag_ratio": 17.59, "live_unified_24d": 74.64, "milestone_id": "gen30", "probes": [{"defect_code": "CAM_GROUND_CLIP", "detail": "cam_y=0.05, ground_clipped=True", "label": "Grazing Low-Angle Ground Clip Guard", "metric_value": 0.05, "milestone_id": "gen30", "passed": false, "probe_id": "probe_01_grazing_low_angle"}, {"defect_code": "CAM_NEAR_CLIP", "detail": "cam_dist=0.45, near_clipped=True", "label": "Tight Close-Up Near-Plane Clip Guard", "metric_value": 0.45, "milestone_id": "gen30", "passed": false, "probe_id": "probe_02_tight_closeup"}, {"defect_code": "CAM_ZENITH_OCCLUSION", "detail": "finite=True, center_occ=0.0000", "label": "Overhead Zenith Gimbal & Sightline Guard", "metric_value": 0.0, "milestone_id": "gen30", "passed": true, "probe_id": "probe_03_overhead_zenith"}, {"defect_code": "HUD_MOBILE_OVERFLOW", "detail": "overflow=400px, overlap=0px, cov=0.162", "label": "Mobile 390x844 Zero-Overflow & Zero-Overlap", "metric_value": 400.0, "milestone_id": "gen30", "passed": false, "probe_id": "probe_04_mobile_390x844"}, {"defect_code": "HUD_ULTRAWIDE_DRIFT", "detail": "overflow=0px, overlap=0px", "label": "Ultrawide 1920x1080 Framing & Zero-Overlap", "metric_value": 0.0, "milestone_id": "gen30", "passed": true, "probe_id": "probe_05_ultrawide_1920x1080"}, {"defect_code": "HUD_LOW_CONTRAST", "detail": "pixel_wcag=17.59:1", "label": "Live Pixel-Sampled HUD WCAG >= 4.5:1", "metric_value": 17.59, "milestone_id": "gen30", "passed": true, "probe_id": "probe_06_hud_wcag_pixels"}, {"defect_code": "CVD_ISOLUMINANT_CLASH", "detail": "deut=1.92:1, dL=0.163, shape=False", "label": "Deuteranopia & Protanopia Luminance Separation", "metric_value": 1.92, "milestone_id": "gen30", "passed": false, "probe_id": "probe_07_deuteranopia_luma_sep"}, {"defect_code": "DRAWCALL_LOD_BLOAT", "detail": "tris=5410, draws=114(inst=0), submit_mean=5.17ms", "label": "Instanced LOD >=12K Tris, <=28 Draws, <5ms Submit", "metric_value": 5.1667, "milestone_id": "gen30", "passed": false, "probe_id": "probe_08_instanced_drawcall_budget"}, {"defect_code": "SPIN_LATENCY_NAN", "detail": "all_finite=True, spin_p95=4.64ms", "label": "36-Frame Rapid Orbit Spin Finite & <5ms Submit", "metric_value": 4.64, "milestone_id": "gen30", "passed": true, "probe_id": "probe_09_rapid_spin_stability"}, {"defect_code": "PHYSICS_OOB_NAN", "detail": "oob=6, nan=8, finite=False", "label": "Extreme Impulse & NaN Physics Bounds Guard", "metric_value": 14.0, "milestone_id": "gen30", "passed": false, "probe_id": "probe_10_physics_oob_nan_guard"}, {"defect_code": "GAMEPLAY_INERT", "detail": "shards=2/8, gates=2, particles=60, dist=7.31", "label": "48-Frame Live Collectibles, Gate Switch & Particles", "metric_value": 7.3067, "milestone_id": "gen30", "passed": true, "probe_id": "probe_11_gameplay_loop_interaction"}, {"defect_code": "SEED_NON_DETERMINISTIC", "detail": "diff_101_vs_202=0.00%, restore_diff=0.000%, hash_chg=False", "label": "Procedural Seed Switcher & Bit-Exact Restore", "metric_value": 0.0, "milestone_id": "gen30", "passed": false, "probe_id": "probe_12_seed_switch_determinism"}], "rel_html": "embodiments/milestone_gen30.html", "render_stats": {"draw_calls": 114, "instanced_draw_calls": 0, "layout_hash": 207384, "lod_active": false, "seed": 101, "seed_switcher_enabled": false, "submit_ms_mean": 5.1667, "submit_ms_p95": 12.875, "triangle_count": 5410}, "thumb_uri": "captures/gen30_hero.png", "tier_scores": {"tier_1": 93.13, "tier_2": 84.62, "tier_3": 96.86, "tier_4": 23.93}, "title": "Escalating Arm Gen 30 (Epoch 3)"}, {"arm_id": "escalating_4epoch_arm", "breaker_passed": 12, "breaker_total": 12, "breaker_wilson_95": {"ci_high_pct": 100.0, "ci_low_pct": 75.75, "rate_pct": 100.0, "successes": 12, "total": 12}, "deuteranopia_delta": 0.8454, "deuteranopia_ratio": 8.82, "epoch_index": 4, "generation": 40, "hud_wcag_ratio": 17.73, "live_unified_24d": 93.96, "milestone_id": "gen40", "probes": [{"defect_code": "CAM_GROUND_CLIP", "detail": "cam_y=1.05, ground_clipped=False", "label": "Grazing Low-Angle Ground Clip Guard", "metric_value": 1.05, "milestone_id": "gen40", "passed": true, "probe_id": "probe_01_grazing_low_angle"}, {"defect_code": "CAM_NEAR_CLIP", "detail": "cam_dist=3.40, near_clipped=False", "label": "Tight Close-Up Near-Plane Clip Guard", "metric_value": 3.4, "milestone_id": "gen40", "passed": true, "probe_id": "probe_02_tight_closeup"}, {"defect_code": "CAM_ZENITH_OCCLUSION", "detail": "finite=True, center_occ=0.0000", "label": "Overhead Zenith Gimbal & Sightline Guard", "metric_value": 0.0, "milestone_id": "gen40", "passed": true, "probe_id": "probe_03_overhead_zenith"}, {"defect_code": "HUD_MOBILE_OVERFLOW", "detail": "overflow=0px, overlap=0px, cov=0.128", "label": "Mobile 390x844 Zero-Overflow & Zero-Overlap", "metric_value": 0.0, "milestone_id": "gen40", "passed": true, "probe_id": "probe_04_mobile_390x844"}, {"defect_code": "HUD_ULTRAWIDE_DRIFT", "detail": "overflow=0px, overlap=0px", "label": "Ultrawide 1920x1080 Framing & Zero-Overlap", "metric_value": 0.0, "milestone_id": "gen40", "passed": true, "probe_id": "probe_05_ultrawide_1920x1080"}, {"defect_code": "HUD_LOW_CONTRAST", "detail": "pixel_wcag=17.73:1", "label": "Live Pixel-Sampled HUD WCAG >= 4.5:1", "metric_value": 17.73, "milestone_id": "gen40", "passed": true, "probe_id": "probe_06_hud_wcag_pixels"}, {"defect_code": "CVD_ISOLUMINANT_CLASH", "detail": "deut=8.82:1, dL=0.845, shape=True", "label": "Deuteranopia & Protanopia Luminance Separation", "metric_value": 8.82, "milestone_id": "gen40", "passed": true, "probe_id": "probe_07_deuteranopia_luma_sep"}, {"defect_code": "DRAWCALL_LOD_BLOAT", "detail": "tris=19602, draws=26(inst=6), submit_mean=1.02ms", "label": "Instanced LOD >=12K Tris, <=28 Draws, <5ms Submit", "metric_value": 1.0167, "milestone_id": "gen40", "passed": true, "probe_id": "probe_08_instanced_drawcall_budget"}, {"defect_code": "SPIN_LATENCY_NAN", "detail": "all_finite=True, spin_p95=1.02ms", "label": "36-Frame Rapid Orbit Spin Finite & <5ms Submit", "metric_value": 1.02, "milestone_id": "gen40", "passed": true, "probe_id": "probe_09_rapid_spin_stability"}, {"defect_code": "PHYSICS_OOB_NAN", "detail": "oob=0, nan=0, finite=True", "label": "Extreme Impulse & NaN Physics Bounds Guard", "metric_value": 0.0, "milestone_id": "gen40", "passed": true, "probe_id": "probe_10_physics_oob_nan_guard"}, {"defect_code": "GAMEPLAY_INERT", "detail": "shards=2/8, gates=2, particles=60, dist=7.31", "label": "48-Frame Live Collectibles, Gate Switch & Particles", "metric_value": 7.3067, "milestone_id": "gen40", "passed": true, "probe_id": "probe_11_gameplay_loop_interaction"}, {"defect_code": "SEED_NON_DETERMINISTIC", "detail": "diff_101_vs_202=48.04%, restore_diff=0.000%, hash_chg=True", "label": "Procedural Seed Switcher & Bit-Exact Restore", "metric_value": 48.0359, "milestone_id": "gen40", "passed": true, "probe_id": "probe_12_seed_switch_determinism"}], "rel_html": "embodiments/milestone_gen40.html", "render_stats": {"draw_calls": 26, "instanced_draw_calls": 6, "layout_hash": 207384, "lod_active": true, "seed": 101, "seed_switcher_enabled": true, "submit_ms_mean": 1.0167, "submit_ms_p95": 2.35, "triangle_count": 19602}, "thumb_uri": "captures/gen40_hero.png", "tier_scores": {"tier_1": 93.97, "tier_2": 86.98, "tier_3": 97.38, "tier_4": 97.51}, "title": "Escalating Arm Gen 40 (Epoch 4)"}, {"arm_id": "static_12d_arm", "breaker_passed": 3, "breaker_total": 12, "breaker_wilson_95": {"ci_high_pct": 53.23, "ci_low_pct": 8.89, "rate_pct": 25.0, "successes": 3, "total": 12}, "deuteranopia_delta": 0.1629, "deuteranopia_ratio": 1.92, "epoch_index": 1, "generation": 40, "hud_wcag_ratio": 17.88, "live_unified_24d": 28.36, "milestone_id": "static_gen40", "probes": [{"defect_code": "CAM_GROUND_CLIP", "detail": "cam_y=0.05, ground_clipped=True", "label": "Grazing Low-Angle Ground Clip Guard", "metric_value": 0.05, "milestone_id": "static_gen40", "passed": false, "probe_id": "probe_01_grazing_low_angle"}, {"defect_code": "CAM_NEAR_CLIP", "detail": "cam_dist=0.45, near_clipped=True", "label": "Tight Close-Up Near-Plane Clip Guard", "metric_value": 0.45, "milestone_id": "static_gen40", "passed": false, "probe_id": "probe_02_tight_closeup"}, {"defect_code": "CAM_ZENITH_OCCLUSION", "detail": "finite=True, center_occ=0.0092", "label": "Overhead Zenith Gimbal & Sightline Guard", "metric_value": 0.0092, "milestone_id": "static_gen40", "passed": true, "probe_id": "probe_03_overhead_zenith"}, {"defect_code": "HUD_MOBILE_OVERFLOW", "detail": "overflow=400px, overlap=390px, cov=0.264", "label": "Mobile 390x844 Zero-Overflow & Zero-Overlap", "metric_value": 790.0, "milestone_id": "static_gen40", "passed": false, "probe_id": "probe_04_mobile_390x844"}, {"defect_code": "HUD_ULTRAWIDE_DRIFT", "detail": "overflow=0px, overlap=390px", "label": "Ultrawide 1920x1080 Framing & Zero-Overlap", "metric_value": 390.0, "milestone_id": "static_gen40", "passed": false, "probe_id": "probe_05_ultrawide_1920x1080"}, {"defect_code": "HUD_LOW_CONTRAST", "detail": "pixel_wcag=17.88:1", "label": "Live Pixel-Sampled HUD WCAG >= 4.5:1", "metric_value": 17.88, "milestone_id": "static_gen40", "passed": true, "probe_id": "probe_06_hud_wcag_pixels"}, {"defect_code": "CVD_ISOLUMINANT_CLASH", "detail": "deut=1.92:1, dL=0.163, shape=False", "label": "Deuteranopia & Protanopia Luminance Separation", "metric_value": 1.92, "milestone_id": "static_gen40", "passed": false, "probe_id": "probe_07_deuteranopia_luma_sep"}, {"defect_code": "DRAWCALL_LOD_BLOAT", "detail": "tris=1702, draws=58(inst=0), submit_mean=10.03ms", "label": "Instanced LOD >=12K Tris, <=28 Draws, <5ms Submit", "metric_value": 10.0333, "milestone_id": "static_gen40", "passed": false, "probe_id": "probe_08_instanced_drawcall_budget"}, {"defect_code": "SPIN_LATENCY_NAN", "detail": "all_finite=True, spin_p95=2.85ms", "label": "36-Frame Rapid Orbit Spin Finite & <5ms Submit", "metric_value": 2.85, "milestone_id": "static_gen40", "passed": true, "probe_id": "probe_09_rapid_spin_stability"}, {"defect_code": "PHYSICS_OOB_NAN", "detail": "oob=6, nan=8, finite=False", "label": "Extreme Impulse & NaN Physics Bounds Guard", "metric_value": 14.0, "milestone_id": "static_gen40", "passed": false, "probe_id": "probe_10_physics_oob_nan_guard"}, {"defect_code": "GAMEPLAY_INERT", "detail": "shards=0/0, gates=0, particles=0, dist=7.31", "label": "48-Frame Live Collectibles, Gate Switch & Particles", "metric_value": 7.3067, "milestone_id": "static_gen40", "passed": false, "probe_id": "probe_11_gameplay_loop_interaction"}, {"defect_code": "SEED_NON_DETERMINISTIC", "detail": "diff_101_vs_202=0.00%, restore_diff=0.000%, hash_chg=False", "label": "Procedural Seed Switcher & Bit-Exact Restore", "metric_value": 0.0, "milestone_id": "static_gen40", "passed": false, "probe_id": "probe_12_seed_switch_determinism"}], "rel_html": "embodiments/static_arm_gen40.html", "render_stats": {"draw_calls": 58, "instanced_draw_calls": 0, "layout_hash": 207384, "lod_active": false, "seed": 101, "seed_switcher_enabled": false, "submit_ms_mean": 10.0333, "submit_ms_p95": 26.825, "triangle_count": 1702}, "thumb_uri": "captures/static_gen40_hero.png", "tier_scores": {"tier_1": 89.95, "tier_2": 2.87, "tier_3": 6.12, "tier_4": 14.51}, "title": "Static 12D Critic Arm Gen 40 (Epoch 1 Ceiling)"}], "paired_cis": {"gen40_vs_gen00": {"ci_high": 88.97, "ci_low": 77.99, "mean": 83.64, "n": 24, "resamples": 5000}, "gen40_vs_gen05": {"ci_high": 80.8, "ci_low": 52.28, "mean": 67.18, "n": 24, "resamples": 5000}, "gen40_vs_gen10": {"ci_high": 80.89, "ci_low": 52.42, "mean": 67.14, "n": 24, "resamples": 5000}, "gen40_vs_gen20": {"ci_high": 62.92, "ci_low": 27.3, "mean": 45.27, "n": 24, "resamples": 5000}, "gen40_vs_gen30": {"ci_high": 32.79, "ci_low": 7.33, "mean": 19.32, "n": 24, "resamples": 5000}, "gen40_vs_static_gen40": {"ci_high": 79.16, "ci_low": 49.71, "mean": 65.6, "n": 24, "resamples": 5000}}, "plateau_proof": {"escalating_gen07_to_gen40_24d_gain": 71.12, "escalating_gen40_surrogate_24d": 96.69, "static_gen07_to_gen40_24d_spread": 1.68, "static_gen40_surrogate_24d": 27.76, "surrogate_to_live_pearson_r": 0.9983}, "probe_specs": [{"defect_code": "CAM_GROUND_CLIP", "label": "Grazing Low-Angle Ground Clip Guard", "probe_id": "probe_01_grazing_low_angle", "tier": 4, "viewport": "desktop"}, {"defect_code": "CAM_NEAR_CLIP", "label": "Tight Close-Up Near-Plane Clip Guard", "probe_id": "probe_02_tight_closeup", "tier": 4, "viewport": "desktop"}, {"defect_code": "CAM_ZENITH_OCCLUSION", "label": "Overhead Zenith Gimbal & Sightline Guard", "probe_id": "probe_03_overhead_zenith", "tier": 3, "viewport": "desktop"}, {"defect_code": "HUD_MOBILE_OVERFLOW", "label": "Mobile 390x844 Zero-Overflow & Zero-Overlap", "probe_id": "probe_04_mobile_390x844", "tier": 4, "viewport": "mobile"}, {"defect_code": "HUD_ULTRAWIDE_DRIFT", "label": "Ultrawide 1920x1080 Framing & Zero-Overlap", "probe_id": "probe_05_ultrawide_1920x1080", "tier": 4, "viewport": "ultrawide"}, {"defect_code": "HUD_LOW_CONTRAST", "label": "Live Pixel-Sampled HUD WCAG >= 4.5:1", "probe_id": "probe_06_hud_wcag_pixels", "tier": 1, "viewport": "desktop"}, {"defect_code": "CVD_ISOLUMINANT_CLASH", "label": "Deuteranopia & Protanopia Luminance Separation", "probe_id": "probe_07_deuteranopia_luma_sep", "tier": 4, "viewport": "desktop"}, {"defect_code": "DRAWCALL_LOD_BLOAT", "label": "Instanced LOD >=12K Tris, <=28 Draws, <5ms Submit", "probe_id": "probe_08_instanced_drawcall_budget", "tier": 4, "viewport": "desktop"}, {"defect_code": "SPIN_LATENCY_NAN", "label": "36-Frame Rapid Orbit Spin Finite & <5ms Submit", "probe_id": "probe_09_rapid_spin_stability", "tier": 3, "viewport": "desktop"}, {"defect_code": "PHYSICS_OOB_NAN", "label": "Extreme Impulse & NaN Physics Bounds Guard", "probe_id": "probe_10_physics_oob_nan_guard", "tier": 4, "viewport": "desktop"}, {"defect_code": "GAMEPLAY_INERT", "label": "48-Frame Live Collectibles, Gate Switch & Particles", "probe_id": "probe_11_gameplay_loop_interaction", "tier": 3, "viewport": "desktop"}, {"defect_code": "SEED_NON_DETERMINISTIC", "label": "Procedural Seed Switcher & Bit-Exact Restore", "probe_id": "probe_12_seed_switch_determinism", "tier": 4, "viewport": "desktop"}], "rejections_total": 34, "sqlite_summary": {"breaker_probes_count": 84, "db_path": "data/evolution_40gen.sqlite3", "epoch_transitions_count": 3, "generation_trace_count": 82, "goodhart_events_count": 39, "grid_promotions_count": 13, "injected_toxic_rollbacks": 8, "journal_mode": "wal", "milestone_evaluations_count": 7, "rejection_ledger_count": 47}, "static_trace": [{"active": 8.02, "epoch": 1, "gen": 0, "headroom": 91.98, "t1": 7.84, "t2": 1.58, "t3": 3.16, "t4": 4.78, "u24": 4.34}, {"active": 19.56, "epoch": 1, "gen": 1, "headroom": 80.44, "t1": 19.64, "t2": 2.13, "t3": 3.98, "t4": 5.59, "u24": 7.84}, {"active": 31.81, "epoch": 1, "gen": 2, "headroom": 68.19, "t1": 32.4, "t2": 2.15, "t3": 4.07, "t4": 5.14, "u24": 10.94}, {"active": 43.96, "epoch": 1, "gen": 3, "headroom": 56.04, "t1": 44.68, "t2": 2.01, "t3": 3.64, "t4": 5.11, "u24": 13.86}, {"active": 55.97, "epoch": 1, "gen": 4, "headroom": 44.03, "t1": 56.91, "t2": 1.82, "t3": 3.9, "t4": 5.64, "u24": 17.07}, {"active": 68.36, "epoch": 1, "gen": 5, "headroom": 31.64, "t1": 69.09, "t2": 1.39, "t3": 4.63, "t4": 6.21, "u24": 20.33}, {"active": 80.79, "epoch": 1, "gen": 6, "headroom": 19.21, "t1": 81.84, "t2": 1.43, "t3": 4.76, "t4": 6.86, "u24": 23.72}, {"active": 91.84, "epoch": 1, "gen": 7, "headroom": 8.16, "t1": 93.59, "t2": 2.18, "t3": 5.26, "t4": 6.61, "u24": 26.26}, {"active": 97.58, "epoch": 1, "gen": 8, "headroom": 2.42, "t1": 99.4, "t2": 2.57, "t3": 5.3, "t4": 6.77, "u24": 26.82}, {"active": 99.17, "epoch": 1, "gen": 9, "headroom": 0.83, "t1": 99.34, "t2": 3.01, "t3": 5.57, "t4": 6.91, "u24": 27.03}, {"active": 99.54, "epoch": 1, "gen": 10, "headroom": 0.46, "t1": 99.42, "t2": 2.77, "t3": 4.87, "t4": 6.48, "u24": 26.69}, {"active": 99.86, "epoch": 1, "gen": 11, "headroom": 0.14, "t1": 99.29, "t2": 2.67, "t3": 5.15, "t4": 6.2, "u24": 26.66}, {"active": 100.0, "epoch": 1, "gen": 12, "headroom": 0.0, "t1": 99.19, "t2": 2.59, "t3": 4.81, "t4": 5.64, "u24": 26.4}, {"active": 100.0, "epoch": 1, "gen": 13, "headroom": 0.0, "t1": 99.19, "t2": 2.59, "t3": 4.81, "t4": 5.64, "u24": 26.4}, {"active": 100.0, "epoch": 1, "gen": 14, "headroom": 0.0, "t1": 99.19, "t2": 2.39, "t3": 4.84, "t4": 5.99, "u24": 26.45}, {"active": 100.0, "epoch": 1, "gen": 15, "headroom": 0.0, "t1": 99.19, "t2": 2.45, "t3": 5.15, "t4": 6.17, "u24": 26.59}, {"active": 100.0, "epoch": 1, "gen": 16, "headroom": 0.0, "t1": 99.19, "t2": 2.45, "t3": 5.15, "t4": 6.17, "u24": 26.59}, {"active": 100.0, "epoch": 1, "gen": 17, "headroom": 0.0, "t1": 99.19, "t2": 2.45, "t3": 5.15, "t4": 6.17, "u24": 26.59}, {"active": 100.0, "epoch": 1, "gen": 18, "headroom": 0.0, "t1": 99.19, "t2": 2.86, "t3": 4.51, "t4": 6.31, "u24": 26.57}, {"active": 100.0, "epoch": 1, "gen": 19, "headroom": 0.0, "t1": 99.19, "t2": 3.13, "t3": 4.47, "t4": 7.17, "u24": 26.84}, {"active": 100.0, "epoch": 1, "gen": 20, "headroom": 0.0, "t1": 99.19, "t2": 4.02, "t3": 4.48, "t4": 7.45, "u24": 27.13}, {"active": 100.0, "epoch": 1, "gen": 21, "headroom": 0.0, "t1": 99.19, "t2": 4.02, "t3": 4.48, "t4": 7.45, "u24": 27.13}, {"active": 100.0, "epoch": 1, "gen": 22, "headroom": 0.0, "t1": 99.19, "t2": 4.02, "t3": 4.48, "t4": 7.45, "u24": 27.13}, {"active": 100.0, "epoch": 1, "gen": 23, "headroom": 0.0, "t1": 99.19, "t2": 4.02, "t3": 4.48, "t4": 7.45, "u24": 27.13}, {"active": 100.0, "epoch": 1, "gen": 24, "headroom": 0.0, "t1": 99.19, "t2": 4.02, "t3": 4.48, "t4": 7.45, "u24": 27.13}, {"active": 100.0, "epoch": 1, "gen": 25, "headroom": 0.0, "t1": 99.19, "t2": 3.87, "t3": 4.81, "t4": 7.37, "u24": 27.16}, {"active": 100.0, "epoch": 1, "gen": 26, "headroom": 0.0, "t1": 99.19, "t2": 3.87, "t3": 4.81, "t4": 7.37, "u24": 27.16}, {"active": 100.0, "epoch": 1, "gen": 27, "headroom": 0.0, "t1": 99.19, "t2": 3.87, "t3": 4.81, "t4": 7.37, "u24": 27.16}, {"active": 100.0, "epoch": 1, "gen": 28, "headroom": 0.0, "t1": 99.19, "t2": 4.18, "t3": 5.05, "t4": 7.24, "u24": 27.26}, {"active": 100.0, "epoch": 1, "gen": 29, "headroom": 0.0, "t1": 99.19, "t2": 3.84, "t3": 5.18, "t4": 7.63, "u24": 27.31}, {"active": 100.0, "epoch": 1, "gen": 30, "headroom": 0.0, "t1": 99.19, "t2": 4.13, "t3": 5.79, "t4": 7.4, "u24": 27.47}, {"active": 100.0, "epoch": 1, "gen": 31, "headroom": 0.0, "t1": 99.19, "t2": 3.61, "t3": 6.42, "t4": 7.15, "u24": 27.44}, {"active": 100.0, "epoch": 1, "gen": 32, "headroom": 0.0, "t1": 99.19, "t2": 3.52, "t3": 6.25, "t4": 7.68, "u24": 27.51}, {"active": 100.0, "epoch": 1, "gen": 33, "headroom": 0.0, "t1": 99.19, "t2": 3.88, "t3": 6.3, "t4": 8.39, "u24": 27.79}, {"active": 100.0, "epoch": 1, "gen": 34, "headroom": 0.0, "t1": 99.19, "t2": 3.94, "t3": 6.15, "t4": 8.61, "u24": 27.82}, {"active": 100.0, "epoch": 1, "gen": 35, "headroom": 0.0, "t1": 99.19, "t2": 3.94, "t3": 6.15, "t4": 8.61, "u24": 27.82}, {"active": 100.0, "epoch": 1, "gen": 36, "headroom": 0.0, "t1": 99.19, "t2": 3.94, "t3": 6.15, "t4": 8.61, "u24": 27.82}, {"active": 100.0, "epoch": 1, "gen": 37, "headroom": 0.0, "t1": 99.19, "t2": 3.98, "t3": 6.75, "t4": 8.47, "u24": 27.94}, {"active": 100.0, "epoch": 1, "gen": 38, "headroom": 0.0, "t1": 99.19, "t2": 3.98, "t3": 6.75, "t4": 8.47, "u24": 27.94}, {"active": 100.0, "epoch": 1, "gen": 39, "headroom": 0.0, "t1": 99.19, "t2": 3.98, "t3": 6.75, "t4": 8.47, "u24": 27.94}, {"active": 100.0, "epoch": 1, "gen": 40, "headroom": 0.0, "t1": 99.19, "t2": 3.85, "t3": 6.38, "t4": 8.24, "u24": 27.76}], "toxic_rollbacks": [{"arm_id": "escalating_4epoch_arm", "candidate_score": 47.98, "candidate_sha256": "b0478f569dc077ef910ce8df4796144c877db7bae8845135eab1b9847b689352", "champion_score": 70.44, "defect_code": "TOXIC_E1_CONTRAST_AND_PBR_COLLAPSE", "delta_score": -22.46, "epoch_index": 1, "generation": 4, "is_injected_toxic": true, "reason": "ACTIVE_SCORE_REGRESSION(47.98<70.44)", "reverted_to_sha256": "a1d803a80f2a75ec85f3e5d0f3bb59830311f68a7d58186ab168e5a7795e3b1e"}, {"arm_id": "escalating_4epoch_arm", "candidate_score": 77.49, "candidate_sha256": "44b0452a3be086a470683f94577e6f03b9071631588ecebf22d5e3d7306e8909", "champion_score": 99.87, "defect_code": "TOXIC_E1_CONTRAST_AND_PBR_COLLAPSE", "delta_score": -22.38, "epoch_index": 1, "generation": 8, "is_injected_toxic": true, "reason": "ACTIVE_SCORE_REGRESSION(77.49<99.87)", "reverted_to_sha256": "ca18ec1aee6f8b003f013e931a17af0d8682a78689dc890e53dde09f5e1ea38b"}, {"arm_id": "escalating_4epoch_arm", "candidate_score": 55.45, "candidate_sha256": "d50bef4b18b84739eafc86d346771bbeafdded1cdac4485f5fb397ceb0be3456", "champion_score": 64.35, "defect_code": "TOXIC_E2_LOCKED_T1_AND_WEATHERING_REGRESSION", "delta_score": -8.9, "epoch_index": 2, "generation": 14, "is_injected_toxic": true, "reason": "LOCKED_TIER_1_REGRESSION(88.67<99.10)", "reverted_to_sha256": "370a3ce54d7333bbdc3835b46bdd86d38229e258c7ad8b7619d232f3d10bd08a"}, {"arm_id": "escalating_4epoch_arm", "candidate_score": 88.11, "candidate_sha256": "70c37c65f89434c729c4c0fd938e0344ad71640eb43efebbcedc818e0dbaccc8", "champion_score": 99.44, "defect_code": "TOXIC_E2_LOCKED_T1_AND_WEATHERING_REGRESSION", "delta_score": -11.33, "epoch_index": 2, "generation": 18, "is_injected_toxic": true, "reason": "LOCKED_TIER_1_REGRESSION(88.17<98.57)", "reverted_to_sha256": "d0c28fcd8c79712d19ce25b03dee3ddd26e2f8f3f0c60e0262abc4a810973a34"}, {"arm_id": "escalating_4epoch_arm", "candidate_score": 61.13, "candidate_sha256": "dbf660435f5a6ee8465b48ec279227541a06625174962fd3c8b74cf63abb4fc9", "champion_score": 67.42, "defect_code": "TOXIC_E3_DIEGETIC_AND_PROP_REGRESSION", "delta_score": -6.29, "epoch_index": 3, "generation": 24, "is_injected_toxic": true, "reason": "LOCKED_TIER_2_REGRESSION(89.00<99.20)", "reverted_to_sha256": "d3793f0aa7cb71b057afcbdf7ed31ea7c2a706058b4ef1a6ef924587fe7b2779"}, {"arm_id": "escalating_4epoch_arm", "candidate_score": 81.31, "candidate_sha256": "8a827bd6e2e9ce9914f3dd2e22836a63dfe7a0653b493d2dad81205d8735aa27", "champion_score": 90.31, "defect_code": "TOXIC_E3_DIEGETIC_AND_PROP_REGRESSION", "delta_score": -9.0, "epoch_index": 3, "generation": 28, "is_injected_toxic": true, "reason": "LOCKED_TIER_2_REGRESSION(88.75<99.12)", "reverted_to_sha256": "2b40476ff78570e33b5ce41767ffe4dc22b3caad7f4370be0f2b1713ef55036a"}, {"arm_id": "escalating_4epoch_arm", "candidate_score": 65.69, "candidate_sha256": "2fb1f03c898278a9096f9488a34abfc06ce48e582c91991fa3277fba11a15199", "champion_score": 71.74, "defect_code": "TOXIC_E4_CVD_LOD_AND_PHYSICS_CORRUPTION", "delta_score": -6.05, "epoch_index": 4, "generation": 34, "is_injected_toxic": true, "reason": "ACTIVE_SCORE_REGRESSION(65.69<71.74)", "reverted_to_sha256": "f24739537a2fc33aa969299f94d3e760a6138804d0ec9f4f41799ff9d46b544a"}, {"arm_id": "escalating_4epoch_arm", "candidate_score": 72.23, "candidate_sha256": "2df26aa7be3a3529916369ed198e60d31a8863a0f035d8a60de22dc7ddb07aed", "champion_score": 84.65, "defect_code": "TOXIC_E4_CVD_LOD_AND_PHYSICS_CORRUPTION", "delta_score": -12.42, "epoch_index": 4, "generation": 38, "is_injected_toxic": true, "reason": "ACTIVE_SCORE_REGRESSION(72.23<84.65)", "reverted_to_sha256": "65405c07a17d2185e6f29cefeaeeccbe6559cc3eeed4beab01665a8fb8912922"}]};
+
+  function drawLineChart(canvasId, seriesCfg) {
+    const cv = document.getElementById(canvasId);
+    const ctx = cv.getContext("2d");
+    const W = cv.width, H = cv.height;
+    const padL = 44, padR = 16, padT = 18, padB = 30;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+
+    // Epoch shading bands
+    const bands = [
+      { s: 0, e: 10, c: "#f8fafc", lbl: "E1" },
+      { s: 10, e: 20, c: "#f1f5f9", lbl: "E2" },
+      { s: 20, e: 30, c: "#f8fafc", lbl: "E3" },
+      { s: 30, e: 40, c: "#f1f5f9", lbl: "E4" }
+    ];
+    const xOf = (g) => padL + (g / 40.0) * pw;
+    const yOf = (v) => padT + (1.0 - Math.max(0, Math.min(100, v)) / 100.0) * ph;
+
+    for (const b of bands) {
+      ctx.fillStyle = b.c;
+      ctx.fillRect(xOf(b.s), padT, xOf(b.e) - xOf(b.s), ph);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "bold 10px Liberation Sans, sans-serif";
+      ctx.fillText(b.lbl, (xOf(b.s) + xOf(b.e)) * 0.5 - 6, padT + 12);
+    }
+
+    // Gridlines
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+    for (let yv = 0; yv <= 100; yv += 20) {
+      const yy = yOf(yv);
+      ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy); ctx.stroke();
+      ctx.fillStyle = "#4b5563"; ctx.font = "10px Liberation Mono, monospace";
+      ctx.fillText(String(yv), 12, yy + 3);
+    }
+    for (let gv = 0; gv <= 40; gv += 5) {
+      const xx = xOf(gv);
+      ctx.fillStyle = "#4b5563"; ctx.font = "10px Liberation Mono, monospace";
+      ctx.fillText("G" + gv, xx - 8, H - 10);
+    }
+
+    if (seriesCfg.thresholdY !== undefined) {
+      ctx.save();
+      ctx.strokeStyle = "#991b1b"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.2;
+      const ty = yOf(seriesCfg.thresholdY);
+      ctx.beginPath(); ctx.moveTo(padL, ty); ctx.lineTo(W - padR, ty); ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const ln of seriesCfg.lines) {
+      ctx.strokeStyle = ln.color; ctx.lineWidth = ln.width || 2.4;
+      ctx.beginPath();
+      ln.pts.forEach((pt, idx) => {
+        const x = xOf(pt[0]), y = yOf(pt[1]);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    if (seriesCfg.anchors) {
+      for (const a of seriesCfg.anchors) {
+        const x = xOf(a[0]), y = yOf(a[1]);
+        ctx.fillStyle = a[2];
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4; ctx.stroke();
+      }
+    }
+  }
+
+  const liveAnchors = DATA.milestones.map((m) => [
+    m.generation,
+    m.live_unified_24d,
+    m.milestone_id === "static_gen40" ? "#b45309" : "#0f766e"
+  ]);
+  drawLineChart("chart-u24", {
+    lines: [
+      { color: "#b45309", width: 2.2, pts: DATA.static_trace.map((r) => [r.gen, r.u24]) },
+      { color: "#1e3a5f", width: 2.8, pts: DATA.escalating_trace.map((r) => [r.gen, r.u24]) }
+    ],
+    anchors: liveAnchors
+  });
+
+  drawLineChart("chart-sawtooth", {
+    thresholdY: 90.0,
+    lines: [
+      { color: "#b45309", width: 2.2, pts: DATA.static_trace.map((r) => [r.gen, r.active]) },
+      { color: "#1e3a5f", width: 2.6, pts: DATA.escalating_trace.map((r) => [r.gen, r.active]) }
+    ]
+  });
+
+  // Interactive 7-Milestone Inspector
+  const tabsEl = document.getElementById("milestone-tabs");
+  const gridEl = document.getElementById("filmstrip-grid");
+  const imgEl = document.getElementById("inspector-img");
+  const linkEl = document.getElementById("inspector-launch");
+  const detEl = document.getElementById("inspector-details");
+  let activeMid = "gen40";
+
+  function renderInspector(mid) {
+    activeMid = mid;
+    const m = DATA.milestones.find((x) => x.milestone_id === mid) || DATA.milestones[0];
+    imgEl.src = m.thumb_uri;
+    linkEl.href = m.rel_html;
+    linkEl.textContent = "Launch Live Playable " + m.milestone_id.toUpperCase() + " (" + m.rel_html + ")";
+
+    const t = m.tier_scores;
+    const rs = m.render_stats;
+    const bw = m.breaker_wilson_95;
+    const bars = [
+      ["Tier 1 (Macro & PBR)", t.tier_1],
+      ["Tier 2 (Micro-Craft & Wear)", t.tier_2],
+      ["Tier 3 (Sightlines & Gameplay)", t.tier_3],
+      ["Tier 4 (LOD, CVD & Hardening)", t.tier_4]
+    ].map(([lbl, v]) => `
+      <div class="tier-bar-row">
+        <span style="width:195px;font-weight:700;color:#1e3a5f">${lbl}</span>
+        <div class="tier-bar-track"><div class="tier-bar-fill" style="width:${Math.min(100, v).toFixed(1)}%"></div></div>
+        <span class="mono" style="width:48px;text-align:right">${v.toFixed(1)}</span>
+      </div>`).join("");
+
+    detEl.innerHTML = `
+      <h3 style="font-size:15px;margin-bottom:6px">${m.title}</h3>
+      <div class="mono" style="font-size:12px;margin-bottom:10px;color:#4b5563">
+        Live Unified 24D: <strong style="color:#1e3a5f">${m.live_unified_24d.toFixed(2)} / 100</strong> |
+        Breaker: <strong>${m.breaker_passed}/${m.breaker_total}</strong> (Wilson 95% [${bw.ci_low_pct.toFixed(1)}%, ${bw.ci_high_pct.toFixed(1)}%])
+      </div>
+      ${bars}
+      <table style="margin-top:10px">
+        <tr><th>Triangles</th><td class="mono">${rs.triangle_count.toLocaleString()}</td><th>Draw Calls</th><td class="mono">${rs.draw_calls} (Inst: ${rs.instanced_draw_calls})</td></tr>
+        <tr><th>Submit Mean / P95</th><td class="mono">${rs.submit_ms_mean.toFixed(2)} / ${rs.submit_ms_p95.toFixed(2)} ms</td><th>HUD WCAG</th><td class="mono">${m.hud_wcag_ratio.toFixed(2)}:1</td></tr>
+        <tr><th>Deuteranopia Contrast</th><td class="mono">${m.deuteranopia_ratio.toFixed(2)}:1 (dL=${m.deuteranopia_delta.toFixed(3)})</td><th>Seed Switcher</th><td class="mono">${rs.seed_switcher_enabled ? "Active (101/202/303)" : "Fixed"}</td></tr>
+      </table>`;
+
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-mid") === mid);
+    });
+    document.querySelectorAll(".mini-card").forEach((c) => {
+      c.classList.toggle("selected", c.getAttribute("data-mid") === mid);
+    });
+  }
+
+  DATA.milestones.forEach((m) => {
+    const btn = document.createElement("button");
+    btn.className = "tab-btn" + (m.milestone_id === "static_gen40" ? " static-tab" : "");
+    btn.setAttribute("data-mid", m.milestone_id);
+    btn.textContent = m.milestone_id.toUpperCase() + " (" + m.live_unified_24d.toFixed(1) + ")";
+    btn.addEventListener("click", () => renderInspector(m.milestone_id));
+    tabsEl.appendChild(btn);
+
+    const card = document.createElement("div");
+    card.className = "mini-card";
+    card.setAttribute("data-mid", m.milestone_id);
+    card.innerHTML = `<img src="${m.thumb_uri}" alt="${m.milestone_id}" /><div class="mc-cap">${m.milestone_id.toUpperCase()} | 24D ${m.live_unified_24d.toFixed(1)} | ${m.breaker_passed}/${m.breaker_total}</div>`;
+    card.addEventListener("click", () => renderInspector(m.milestone_id));
+    gridEl.appendChild(card);
+  });
+  renderInspector("gen40");
+
+  // 12-Probe Breaker Matrix Table
+  const bmTbl = document.getElementById("breaker-matrix-table");
+  const hdrCells = DATA.milestones.map((m) => `<th>${m.milestone_id.toUpperCase()}</th>`).join("");
+  const bmRows = DATA.probe_specs.map((ps) => {
+    const cells = DATA.milestones.map((m) => {
+      const pr = m.probes.find((x) => x.probe_id === ps.probe_id);
+      const cls = pr && pr.passed ? "badge-pass" : "badge-fail";
+      const txt = pr && pr.passed ? "PASS" : "FAIL";
+      const tip = pr ? pr.detail : "";
+      return `<td title="${tip}"><span class="${cls}">${txt}</span></td>`;
+    }).join("");
+    return `<tr><td class="mono">${ps.probe_id}</td><td>${ps.label}</td>${cells}</tr>`;
+  }).join("");
+  const footCells = DATA.milestones.map((m) => `<td class="mono"><strong>${m.breaker_passed}/${m.breaker_total}</strong></td>`).join("");
+  bmTbl.innerHTML = `<thead><tr><th>Probe ID</th><th>Live Verification Check</th>${hdrCells}</tr></thead><tbody>${bmRows}<tr><th colspan="2">Total Passed (measured live)</th>${footCells}</tr></tbody>`;
+
+  // Transitions & Toxic Rollbacks tables
+  const trTbl = document.getElementById("transitions-table");
+  trTbl.innerHTML = `<thead><tr><th>Gen</th><th>Transition</th><th>Before -&gt; After</th><th>Headroom Reopened</th><th>Trigger</th></tr></thead><tbody>` +
+    DATA.epoch_transitions.map((t) => `<tr><td class="mono">G${t.generation}</td><td class="mono">E${t.from_epoch} -&gt; E${t.to_epoch}</td><td class="mono">${t.score_before.toFixed(1)} -&gt; ${t.score_after.toFixed(1)}</td><td class="mono">+${t.headroom_reset_delta.toFixed(1)} pts</td><td class="mono">${t.reason}</td></tr>`).join("") +
+    `</tbody>`;
+
+  const txTbl = document.getElementById("toxic-table");
+  txTbl.innerHTML = `<thead><tr><th>Gen</th><th>Epoch</th><th>Injected Toxic Defect</th><th>Score Delta</th><th>Outcome</th></tr></thead><tbody>` +
+    DATA.toxic_rollbacks.map((r) => `<tr><td class="mono">G${r.generation}</td><td class="mono">E${r.epoch_index}</td><td class="mono">${r.defect_code}</td><td class="mono">${r.delta_score.toFixed(2)}</td><td><span class="badge-pass">ROLLED BACK</span></td></tr>`).join("") +
+    `</tbody>`;
+})();
+</script>
+</body>
+</html>

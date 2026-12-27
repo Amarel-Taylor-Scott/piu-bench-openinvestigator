@@ -34,7 +34,7 @@ def test_fail_closed_privacy_and_pdf_firewall() -> None:
     assert report["counts"]["oversized_file_hits"] == 0
     assert report["counts"]["root_bulk_bytes_written"] == 0
     assert report["repo_size_ok"] is True
-    assert report["pdf_files_scanned"] >= 22
+    assert report["pdf_files_scanned"] >= 34
     assert report["checksum_parity"]["manifest_exists"] is True
     assert report["checksum_parity"]["mismatches"] == []
     assert report["checksum_parity"]["parity_wilson_95ci"]["rate_pct"] == 100.0
@@ -55,7 +55,7 @@ def test_docs_portal_and_all_studios_js_syntax() -> None:
     assert (docs_dir / ".nojekyll").exists()
     assert (docs_dir / "index.html").exists()
     studios = sorted((docs_dir / "studios").glob("*.html"))
-    assert len(studios) >= 12
+    assert len(studios) >= 26
 
     script_re = re.compile(
         r"<script(?P<attrs>[^>]*)>(?P<body>.*?)</script>",
@@ -87,13 +87,13 @@ def test_docs_portal_and_all_studios_js_syntax() -> None:
                 assert proc.returncode == 0, f"{html_path.name}: {proc.stderr}"
             finally:
                 tmp_path.unlink(missing_ok=True)
-    assert checked_scripts >= 12
+    assert checked_scripts >= 26
 
 
 def test_leaderboard_includes_qwen4_rank1_and_provenance() -> None:
     lb_path = REPO_ROOT / "benchmarks" / "unified_leaderboard_summary.jsonl"
     rows = [json.loads(line) for line in lb_path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    assert len(rows) >= 60
+    assert len(rows) >= 84
     q4_rows = [r for r in rows if r.get("row_id") == "vol25_model_qwen4-35b-a3b-direct"]
     assert len(q4_rows) == 1
     assert q4_rows[0]["score_mean"] == 73.72
@@ -107,6 +107,15 @@ def test_leaderboard_includes_qwen4_rank1_and_provenance() -> None:
     assert card["binary_excluded_from_git"] is True
     assert card["sme_verified"] is False
     assert card["admitted_sealed_benchmark_increment"] == 0
+    for expected_vol in (42, 43, 44, 45, 46, 47, 49, 50, 51, 52, 53, 54):
+        assert any(r.get("volume") == expected_vol for r in rows), f"Missing Vol {expected_vol} row"
+    for ds_name in (
+        "master_keyword_taxonomy_500.jsonl",
+        "multi_platform_search_methods_120.jsonl",
+        "slang_polysemy_locale_lexicon_200.jsonl",
+        "spintax_dork_templates_40.jsonl",
+    ):
+        assert (REPO_ROOT / "benchmarks" / ds_name).exists(), f"Missing {ds_name}"
     for row in rows:
         assert row.get("sme_verified") is False
         assert row.get("admitted_sealed_benchmark_increment") == 0

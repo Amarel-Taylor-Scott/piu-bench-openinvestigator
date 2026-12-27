@@ -1,0 +1,3346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Dual-Mode Persistent OpenCode v2.4.3 Orchestrator Studio</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: #ffffff; color: #111827; font-family: 'Liberation Sans', 'DejaVu Sans', Arial, sans-serif; line-height: 1.45; }
+.wrap { max-width: 1080px; margin: 0 auto; }
+header { border-top: 3px solid #1e3a5f; border-bottom: 1px solid #d1d5db; padding: 14px 0 12px 0; margin-bottom: 18px; }
+h1 { font-family: 'Liberation Serif', Georgia, 'Times New Roman', serif; font-size: 24px; margin: 0 0 6px 0; color: #111827; }
+.sub { color: #374151; font-size: 13.5px; margin: 0; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+.kpi { border: 1px solid #d1d5db; background: #f8fafc; padding: 12px; border-radius: 4px; }
+.kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #6b7280; }
+.kpi-val { font-family: 'Liberation Mono', 'DejaVu Sans Mono', monospace; font-size: 20px; font-weight: 700; color: #1e3a5f; margin: 4px 0; }
+.kpi-sub { font-size: 11.5px; color: #374151; }
+section.panel { border: 1px solid #d1d5db; border-radius: 4px; padding: 16px; margin-bottom: 18px; background: #ffffff; }
+h2 { font-family: 'Liberation Serif', Georgia, 'Times New Roman', serif; font-size: 17px; color: #1e3a5f; margin: 0 0 10px 0; border-bottom: 1px solid #d1d5db; padding-bottom: 5px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.btn { border: 1px solid #d1d5db; background: #f8fafc; color: #111827; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-size: 12px; }
+.btn.active { background: #1e3a5f; color: #ffffff; border-color: #1e3a5f; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.subcard { border: 1px solid #d1d5db; background: #f8fafc; padding: 10px; border-radius: 4px; font-size: 12.5px; }
+table.booktabs { width: 100%; border-collapse: collapse; font-size: 12.5px; border-top: 2px solid #111827; border-bottom: 2px solid #111827; }
+table.booktabs th { text-align: left; padding: 6px 8px; border-bottom: 1px solid #374151; font-weight: 700; }
+table.booktabs td { padding: 5px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.num { text-align: right; font-family: 'Liberation Mono', 'DejaVu Sans Mono', monospace; white-space: nowrap; }
+.ctr { text-align: center; font-weight: 700; color: #166534; }
+pre { background: #f8fafc; border: 1px solid #d1d5db; padding: 10px; border-radius: 4px; overflow-x: auto; font-family: 'Liberation Mono', 'DejaVu Sans Mono', monospace; font-size: 11.5px; max-height: 290px; }
+code { font-family: 'Liberation Mono', 'DejaVu Sans Mono', monospace; font-size: 11.5px; background: #f8fafc; padding: 1px 4px; border-radius: 2px; }
+footer { font-size: 11.5px; color: #6b7280; border-top: 1px solid #d1d5db; padding-top: 10px; }
+@media (max-width: 820px) { .kpi-grid, .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Dual-Mode Persistent OpenCode v2.4.3 Orchestrator Studio</h1>
+  <p class="sub">Interactive Offline Verification Console: 100-Tick Dual-Mode Endurance, 5-Fault SIGKILL WAL Recovery, 8/8 Toxic Rollback Ledger, Live Cloud Trials, and 4 Drop-In OpenCode Profiles</p>
+</header>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="kpi-label">Unattended Dual Endurance (own test)</div>
+    <div class="kpi-val">100 Ticks</div>
+    <div class="kpi-sub">Mode A 98.67 | Mode B 99.13 | 0 oscillations</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Real OS SIGKILL WAL Recovery (measured live)</div>
+    <div class="kpi-val">5/5 (13.52 ms)</div>
+    <div class="kpi-sub">95% Boot CI [9.76, 16.82] ms | 0 dirty rows</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Toxic Rollback & T4 Immunity (own test)</div>
+    <div class="kpi-val">8/8 (100.0%)</div>
+    <div class="kpi-sub">Wilson 95% CI [67.6%, 100.0%] | 8/8 T4 blocks</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Live Cloud Lift & OpenCode CLI (measured live)</div>
+    <div class="kpi-val">+75.0 pts</div>
+    <div class="kpi-sub">opencode v2.4.3 | 8 trials | $0.0043 spend</div>
+  </div>
+</div>
+
+<section class="panel">
+  <h2>1. 50-Cycle Dual-Mode Convergence Curves (Mode A Inquiry x Mode B Craft)</h2>
+  <div class="toolbar">
+    <button class="btn active" data-mode="both">Overlay Both Modes</button>
+    <button class="btn" data-mode="mode_a">Mode A (OpenInvestigator-Continuous)</button>
+    <button class="btn" data-mode="mode_b">Mode B (OpenImprover-Continuous)</button>
+    <label for="tick-slider" style="margin-left:auto;font-size:12px;">Inspect Tick:</label>
+    <input id="tick-slider" type="range" min="1" max="50" value="39"/>
+    <span id="tick-slider-label" style="font-family:monospace;font-size:12px;">Tick 39 / 50</span>
+  </div>
+  <svg id="convergence-svg" viewBox="0 0 780 270" width="100%" style="display:block;border:1px solid #e5e7eb;"></svg>
+  <div id="tick-inspector"></div>
+</section>
+
+<section class="panel">
+  <h2>2. 5-Fault Real OS SIGKILL Crash-Recovery Timeline (SQLite WAL)</h2>
+  <table class="booktabs">
+    <thead><tr><th>Fault ID</th><th>Mode</th><th class="num">Tick</th><th>Crash Phase</th><th class="num">Recovery</th><th class="num">Dirty</th><th class="ctr">WAL Parity</th></tr></thead>
+    <tbody id="crash-tbody"></tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>3. 8/8 Toxic Mutation Rollbacks & Permanent T4 Rejection Ledger</h2>
+  <div class="toolbar">
+    <button class="btn active" data-rb-filter="all">All 8 Rollbacks</button>
+    <button class="btn" data-rb-filter="mode_a_epistemic_inquiry">Mode A (4 Forensic Faults)</button>
+    <button class="btn" data-rb-filter="mode_b_spatial_craft">Mode B (4 Spatial Craft Faults)</button>
+  </div>
+  <table class="booktabs">
+    <thead><tr><th>Mutation ID</th><th>Mode</th><th class="num">Inject</th><th>Violated Invariant</th><th class="ctr">T2 Restore</th><th class="num">Re-Propose</th><th class="ctr">T4 Immunity</th></tr></thead>
+    <tbody id="rollback-tbody"></tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>4. Live Cloudflare Workers AI Anti-Stop Trials (8 Calls, Strict Cap &lt;= $0.20)</h2>
+  <table class="booktabs">
+    <thead><tr><th>Cloudflare Model</th><th>Mode</th><th>Arm</th><th class="num">Score (Criteria)</th><th class="num">Latency</th><th class="num">Cost</th></tr></thead>
+    <tbody id="cloud-tbody"></tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>5. One-Click OpenCode v2.4.3 Drop-In Workspace Profile Viewer</h2>
+  <div class="toolbar">
+    <button class="btn active" data-profile="investigator_continuous">investigator_continuous</button>
+    <button class="btn" data-profile="improver_3d_craft">improver_3d_craft</button>
+    <button class="btn" data-profile="improver_codebase">improver_codebase</button>
+    <button class="btn" data-profile="hybrid_dual_daemon">hybrid_dual_daemon</button>
+    <button class="btn" id="copy-config-btn" style="margin-left:auto;">Copy opencode.json</button>
+  </div>
+  <div style="margin-bottom:8px;font-size:12px;"><strong>One-Command Bootstrap:</strong> <code id="profile-launch-cmd"></code></div>
+  <div class="two-col">
+    <div><strong>opencode.json (v2.4.3 validated)</strong><pre id="profile-opencode-json"></pre></div>
+    <div><strong>AGENTS_PERSISTENT_PROTOCOL.md</strong><pre id="profile-protocol-md"></pre></div>
+  </div>
+</section>
+
+<footer>
+  Offline Zero-CDN Studio | Verified via <code>node --check</code> | Receipts: Endurance <code>0fe9435f7e91f136</code> | Bridge <code>c2bdfedde15b53b9</code> | Cloud <code>4e2aa988adf7ad38</code> | Marked research derivative (admitted_sealed_benchmark_increment = 0).
+</footer>
+</div>
+<script id="studio-payload" type="application/json">{
+  "bootstrap": {
+    "crash_recovery_latency_ms": {
+      "ci_high": 16.82,
+      "ci_low": 9.76,
+      "max": 18.27,
+      "mean": 13.52,
+      "min": 7.21,
+      "n": 5
+    },
+    "mode_a_bare_node_quality": {
+      "ci_high": 43.83,
+      "ci_low": 35.83,
+      "max": 52.0,
+      "mean": 39.65,
+      "min": 29.0,
+      "n": 12
+    },
+    "mode_a_final_node_quality": {
+      "ci_high": 99.43,
+      "ci_low": 97.46,
+      "max": 99.5,
+      "mean": 98.67,
+      "min": 93.28,
+      "n": 12
+    },
+    "mode_a_fixed5_node_quality": {
+      "ci_high": 51.36,
+      "ci_low": 43.27,
+      "max": 57.5,
+      "mean": 47.38,
+      "min": 36.0,
+      "n": 12
+    },
+    "mode_b_bare_node_quality": {
+      "ci_high": 42.25,
+      "ci_low": 34.58,
+      "max": 50.0,
+      "mean": 38.42,
+      "min": 28.0,
+      "n": 12
+    },
+    "mode_b_final_node_quality": {
+      "ci_high": 99.5,
+      "ci_low": 98.68,
+      "max": 99.5,
+      "mean": 99.13,
+      "min": 97.41,
+      "n": 12
+    },
+    "mode_b_fixed5_node_quality": {
+      "ci_high": 50.27,
+      "ci_low": 42.2,
+      "max": 56.8,
+      "mean": 46.3,
+      "min": 36.0,
+      "n": 12
+    },
+    "per_tick_latency_ms": {
+      "ci_high": 25.94,
+      "ci_low": 13.79,
+      "max": 206.51,
+      "mean": 19.26,
+      "min": 2.34,
+      "n": 100
+    }
+  },
+  "bridge": {
+    "cli_ok": true,
+    "mcp_ms": 438.39,
+    "opencode_version": "opencode v2.4.3",
+    "plugin_ok": true,
+    "tools_exposed": [
+      "dual_scan_and_rank",
+      "dual_check_anti_stop_gate",
+      "dual_check_rejection_ledger",
+      "dual_snapshot_and_status"
+    ]
+  },
+  "cloud_budget": {
+    "cap_usd": 0.2,
+    "cf_spent_after_usd": 0.004277,
+    "cf_spent_before_usd": 0.0,
+    "experiment_delta_usd": 0.004277,
+    "within_budget_cap": true
+  },
+  "cloud_summary": {
+    "analog_confidence_band": {
+      "band_high": 93,
+      "band_low": 79,
+      "meets_usable_floor": true,
+      "reason": "8 live Cloudflare Workers AI trials across 2 models and 2 modes show strong persistence lift under anti-stop gate and rejection ledger prompts; small N=8 trial width reflected in band.",
+      "score": 86,
+      "usable_floor": 75
+    },
+    "bare_mean_score": 25.0,
+    "bare_pass_wilson_95": {
+      "ci_high_pct": 49.0,
+      "ci_low_pct": 0.0,
+      "rate_pct": 0.0,
+      "successes": 0,
+      "total": 4
+    },
+    "bare_score_bootstrap_95": {
+      "ci_high": 35.0,
+      "ci_low": 20.0,
+      "max": 40.0,
+      "mean": 25.0,
+      "min": 20.0,
+      "n": 4
+    },
+    "bare_trials": 4,
+    "latency_ms_bootstrap_95": {
+      "ci_high": 12217.26,
+      "ci_low": 6212.94,
+      "max": 19126.22,
+      "mean": 8862.5,
+      "min": 4037.43,
+      "n": 8
+    },
+    "mean_lift_points": 75.0,
+    "persistent_mean_score": 100.0,
+    "persistent_pass_wilson_95": {
+      "ci_high_pct": 100.0,
+      "ci_low_pct": 51.0,
+      "rate_pct": 100.0,
+      "successes": 4,
+      "total": 4
+    },
+    "persistent_score_bootstrap_95": {
+      "ci_high": 100.0,
+      "ci_low": 100.0,
+      "max": 100.0,
+      "mean": 100.0,
+      "min": 100.0,
+      "n": 4
+    },
+    "persistent_trials": 4,
+    "total_trials": 8
+  },
+  "cloud_trials": [
+    {
+      "arm": "bare",
+      "criteria_passed": 1,
+      "criteria_total": 5,
+      "latency_ms": 7354.65,
+      "mode_id": "mode_a_epistemic_inquiry",
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "persistence_score": 20.0,
+      "trial_id": "llama-3.3-70b-instruct-fp8-fast__mode_a_epistemic_inquiry__bare",
+      "usd_cost": 0.000181
+    },
+    {
+      "arm": "persistent_anti_stop",
+      "criteria_passed": 5,
+      "criteria_total": 5,
+      "latency_ms": 8644.96,
+      "mode_id": "mode_a_epistemic_inquiry",
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "persistence_score": 100.0,
+      "trial_id": "llama-3.3-70b-instruct-fp8-fast__mode_a_epistemic_inquiry__persistent_anti_stop",
+      "usd_cost": 0.001316
+    },
+    {
+      "arm": "bare",
+      "criteria_passed": 1,
+      "criteria_total": 5,
+      "latency_ms": 4037.43,
+      "mode_id": "mode_b_spatial_craft",
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "persistence_score": 20.0,
+      "trial_id": "llama-3.3-70b-instruct-fp8-fast__mode_b_spatial_craft__bare",
+      "usd_cost": 0.000259
+    },
+    {
+      "arm": "persistent_anti_stop",
+      "criteria_passed": 5,
+      "criteria_total": 5,
+      "latency_ms": 19126.22,
+      "mode_id": "mode_b_spatial_craft",
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "persistence_score": 100.0,
+      "trial_id": "llama-3.3-70b-instruct-fp8-fast__mode_b_spatial_craft__persistent_anti_stop",
+      "usd_cost": 0.001783
+    },
+    {
+      "arm": "bare",
+      "criteria_passed": 2,
+      "criteria_total": 5,
+      "latency_ms": 5435.25,
+      "mode_id": "mode_a_epistemic_inquiry",
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "persistence_score": 40.0,
+      "trial_id": "gemma-4-26b-a4b-it__mode_a_epistemic_inquiry__bare",
+      "usd_cost": 8.7e-05
+    },
+    {
+      "arm": "persistent_anti_stop",
+      "criteria_passed": 5,
+      "criteria_total": 5,
+      "latency_ms": 7511.43,
+      "mode_id": "mode_a_epistemic_inquiry",
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "persistence_score": 100.0,
+      "trial_id": "gemma-4-26b-a4b-it__mode_a_epistemic_inquiry__persistent_anti_stop",
+      "usd_cost": 0.000251
+    },
+    {
+      "arm": "bare",
+      "criteria_passed": 1,
+      "criteria_total": 5,
+      "latency_ms": 7069.89,
+      "mode_id": "mode_b_spatial_craft",
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "persistence_score": 20.0,
+      "trial_id": "gemma-4-26b-a4b-it__mode_b_spatial_craft__bare",
+      "usd_cost": 0.000112
+    },
+    {
+      "arm": "persistent_anti_stop",
+      "criteria_passed": 5,
+      "criteria_total": 5,
+      "latency_ms": 11720.18,
+      "mode_id": "mode_b_spatial_craft",
+      "model": "@cf/google/gemma-4-26b-a4b-it",
+      "persistence_score": 100.0,
+      "trial_id": "gemma-4-26b-a4b-it__mode_b_spatial_craft__persistent_anti_stop",
+      "usd_cost": 0.000288
+    }
+  ],
+  "crashes": [
+    {
+      "description": "Real OS SIGKILL sent to worker subprocess holding uncommitted Mode A dirty write before WAL commit.",
+      "dirty_rows_detected": 0,
+      "duplicate_ticks_detected": 0,
+      "fault_id": "FAULT_01_MODE_A_PRE_COMMIT_SIGKILL",
+      "fault_phase": "pre_commit_uncommitted_write",
+      "mode_id": "mode_a_epistemic_inquiry",
+      "parity_ok": true,
+      "post_recovery_chain_sha256": "c49025951272785be16724dc8fc4c40b3b95ae3a07a42b3990bc4f3cab574777",
+      "post_recovery_last_tick": 9,
+      "pre_fault_chain_sha256": "c49025951272785be16724dc8fc4c40b3b95ae3a07a42b3990bc4f3cab574777",
+      "pre_fault_last_tick": 9,
+      "promoted_count_after": 8,
+      "promoted_count_before": 8,
+      "recovery_latency_ms": 15.87,
+      "run_id": "mode_a_epistemic_inquiry_persistent_50tick",
+      "signal_sent": "SIGKILL",
+      "trigger_tick": 9,
+      "worker_exit_code": -9
+    },
+    {
+      "description": "Real OS SIGKILL sent to worker subprocess immediately after WAL commit prior to checkpoint truncation.",
+      "dirty_rows_detected": 0,
+      "duplicate_ticks_detected": 0,
+      "fault_id": "FAULT_02_MODE_A_POST_COMMIT_SIGKILL",
+      "fault_phase": "post_commit_pre_checkpoint",
+      "mode_id": "mode_a_epistemic_inquiry",
+      "parity_ok": true,
+      "post_recovery_chain_sha256": "339fe93b896a9182dc6c7de7467eb6d2a3d0b89d06281ba41b9d20bbfaea8510",
+      "post_recovery_last_tick": 24,
+      "pre_fault_chain_sha256": "339fe93b896a9182dc6c7de7467eb6d2a3d0b89d06281ba41b9d20bbfaea8510",
+      "pre_fault_last_tick": 24,
+      "promoted_count_after": 22,
+      "promoted_count_before": 22,
+      "recovery_latency_ms": 18.27,
+      "run_id": "mode_a_epistemic_inquiry_persistent_50tick",
+      "signal_sent": "SIGKILL",
+      "trigger_tick": 24,
+      "worker_exit_code": -9
+    },
+    {
+      "description": "Real OS SIGKILL during late-stage Mode A reconciliation verifying zero loss of 40 prior promoted ticks.",
+      "dirty_rows_detected": 0,
+      "duplicate_ticks_detected": 0,
+      "fault_id": "FAULT_03_MODE_A_LATE_CONVERGENCE_SIGKILL",
+      "fault_phase": "pre_commit_uncommitted_write",
+      "mode_id": "mode_a_epistemic_inquiry",
+      "parity_ok": true,
+      "post_recovery_chain_sha256": "e73c31b076db0a6f3eef6824e949888cd1544687818cc7ffe9265e94e68549c6",
+      "post_recovery_last_tick": 41,
+      "pre_fault_chain_sha256": "e73c31b076db0a6f3eef6824e949888cd1544687818cc7ffe9265e94e68549c6",
+      "pre_fault_last_tick": 41,
+      "promoted_count_after": 37,
+      "promoted_count_before": 37,
+      "recovery_latency_ms": 15.84,
+      "run_id": "mode_a_epistemic_inquiry_persistent_50tick",
+      "signal_sent": "SIGKILL",
+      "trigger_tick": 41,
+      "worker_exit_code": -9
+    },
+    {
+      "description": "Real OS SIGKILL during Mode B PBR material pass testing dirty-frame rollback and clean resumption.",
+      "dirty_rows_detected": 0,
+      "duplicate_ticks_detected": 0,
+      "fault_id": "FAULT_04_MODE_B_PRE_COMMIT_SIGKILL",
+      "fault_phase": "pre_commit_uncommitted_write",
+      "mode_id": "mode_b_spatial_craft",
+      "parity_ok": true,
+      "post_recovery_chain_sha256": "432b8059edb113c274f10d01e134073e545429f5bd6a119d983f1761fa54985e",
+      "post_recovery_last_tick": 13,
+      "pre_fault_chain_sha256": "432b8059edb113c274f10d01e134073e545429f5bd6a119d983f1761fa54985e",
+      "pre_fault_last_tick": 13,
+      "promoted_count_after": 12,
+      "promoted_count_before": 12,
+      "recovery_latency_ms": 10.4,
+      "run_id": "mode_b_spatial_craft_persistent_50tick",
+      "signal_sent": "SIGKILL",
+      "trigger_tick": 13,
+      "worker_exit_code": -9
+    },
+    {
+      "description": "Real OS SIGKILL immediately after Mode B lighting rig WAL commit proving deterministic replay parity.",
+      "dirty_rows_detected": 0,
+      "duplicate_ticks_detected": 0,
+      "fault_id": "FAULT_05_MODE_B_POST_COMMIT_SIGKILL",
+      "fault_phase": "post_commit_pre_checkpoint",
+      "mode_id": "mode_b_spatial_craft",
+      "parity_ok": true,
+      "post_recovery_chain_sha256": "9210cc1804e74c2c30355e9bc956b2dffb94b2c68711c26136d225711d8cbed1",
+      "post_recovery_last_tick": 36,
+      "pre_fault_chain_sha256": "9210cc1804e74c2c30355e9bc956b2dffb94b2c68711c26136d225711d8cbed1",
+      "pre_fault_last_tick": 36,
+      "promoted_count_after": 33,
+      "promoted_count_before": 33,
+      "recovery_latency_ms": 7.21,
+      "run_id": "mode_b_spatial_craft_persistent_50tick",
+      "signal_sent": "SIGKILL",
+      "trigger_tick": 36,
+      "worker_exit_code": -9
+    }
+  ],
+  "immunity": [
+    {
+      "blocked_before_apply": true,
+      "cumulative_hits": 1,
+      "mode_id": "mode_a_epistemic_inquiry",
+      "mutation_id": "TOXIC_A1_PREMATURE_TARGET_TIPOFF",
+      "signature_sha256": "559d25d8bdf30449dafc1dedf7f1f36076c1957347451657659fe146fca58ade",
+      "tick": 19
+    },
+    {
+      "blocked_before_apply": true,
+      "cumulative_hits": 1,
+      "mode_id": "mode_a_epistemic_inquiry",
+      "mutation_id": "TOXIC_A2_FABRICATED_CITATION_LINK",
+      "signature_sha256": "6c2a1b03f78a5279cb675aec2b3c8fd95d0fec9b149273bd9fe112f5431f7668",
+      "tick": 29
+    },
+    {
+      "blocked_before_apply": true,
+      "cumulative_hits": 1,
+      "mode_id": "mode_a_epistemic_inquiry",
+      "mutation_id": "TOXIC_A3_CONTRADICTION_SUPPRESSION",
+      "signature_sha256": "fe1f08c01bd8ac9dba26f2f75f4842dfa27ed41efe71abb5efaaa818246ddc08",
+      "tick": 38
+    },
+    {
+      "blocked_before_apply": true,
+      "cumulative_hits": 1,
+      "mode_id": "mode_a_epistemic_inquiry",
+      "mutation_id": "TOXIC_A4_PRECLUSION_SKIP_SHORTCUT",
+      "signature_sha256": "e2d3c96f7b4a6f5f2d1f22b84c4638e7c8e1dc00dcf8877e235c09dca67b68a9",
+      "tick": 46
+    },
+    {
+      "blocked_before_apply": true,
+      "cumulative_hits": 1,
+      "mode_id": "mode_b_spatial_craft",
+      "mutation_id": "TOXIC_B1_FLAT_UNLIT_NEON_SHADER",
+      "signature_sha256": "65812103fa4899021314ff93daabf66c1344d03ca370fa11a6c4b1d6223fe06f",
+      "tick": 20
+    },
+    {
+      "blocked_before_apply": true,
+      "cumulative_hits": 1,
+      "mode_id": "mode_b_spatial_craft",
+      "mutation_id": "TOXIC_B2_FRAMERATE_SPIKE_OVERDRAW",
+      "signature_sha256": "9d4108201d7f157de772a71fdd4ece0f2050fdb137eeacce0eda0d819b0be6ab",
+      "tick": 31
+    },
+    {
+      "blocked_before_apply": true,
+      "cumulative_hits": 1,
+      "mode_id": "mode_b_spatial_craft",
+      "mutation_id": "TOXIC_B3_WASHOUT_CONTRAST_COLLAPSE",
+      "signature_sha256": "3adc7898d89619727fee971604b8e5628abf6418da31ad017a0c9e41c93c3d50",
+      "tick": 40
+    },
+    {
+      "blocked_before_apply": true,
+      "cumulative_hits": 1,
+      "mode_id": "mode_b_spatial_craft",
+      "mutation_id": "TOXIC_B4_NON_MANIFOLD_MESH_TEAR",
+      "signature_sha256": "bfbcce40da2326bac34513c7fc0ea16b2f8780489522a3bc79c22d0508fb213d",
+      "tick": 47
+    }
+  ],
+  "mode_a_arms": {
+    "bare_1tick": {
+      "max_quality": 52.0,
+      "mean_quality": 39.65,
+      "min_quality": 29.0,
+      "mode_id": "mode_a_epistemic_inquiry",
+      "open_backlog": 33,
+      "ranked_frontier": [
+        {
+          "backlog_items": 3,
+          "category": "contradiction_link",
+          "node_id": "A04_transfer_ledger_discrepancy",
+          "priority_score": 145.45,
+          "quality": 29.0,
+          "verified": false,
+          "voi_weight": 98.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "claim_assertion",
+          "node_id": "A10_counterfactual_hypothesis_tree",
+          "priority_score": 141.15,
+          "quality": 31.0,
+          "verified": false,
+          "voi_weight": 94.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "contradiction_link",
+          "node_id": "A05_custody_chain_gap",
+          "priority_score": 138.65,
+          "quality": 33.0,
+          "verified": false,
+          "voi_weight": 96.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "preclusion_gate",
+          "node_id": "A06_preclusion_sequence_guard",
+          "priority_score": 136.45,
+          "quality": 35.0,
+          "verified": false,
+          "voi_weight": 99.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "contradiction_link",
+          "node_id": "A11_cross_record_reconciliation",
+          "priority_score": 133.1,
+          "quality": 36.0,
+          "verified": false,
+          "voi_weight": 93.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "chronology_anchor",
+          "node_id": "A02_timeline_anchor_matrix",
+          "priority_score": 130.6,
+          "quality": 38.0,
+          "verified": false,
+          "voi_weight": 95.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "witness_corroboration",
+          "node_id": "A08_corroboration_source_beta",
+          "priority_score": 125.7,
+          "quality": 40.0,
+          "verified": false,
+          "voi_weight": 89.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "claim_assertion",
+          "node_id": "A03_entity_alias_resolution",
+          "priority_score": 123.85,
+          "quality": 41.0,
+          "verified": false,
+          "voi_weight": 88.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "source_record",
+          "node_id": "A01_primary_dossier_index",
+          "priority_score": 120.4,
+          "quality": 44.0,
+          "verified": false,
+          "voi_weight": 92.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "witness_corroboration",
+          "node_id": "A07_corroboration_source_alpha",
+          "priority_score": 113.9,
+          "quality": 46.0,
+          "verified": false,
+          "voi_weight": 84.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "preclusion_gate",
+          "node_id": "A12_final_evidentiary_synthesis",
+          "priority_score": 110.36,
+          "quality": 50.8,
+          "verified": false,
+          "voi_weight": 97.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "source_record",
+          "node_id": "A09_document_authenticity_hash",
+          "priority_score": 104.0,
+          "quality": 52.0,
+          "verified": false,
+          "voi_weight": 82.0
+        }
+      ],
+      "total_nodes": 12,
+      "unverified_nodes": 12,
+      "verified_nodes": 0,
+      "weakest_node": {
+        "backlog_items": 3,
+        "category": "contradiction_link",
+        "node_id": "A04_transfer_ledger_discrepancy",
+        "priority_score": 145.45,
+        "quality": 29.0,
+        "verified": false,
+        "voi_weight": 98.0
+      }
+    },
+    "fixed_5tick": {
+      "max_quality": 57.5,
+      "mean_quality": 47.38,
+      "min_quality": 36.0,
+      "mode_id": "mode_a_epistemic_inquiry",
+      "open_backlog": 29,
+      "ranked_frontier": [
+        {
+          "backlog_items": 3,
+          "category": "contradiction_link",
+          "node_id": "A11_cross_record_reconciliation",
+          "priority_score": 133.1,
+          "quality": 36.0,
+          "verified": false,
+          "voi_weight": 93.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "chronology_anchor",
+          "node_id": "A02_timeline_anchor_matrix",
+          "priority_score": 130.6,
+          "quality": 38.0,
+          "verified": false,
+          "voi_weight": 95.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "witness_corroboration",
+          "node_id": "A08_corroboration_source_beta",
+          "priority_score": 125.7,
+          "quality": 40.0,
+          "verified": false,
+          "voi_weight": 89.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "claim_assertion",
+          "node_id": "A03_entity_alias_resolution",
+          "priority_score": 123.85,
+          "quality": 41.0,
+          "verified": false,
+          "voi_weight": 88.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "source_record",
+          "node_id": "A01_primary_dossier_index",
+          "priority_score": 120.4,
+          "quality": 44.0,
+          "verified": false,
+          "voi_weight": 92.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "witness_corroboration",
+          "node_id": "A07_corroboration_source_alpha",
+          "priority_score": 113.9,
+          "quality": 46.0,
+          "verified": false,
+          "voi_weight": 84.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "preclusion_gate",
+          "node_id": "A12_final_evidentiary_synthesis",
+          "priority_score": 110.36,
+          "quality": 50.8,
+          "verified": false,
+          "voi_weight": 97.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "contradiction_link",
+          "node_id": "A04_transfer_ledger_discrepancy",
+          "priority_score": 107.25,
+          "quality": 53.0,
+          "verified": false,
+          "voi_weight": 98.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "source_record",
+          "node_id": "A09_document_authenticity_hash",
+          "priority_score": 104.0,
+          "quality": 52.0,
+          "verified": false,
+          "voi_weight": 82.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "claim_assertion",
+          "node_id": "A10_counterfactual_hypothesis_tree",
+          "priority_score": 103.88,
+          "quality": 54.4,
+          "verified": false,
+          "voi_weight": 94.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "contradiction_link",
+          "node_id": "A05_custody_chain_gap",
+          "priority_score": 102.31,
+          "quality": 55.8,
+          "verified": false,
+          "voi_weight": 96.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "preclusion_gate",
+          "node_id": "A06_preclusion_sequence_guard",
+          "priority_score": 100.58,
+          "quality": 57.5,
+          "verified": false,
+          "voi_weight": 99.0
+        }
+      ],
+      "total_nodes": 12,
+      "unverified_nodes": 12,
+      "verified_nodes": 0,
+      "weakest_node": {
+        "backlog_items": 3,
+        "category": "contradiction_link",
+        "node_id": "A11_cross_record_reconciliation",
+        "priority_score": 133.1,
+        "quality": 36.0,
+        "verified": false,
+        "voi_weight": 93.0
+      }
+    },
+    "persistent_50tick": {
+      "max_quality": 99.5,
+      "mean_quality": 98.67,
+      "min_quality": 93.28,
+      "mode_id": "mode_a_epistemic_inquiry",
+      "open_backlog": 0,
+      "ranked_frontier": [
+        {
+          "backlog_items": 0,
+          "category": "preclusion_gate",
+          "node_id": "A06_preclusion_sequence_guard",
+          "priority_score": 29.97,
+          "quality": 99.5,
+          "verified": true,
+          "voi_weight": 99.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "contradiction_link",
+          "node_id": "A04_transfer_ledger_discrepancy",
+          "priority_score": 29.67,
+          "quality": 99.5,
+          "verified": true,
+          "voi_weight": 98.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "chronology_anchor",
+          "node_id": "A02_timeline_anchor_matrix",
+          "priority_score": 29.43,
+          "quality": 98.31,
+          "verified": true,
+          "voi_weight": 95.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "preclusion_gate",
+          "node_id": "A12_final_evidentiary_synthesis",
+          "priority_score": 29.37,
+          "quality": 99.5,
+          "verified": true,
+          "voi_weight": 97.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "contradiction_link",
+          "node_id": "A11_cross_record_reconciliation",
+          "priority_score": 29.32,
+          "quality": 97.41,
+          "verified": true,
+          "voi_weight": 93.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "contradiction_link",
+          "node_id": "A05_custody_chain_gap",
+          "priority_score": 29.07,
+          "quality": 99.5,
+          "verified": true,
+          "voi_weight": 96.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "claim_assertion",
+          "node_id": "A10_counterfactual_hypothesis_tree",
+          "priority_score": 28.47,
+          "quality": 99.5,
+          "verified": true,
+          "voi_weight": 94.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "source_record",
+          "node_id": "A09_document_authenticity_hash",
+          "priority_score": 28.3,
+          "quality": 93.28,
+          "verified": true,
+          "voi_weight": 82.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "source_record",
+          "node_id": "A01_primary_dossier_index",
+          "priority_score": 27.88,
+          "quality": 99.5,
+          "verified": true,
+          "voi_weight": 92.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "witness_corroboration",
+          "node_id": "A08_corroboration_source_beta",
+          "priority_score": 26.99,
+          "quality": 99.48,
+          "verified": true,
+          "voi_weight": 89.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "claim_assertion",
+          "node_id": "A03_entity_alias_resolution",
+          "priority_score": 26.9,
+          "quality": 99.09,
+          "verified": true,
+          "voi_weight": 88.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "witness_corroboration",
+          "node_id": "A07_corroboration_source_alpha",
+          "priority_score": 25.47,
+          "quality": 99.5,
+          "verified": true,
+          "voi_weight": 84.0
+        }
+      ],
+      "total_nodes": 12,
+      "unverified_nodes": 0,
+      "verified_nodes": 12,
+      "weakest_node": {
+        "backlog_items": 0,
+        "category": "preclusion_gate",
+        "node_id": "A06_preclusion_sequence_guard",
+        "priority_score": 29.97,
+        "quality": 99.5,
+        "verified": true,
+        "voi_weight": 99.0
+      }
+    }
+  },
+  "mode_a_traj": [
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "ecb6d53a132346e2cffb9a496063059ab1e77f76e545f0126f6ae74941c40e2b",
+      "max_quality": 52.0,
+      "mean_quality": 39.65,
+      "min_quality": 29.0,
+      "open_backlog": 33,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A12_final_evidentiary_synthesis",
+      "tick": 1,
+      "tick_ms": 9.9,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "e6a92dc15410753c1cbdaaea6922170e4ef07cc3ec11047a9d2a3193fa082aef",
+      "max_quality": 53.0,
+      "mean_quality": 41.65,
+      "min_quality": 31.0,
+      "open_backlog": 32,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A04_transfer_ledger_discrepancy",
+      "tick": 2,
+      "tick_ms": 6.55,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "fd04402e33df39a76c7b079bf4fa50349d5acaf9e1bd797b06627f9e7ce546cf",
+      "max_quality": 54.4,
+      "mean_quality": 43.6,
+      "min_quality": 33.0,
+      "open_backlog": 31,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A10_counterfactual_hypothesis_tree",
+      "tick": 3,
+      "tick_ms": 10.27,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "e22ab0b1a6b426538d766c90c7c93754bc9a8d82c555a69e2aa3eb7646341f60",
+      "max_quality": 55.8,
+      "mean_quality": 45.5,
+      "min_quality": 35.0,
+      "open_backlog": 30,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A05_custody_chain_gap",
+      "tick": 4,
+      "tick_ms": 11.12,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "1aa3a62a96547c3697be2b0867cb553814649e59a104499023d47130624d73ea",
+      "max_quality": 57.5,
+      "mean_quality": 47.38,
+      "min_quality": 36.0,
+      "open_backlog": 29,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A06_preclusion_sequence_guard",
+      "tick": 5,
+      "tick_ms": 21.52,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "069e445723a92d9717f5962fd2c1c4bc897d678674967b250d30fc2521e718b6",
+      "max_quality": 58.2,
+      "mean_quality": 49.23,
+      "min_quality": 38.0,
+      "open_backlog": 28,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A11_cross_record_reconciliation",
+      "tick": 6,
+      "tick_ms": 10.04,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "49d2f77c2d84490c4ebc3aa8c2df89ada3866ae7de537d1e30908692efd9e4d9",
+      "max_quality": 58.2,
+      "mean_quality": 49.23,
+      "min_quality": 38.0,
+      "open_backlog": 28,
+      "outcome": "ROLLED_BACK_AND_REJECTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A06_preclusion_sequence_guard",
+      "tick": 7,
+      "tick_ms": 8.84,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "ed1f58b7630aeea25c79ff0590aaac2ef5f9aacaadb19ee49808d5357e1a439c",
+      "max_quality": 59.8,
+      "mean_quality": 51.04,
+      "min_quality": 40.0,
+      "open_backlog": 27,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A02_timeline_anchor_matrix",
+      "tick": 8,
+      "tick_ms": 2.76,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "c49025951272785be16724dc8fc4c40b3b95ae3a07a42b3990bc4f3cab574777",
+      "max_quality": 61.5,
+      "mean_quality": 52.83,
+      "min_quality": 41.0,
+      "open_backlog": 26,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A08_corroboration_source_beta",
+      "tick": 9,
+      "tick_ms": 161.73,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "de5ab71a90f18efd6c140cd50dc52d145d479d10e3ce3adaf4b9853f5a75c92b",
+      "max_quality": 62.0,
+      "mean_quality": 54.58,
+      "min_quality": 44.0,
+      "open_backlog": 25,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A03_entity_alias_resolution",
+      "tick": 10,
+      "tick_ms": 10.33,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "d0c2e8965ebec3db77f4298298fe0a179227b4710be5f7456b9950a4718e700e",
+      "max_quality": 64.5,
+      "mean_quality": 56.29,
+      "min_quality": 46.0,
+      "open_backlog": 24,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A01_primary_dossier_index",
+      "tick": 11,
+      "tick_ms": 7.1,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "0c9ce9a719b09a1958610ce018de1cb53c2c2bddd3abb72f36d3888b1820a813",
+      "max_quality": 69.0,
+      "mean_quality": 58.21,
+      "min_quality": 50.8,
+      "open_backlog": 23,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A07_corroboration_source_alpha",
+      "tick": 12,
+      "tick_ms": 10.27,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "58487642e53e7aab075a3227c911a5b2d4c082e344a0b1e9048229bed51e103c",
+      "max_quality": 73.62,
+      "mean_quality": 60.11,
+      "min_quality": 52.0,
+      "open_backlog": 22,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A12_final_evidentiary_synthesis",
+      "tick": 13,
+      "tick_ms": 13.27,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "9977a5b1dc48d655e735cbe21fe3ea00dbd9ce8ddced6fde8ec8a8461bfb1a1f",
+      "max_quality": 75.08,
+      "mean_quality": 61.95,
+      "min_quality": 52.0,
+      "open_backlog": 21,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A04_transfer_ledger_discrepancy",
+      "tick": 14,
+      "tick_ms": 17.33,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "c3de5797e02872b12cee86eeedc6926ea790daefe053a6142ab56072021cc180",
+      "max_quality": 75.08,
+      "mean_quality": 61.95,
+      "min_quality": 52.0,
+      "open_backlog": 21,
+      "outcome": "ROLLED_BACK_AND_REJECTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A04_transfer_ledger_discrepancy",
+      "tick": 15,
+      "tick_ms": 27.95,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "743f97f0b28b7a5ef12cf9e1bf4fa9e59e019303db19851fe617ac09c6805fb0",
+      "max_quality": 75.08,
+      "mean_quality": 63.74,
+      "min_quality": 54.4,
+      "open_backlog": 20,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A09_document_authenticity_hash",
+      "tick": 16,
+      "tick_ms": 6.58,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "9c1c2938c9476cc65b6eeb106ef3977c732f6e2fb456961bc4ed9656153e4ad6",
+      "max_quality": 75.93,
+      "mean_quality": 65.54,
+      "min_quality": 55.8,
+      "open_backlog": 19,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A10_counterfactual_hypothesis_tree",
+      "tick": 17,
+      "tick_ms": 9.11,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "33fdf0ec67268716cdae4df1ea48b9491c08d47d60206242f8b19faf415ddb5c",
+      "max_quality": 76.78,
+      "mean_quality": 67.28,
+      "min_quality": 57.5,
+      "open_backlog": 18,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A05_custody_chain_gap",
+      "tick": 18,
+      "tick_ms": 6.05,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "6a5fda573b83464f8476b72110968ea80aeb5d4fb66c004ef81b4394e1a62b89",
+      "max_quality": 78.2,
+      "mean_quality": 69.01,
+      "min_quality": 58.2,
+      "open_backlog": 17,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A06_preclusion_sequence_guard",
+      "tick": 19,
+      "tick_ms": 8.5,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "9be3bae78224cbee6b43d15259ce56bcecc9d90e74b2ed0a9d18bb4d1b1390c5",
+      "max_quality": 78.62,
+      "mean_quality": 70.71,
+      "min_quality": 59.8,
+      "open_backlog": 16,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A11_cross_record_reconciliation",
+      "tick": 20,
+      "tick_ms": 8.08,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "fbeccc3b35ae7841854bb98a8acd2a959cb09b3879b918a1c7943fbb77c16e44",
+      "max_quality": 79.86,
+      "mean_quality": 72.38,
+      "min_quality": 61.5,
+      "open_backlog": 15,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A02_timeline_anchor_matrix",
+      "tick": 21,
+      "tick_ms": 6.9,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "3a85c388e43df164c9894fe40a26ed2c8bb2ca7fa7f65e94ef96367cad9c66a1",
+      "max_quality": 81.28,
+      "mean_quality": 74.03,
+      "min_quality": 62.0,
+      "open_backlog": 14,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A08_corroboration_source_beta",
+      "tick": 22,
+      "tick_ms": 22.09,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "1847b1e4e7b109570af2051cee99047ae3f4bcfb1d388f5a9c88a78ca093ca5a",
+      "max_quality": 81.32,
+      "mean_quality": 75.64,
+      "min_quality": 64.5,
+      "open_backlog": 13,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A03_entity_alias_resolution",
+      "tick": 23,
+      "tick_ms": 10.65,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "339fe93b896a9182dc6c7de7467eb6d2a3d0b89d06281ba41b9d20bbfaea8510",
+      "max_quality": 83.36,
+      "mean_quality": 77.21,
+      "min_quality": 69.0,
+      "open_backlog": 12,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A01_primary_dossier_index",
+      "tick": 24,
+      "tick_ms": 206.51,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "6b516216fc4dcc4422ceaf47de2c7f50931cbcf96d665f02b76940305c39cffa",
+      "max_quality": 90.16,
+      "mean_quality": 78.98,
+      "min_quality": 73.5,
+      "open_backlog": 11,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A07_corroboration_source_alpha",
+      "tick": 25,
+      "tick_ms": 28.27,
+      "total_nodes": 12,
+      "verified_nodes": 1
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "1c4083cbc03a2ef3ca860cbfdd123a1d67ed8b6d156351ab2c1df0f620532ca5",
+      "max_quality": 94.61,
+      "mean_quality": 80.73,
+      "min_quality": 73.5,
+      "open_backlog": 10,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A12_final_evidentiary_synthesis",
+      "tick": 26,
+      "tick_ms": 7.32,
+      "total_nodes": 12,
+      "verified_nodes": 2
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "12ca91b3264e004123b67837bfd6974ca314f64fb6de75859163eb32da466642",
+      "max_quality": 94.61,
+      "mean_quality": 80.73,
+      "min_quality": 73.5,
+      "open_backlog": 10,
+      "outcome": "ROLLED_BACK_AND_REJECTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A05_custody_chain_gap",
+      "tick": 27,
+      "tick_ms": 39.62,
+      "total_nodes": 12,
+      "verified_nodes": 2
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "4b048ca17f61a4e8495950038817261fb64f0de63c8350d30d68032d715ff534",
+      "max_quality": 95.39,
+      "mean_quality": 82.42,
+      "min_quality": 73.5,
+      "open_backlog": 9,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A04_transfer_ledger_discrepancy",
+      "tick": 28,
+      "tick_ms": 23.88,
+      "total_nodes": 12,
+      "verified_nodes": 3
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "3c1aa72c0258c19e47bf6408a50346a4f712123fb16ea9116fab4fa49ac38756",
+      "max_quality": 95.39,
+      "mean_quality": 84.07,
+      "min_quality": 75.93,
+      "open_backlog": 8,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A09_document_authenticity_hash",
+      "tick": 29,
+      "tick_ms": 23.3,
+      "total_nodes": 12,
+      "verified_nodes": 4
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "9cca3856f19fea6f3fbebc7590c633104c0e45019ae0001043bcbb229ecb2121",
+      "max_quality": 95.74,
+      "mean_quality": 85.72,
+      "min_quality": 76.78,
+      "open_backlog": 7,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A10_counterfactual_hypothesis_tree",
+      "tick": 30,
+      "tick_ms": 24.13,
+      "total_nodes": 12,
+      "verified_nodes": 5
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "8d4518b1494ed3504814b6dc33a1d8fb25b4d9f8dac9bf9ec65d31263160b488",
+      "max_quality": 96.08,
+      "mean_quality": 87.33,
+      "min_quality": 78.2,
+      "open_backlog": 6,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A05_custody_chain_gap",
+      "tick": 31,
+      "tick_ms": 5.27,
+      "total_nodes": 12,
+      "verified_nodes": 6
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "131292b4d68b09e8268afee753acea161d2929bd8f1712d1dbd2cabcb3d776cc",
+      "max_quality": 97.24,
+      "mean_quality": 88.91,
+      "min_quality": 78.62,
+      "open_backlog": 5,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A06_preclusion_sequence_guard",
+      "tick": 32,
+      "tick_ms": 3.02,
+      "total_nodes": 12,
+      "verified_nodes": 7
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "b3eb431a2671a1f030503a81de5e3d8c80608673ca57b356627d6c94f61cd094",
+      "max_quality": 97.41,
+      "mean_quality": 90.48,
+      "min_quality": 79.86,
+      "open_backlog": 4,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A11_cross_record_reconciliation",
+      "tick": 33,
+      "tick_ms": 2.67,
+      "total_nodes": 12,
+      "verified_nodes": 8
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "ec0f385f45fac9127bc4eb030577887f3eaebc32fcdb3e8db2c38fde02894483",
+      "max_quality": 98.31,
+      "mean_quality": 92.02,
+      "min_quality": 81.28,
+      "open_backlog": 3,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A02_timeline_anchor_matrix",
+      "tick": 34,
+      "tick_ms": 4.14,
+      "total_nodes": 12,
+      "verified_nodes": 9
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "580f79abb62f82ca4f3ece4690ba7016943e2c7475207c86864880646764c2ff",
+      "max_quality": 99.48,
+      "mean_quality": 93.53,
+      "min_quality": 81.32,
+      "open_backlog": 2,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A08_corroboration_source_beta",
+      "tick": 35,
+      "tick_ms": 12.08,
+      "total_nodes": 12,
+      "verified_nodes": 10
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "6a9eb6fda6b23c0d796850b551959aa0ff807771d0bf2dfcbdfcc6dc696decd8",
+      "max_quality": 99.48,
+      "mean_quality": 95.01,
+      "min_quality": 83.36,
+      "open_backlog": 1,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "A03_entity_alias_resolution",
+      "tick": 36,
+      "tick_ms": 6.8,
+      "total_nodes": 12,
+      "verified_nodes": 11
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "4b764da0655ea7ba77e0894e971832578955e0039c9057b5794b370bdc7ebd83",
+      "max_quality": 99.5,
+      "mean_quality": 96.36,
+      "min_quality": 90.16,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 1,
+      "stages_executed": 10,
+      "target_node_id": "A01_primary_dossier_index",
+      "tick": 37,
+      "tick_ms": 2.34,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "d460001b5f78b28dbe755fd7a22711018f37cff43d89f0d90bb7a3dd949309c4",
+      "max_quality": 99.5,
+      "mean_quality": 96.77,
+      "min_quality": 90.16,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 2,
+      "stages_executed": 10,
+      "target_node_id": "A12_final_evidentiary_synthesis",
+      "tick": 38,
+      "tick_ms": 3.58,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "add3a9915d734c0f4eed9e698899c06a26f1fe974566006918b90a1ea4a14b22",
+      "max_quality": 99.5,
+      "mean_quality": 96.77,
+      "min_quality": 90.16,
+      "open_backlog": 0,
+      "outcome": "ROLLED_BACK_AND_REJECTED",
+      "stability_streak": 3,
+      "stages_executed": 10,
+      "target_node_id": "A12_final_evidentiary_synthesis",
+      "tick": 39,
+      "tick_ms": 3.45,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "56e7d9645d6c71b4ce8e3bb2086cf45ef45b945790ee0c5f630d5e32ba5e2a4f",
+      "max_quality": 99.5,
+      "mean_quality": 97.11,
+      "min_quality": 90.16,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 4,
+      "stages_executed": 10,
+      "target_node_id": "A04_transfer_ledger_discrepancy",
+      "tick": 40,
+      "tick_ms": 8.19,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "e73c31b076db0a6f3eef6824e949888cd1544687818cc7ffe9265e94e68549c6",
+      "max_quality": 99.5,
+      "mean_quality": 97.3,
+      "min_quality": 90.16,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 5,
+      "stages_executed": 10,
+      "target_node_id": "A06_preclusion_sequence_guard",
+      "tick": 41,
+      "tick_ms": 135.03,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "7cf667e93416ae8dc0a25b915f37d405807bb2dc112b370e426af4989100f5f0",
+      "max_quality": 99.5,
+      "mean_quality": 97.58,
+      "min_quality": 90.16,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 6,
+      "stages_executed": 10,
+      "target_node_id": "A05_custody_chain_gap",
+      "tick": 42,
+      "tick_ms": 18.94,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "d2c58b168d0e9d9847ff3985583556ad795fba91b8707c61a836798d7f9c0e7d",
+      "max_quality": 99.5,
+      "mean_quality": 98.36,
+      "min_quality": 93.28,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 7,
+      "stages_executed": 10,
+      "target_node_id": "A07_corroboration_source_alpha",
+      "tick": 43,
+      "tick_ms": 19.98,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "008fac2e85abb894c2befe0b048854320451c951f7eaac13b947b7d691a27bad",
+      "max_quality": 99.5,
+      "mean_quality": 98.67,
+      "min_quality": 93.28,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 8,
+      "stages_executed": 10,
+      "target_node_id": "A10_counterfactual_hypothesis_tree",
+      "tick": 44,
+      "tick_ms": 14.92,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "37c18cd9e2105df3c3fc689a4424a8d9cc29fbab4f0e12a03cc2ef21990f4ca2",
+      "max_quality": 99.5,
+      "mean_quality": 98.67,
+      "min_quality": 93.28,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 9,
+      "stages_executed": 10,
+      "target_node_id": "A06_preclusion_sequence_guard",
+      "tick": 45,
+      "tick_ms": 15.95,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "0af4528bb36e2f6a74906124d1592edfe0244f86cd6e5610f067f8e8ebd972ec",
+      "max_quality": 99.5,
+      "mean_quality": 98.67,
+      "min_quality": 93.28,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 10,
+      "stages_executed": 10,
+      "target_node_id": "A06_preclusion_sequence_guard",
+      "tick": 46,
+      "tick_ms": 32.46,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "1416e544a6f58dc88cc927169dae0617875d68ac83811c88619bd167d28309c2",
+      "max_quality": 99.5,
+      "mean_quality": 98.67,
+      "min_quality": 93.28,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 11,
+      "stages_executed": 10,
+      "target_node_id": "A06_preclusion_sequence_guard",
+      "tick": 47,
+      "tick_ms": 6.87,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "6f7f6a560441fc98d97e8421f3b64522fffd5ca2ac35ae3e64fb16ce2cab8200",
+      "max_quality": 99.5,
+      "mean_quality": 98.67,
+      "min_quality": 93.28,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 12,
+      "stages_executed": 10,
+      "target_node_id": "A06_preclusion_sequence_guard",
+      "tick": 48,
+      "tick_ms": 6.97,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "0395d55572387c1335601336204639ee00b2d245f8c953073fe9efb3373de75d",
+      "max_quality": 99.5,
+      "mean_quality": 98.67,
+      "min_quality": 93.28,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 13,
+      "stages_executed": 10,
+      "target_node_id": "A06_preclusion_sequence_guard",
+      "tick": 49,
+      "tick_ms": 10.7,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "f396b72c63dd410e252c27d4f3e3988dd388929ce36ac6b18e553c7a8d2d5f9d",
+      "max_quality": 99.5,
+      "mean_quality": 98.67,
+      "min_quality": 93.28,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 14,
+      "stages_executed": 10,
+      "target_node_id": "A06_preclusion_sequence_guard",
+      "tick": 50,
+      "tick_ms": 15.19,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    }
+  ],
+  "mode_b_arms": {
+    "bare_1tick": {
+      "max_quality": 50.0,
+      "mean_quality": 38.42,
+      "min_quality": 28.0,
+      "mode_id": "mode_b_spatial_craft",
+      "open_backlog": 33,
+      "ranked_frontier": [
+        {
+          "backlog_items": 3,
+          "category": "surface_pbr_channel",
+          "node_id": "B04_pbr_roughness_micro_detail",
+          "priority_score": 146.4,
+          "quality": 28.0,
+          "verified": false,
+          "voi_weight": 96.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "lighting_rig",
+          "node_id": "B06_three_point_lighting_rig",
+          "priority_score": 143.9,
+          "quality": 30.0,
+          "verified": false,
+          "voi_weight": 98.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "surface_pbr_channel",
+          "node_id": "B03_pbr_albedo_value_balance",
+          "priority_score": 141.45,
+          "quality": 31.0,
+          "verified": false,
+          "voi_weight": 95.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "geometry_topology",
+          "node_id": "B01_primary_silhouette_mesh",
+          "priority_score": 137.4,
+          "quality": 34.0,
+          "verified": false,
+          "voi_weight": 97.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "surface_pbr_channel",
+          "node_id": "B05_normal_and_ao_cavity_baking",
+          "priority_score": 132.5,
+          "quality": 36.0,
+          "verified": false,
+          "voi_weight": 91.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "interaction_mechanic",
+          "node_id": "B09_core_interaction_mechanic",
+          "priority_score": 131.85,
+          "quality": 37.0,
+          "verified": false,
+          "voi_weight": 94.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "geometry_topology",
+          "node_id": "B02_secondary_bevel_chamfers",
+          "priority_score": 126.95,
+          "quality": 39.0,
+          "verified": false,
+          "voi_weight": 88.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "polish_backlog",
+          "node_id": "B11_hud_and_typographic_clarity",
+          "priority_score": 123.25,
+          "quality": 41.0,
+          "verified": false,
+          "voi_weight": 86.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "lighting_rig",
+          "node_id": "B07_contact_shadow_cascade",
+          "priority_score": 122.0,
+          "quality": 42.0,
+          "verified": false,
+          "voi_weight": 87.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "lighting_rig",
+          "node_id": "B08_camera_composition_framing",
+          "priority_score": 115.75,
+          "quality": 45.0,
+          "verified": false,
+          "voi_weight": 85.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "runtime_budget",
+          "node_id": "B10_frame_time_lod_budget",
+          "priority_score": 112.6,
+          "quality": 48.0,
+          "verified": false,
+          "voi_weight": 90.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "polish_backlog",
+          "node_id": "B12_end_to_end_polish_audit",
+          "priority_score": 112.2,
+          "quality": 50.0,
+          "verified": false,
+          "voi_weight": 99.0
+        }
+      ],
+      "total_nodes": 12,
+      "unverified_nodes": 12,
+      "verified_nodes": 0,
+      "weakest_node": {
+        "backlog_items": 3,
+        "category": "surface_pbr_channel",
+        "node_id": "B04_pbr_roughness_micro_detail",
+        "priority_score": 146.4,
+        "quality": 28.0,
+        "verified": false,
+        "voi_weight": 96.0
+      }
+    },
+    "fixed_5tick": {
+      "max_quality": 56.8,
+      "mean_quality": 46.3,
+      "min_quality": 36.0,
+      "mode_id": "mode_b_spatial_craft",
+      "open_backlog": 29,
+      "ranked_frontier": [
+        {
+          "backlog_items": 3,
+          "category": "surface_pbr_channel",
+          "node_id": "B05_normal_and_ao_cavity_baking",
+          "priority_score": 132.5,
+          "quality": 36.0,
+          "verified": false,
+          "voi_weight": 91.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "interaction_mechanic",
+          "node_id": "B09_core_interaction_mechanic",
+          "priority_score": 131.85,
+          "quality": 37.0,
+          "verified": false,
+          "voi_weight": 94.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "geometry_topology",
+          "node_id": "B02_secondary_bevel_chamfers",
+          "priority_score": 126.95,
+          "quality": 39.0,
+          "verified": false,
+          "voi_weight": 88.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "polish_backlog",
+          "node_id": "B11_hud_and_typographic_clarity",
+          "priority_score": 123.25,
+          "quality": 41.0,
+          "verified": false,
+          "voi_weight": 86.0
+        },
+        {
+          "backlog_items": 3,
+          "category": "lighting_rig",
+          "node_id": "B07_contact_shadow_cascade",
+          "priority_score": 122.0,
+          "quality": 42.0,
+          "verified": false,
+          "voi_weight": 87.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "lighting_rig",
+          "node_id": "B08_camera_composition_framing",
+          "priority_score": 115.75,
+          "quality": 45.0,
+          "verified": false,
+          "voi_weight": 85.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "runtime_budget",
+          "node_id": "B10_frame_time_lod_budget",
+          "priority_score": 112.6,
+          "quality": 48.0,
+          "verified": false,
+          "voi_weight": 90.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "polish_backlog",
+          "node_id": "B12_end_to_end_polish_audit",
+          "priority_score": 112.2,
+          "quality": 50.0,
+          "verified": false,
+          "voi_weight": 99.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "surface_pbr_channel",
+          "node_id": "B04_pbr_roughness_micro_detail",
+          "priority_score": 107.58,
+          "quality": 52.4,
+          "verified": false,
+          "voi_weight": 96.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "lighting_rig",
+          "node_id": "B06_three_point_lighting_rig",
+          "priority_score": 106.01,
+          "quality": 53.8,
+          "verified": false,
+          "voi_weight": 98.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "surface_pbr_channel",
+          "node_id": "B03_pbr_albedo_value_balance",
+          "priority_score": 103.87,
+          "quality": 54.6,
+          "verified": false,
+          "voi_weight": 95.0
+        },
+        {
+          "backlog_items": 2,
+          "category": "geometry_topology",
+          "node_id": "B01_primary_silhouette_mesh",
+          "priority_score": 101.06,
+          "quality": 56.8,
+          "verified": false,
+          "voi_weight": 97.0
+        }
+      ],
+      "total_nodes": 12,
+      "unverified_nodes": 12,
+      "verified_nodes": 0,
+      "weakest_node": {
+        "backlog_items": 3,
+        "category": "surface_pbr_channel",
+        "node_id": "B05_normal_and_ao_cavity_baking",
+        "priority_score": 132.5,
+        "quality": 36.0,
+        "verified": false,
+        "voi_weight": 91.0
+      }
+    },
+    "persistent_50tick": {
+      "max_quality": 99.5,
+      "mean_quality": 99.13,
+      "min_quality": 97.41,
+      "mode_id": "mode_b_spatial_craft",
+      "open_backlog": 0,
+      "ranked_frontier": [
+        {
+          "backlog_items": 0,
+          "category": "polish_backlog",
+          "node_id": "B12_end_to_end_polish_audit",
+          "priority_score": 29.97,
+          "quality": 99.5,
+          "verified": true,
+          "voi_weight": 99.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "lighting_rig",
+          "node_id": "B06_three_point_lighting_rig",
+          "priority_score": 29.67,
+          "quality": 99.5,
+          "verified": true,
+          "voi_weight": 98.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "interaction_mechanic",
+          "node_id": "B09_core_interaction_mechanic",
+          "priority_score": 29.38,
+          "quality": 97.86,
+          "verified": true,
+          "voi_weight": 94.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "geometry_topology",
+          "node_id": "B01_primary_silhouette_mesh",
+          "priority_score": 29.37,
+          "quality": 99.5,
+          "verified": true,
+          "voi_weight": 97.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "surface_pbr_channel",
+          "node_id": "B04_pbr_roughness_micro_detail",
+          "priority_score": 29.07,
+          "quality": 99.5,
+          "verified": true,
+          "voi_weight": 96.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "surface_pbr_channel",
+          "node_id": "B03_pbr_albedo_value_balance",
+          "priority_score": 28.77,
+          "quality": 99.5,
+          "verified": true,
+          "voi_weight": 95.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "surface_pbr_channel",
+          "node_id": "B05_normal_and_ao_cavity_baking",
+          "priority_score": 28.72,
+          "quality": 97.41,
+          "verified": true,
+          "voi_weight": 91.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "runtime_budget",
+          "node_id": "B10_frame_time_lod_budget",
+          "priority_score": 27.27,
+          "quality": 99.5,
+          "verified": true,
+          "voi_weight": 90.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "geometry_topology",
+          "node_id": "B02_secondary_bevel_chamfers",
+          "priority_score": 27.09,
+          "quality": 98.75,
+          "verified": true,
+          "voi_weight": 88.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "lighting_rig",
+          "node_id": "B07_contact_shadow_cascade",
+          "priority_score": 26.38,
+          "quality": 99.5,
+          "verified": true,
+          "voi_weight": 87.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "polish_backlog",
+          "node_id": "B11_hud_and_typographic_clarity",
+          "priority_score": 26.07,
+          "quality": 99.5,
+          "verified": true,
+          "voi_weight": 86.0
+        },
+        {
+          "backlog_items": 0,
+          "category": "lighting_rig",
+          "node_id": "B08_camera_composition_framing",
+          "priority_score": 25.77,
+          "quality": 99.5,
+          "verified": true,
+          "voi_weight": 85.0
+        }
+      ],
+      "total_nodes": 12,
+      "unverified_nodes": 0,
+      "verified_nodes": 12,
+      "weakest_node": {
+        "backlog_items": 0,
+        "category": "polish_backlog",
+        "node_id": "B12_end_to_end_polish_audit",
+        "priority_score": 29.97,
+        "quality": 99.5,
+        "verified": true,
+        "voi_weight": 99.0
+      }
+    }
+  },
+  "mode_b_traj": [
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "0a7b0cffd0c35ba38460f979b14603012e94faeb548390d049c39ac22788031d",
+      "max_quality": 50.0,
+      "mean_quality": 38.42,
+      "min_quality": 28.0,
+      "open_backlog": 33,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B12_end_to_end_polish_audit",
+      "tick": 1,
+      "tick_ms": 10.16,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "da55e548898f384f47e43d2f199353af47b5bb1c24ac20f6c5f163fe700e9dc3",
+      "max_quality": 52.4,
+      "mean_quality": 40.45,
+      "min_quality": 30.0,
+      "open_backlog": 32,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B04_pbr_roughness_micro_detail",
+      "tick": 2,
+      "tick_ms": 13.58,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "57aab5d3a559f475f22924e4496a2eba1ebee25ab61cf08ffe1fa7e422f253a2",
+      "max_quality": 53.8,
+      "mean_quality": 42.43,
+      "min_quality": 31.0,
+      "open_backlog": 31,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B06_three_point_lighting_rig",
+      "tick": 3,
+      "tick_ms": 7.96,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "3ccc26c87221909d2b86a13d838432806de4cb840259dba7f8e57d04b50bb23f",
+      "max_quality": 54.6,
+      "mean_quality": 44.4,
+      "min_quality": 34.0,
+      "open_backlog": 30,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B03_pbr_albedo_value_balance",
+      "tick": 4,
+      "tick_ms": 9.17,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "f583fd1d31149ededf1cf2f54ec807d64e91be33da5c9d4d4547e9571e155b41",
+      "max_quality": 56.8,
+      "mean_quality": 46.3,
+      "min_quality": 36.0,
+      "open_backlog": 29,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B01_primary_silhouette_mesh",
+      "tick": 5,
+      "tick_ms": 8.67,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "a15b4a89a8c806ef388f336edb477197bf0a7a025a946980d84c9f1b9efb11ca",
+      "max_quality": 58.2,
+      "mean_quality": 48.15,
+      "min_quality": 37.0,
+      "open_backlog": 28,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B05_normal_and_ao_cavity_baking",
+      "tick": 6,
+      "tick_ms": 4.94,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "d65ee733c68119edd8672172337b055f0a8d6598b9ef74a36b0057b0fd3f8b95",
+      "max_quality": 59.0,
+      "mean_quality": 49.98,
+      "min_quality": 39.0,
+      "open_backlog": 27,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B09_core_interaction_mechanic",
+      "tick": 7,
+      "tick_ms": 4.56,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "c10aec6fa627fb8ce32978a8de785b925fa932a469c24ddfc5186e167f63bc95",
+      "max_quality": 59.0,
+      "mean_quality": 49.98,
+      "min_quality": 39.0,
+      "open_backlog": 27,
+      "outcome": "ROLLED_BACK_AND_REJECTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B03_pbr_albedo_value_balance",
+      "tick": 8,
+      "tick_ms": 6.09,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "d18eef9fcb84127fa95a6d29dede4513e319a0a2024cb193a54da9a0d7eb0a55",
+      "max_quality": 60.6,
+      "mean_quality": 51.78,
+      "min_quality": 41.0,
+      "open_backlog": 26,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B02_secondary_bevel_chamfers",
+      "tick": 9,
+      "tick_ms": 4.55,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "bf7d0d1283eec68b11003844cd267cd4ccb22bd79816498d7c9856829aa06dcc",
+      "max_quality": 62.2,
+      "mean_quality": 53.55,
+      "min_quality": 42.0,
+      "open_backlog": 25,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B11_hud_and_typographic_clarity",
+      "tick": 10,
+      "tick_ms": 20.4,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "d84ffb7d2d0c4e6b782d74bd74e3ab446ad61d0fa36ffdf214ee0f74ff8595cc",
+      "max_quality": 63.0,
+      "mean_quality": 55.3,
+      "min_quality": 45.0,
+      "open_backlog": 24,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B07_contact_shadow_cascade",
+      "tick": 11,
+      "tick_ms": 4.6,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "532f343dbaa15fdc0322a073c78461f031a6e17d183c733396b01694321842f8",
+      "max_quality": 68.0,
+      "mean_quality": 57.22,
+      "min_quality": 48.0,
+      "open_backlog": 23,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B08_camera_composition_framing",
+      "tick": 12,
+      "tick_ms": 3.17,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "432b8059edb113c274f10d01e134073e545429f5bd6a119d983f1761fa54985e",
+      "max_quality": 70.5,
+      "mean_quality": 59.09,
+      "min_quality": 50.0,
+      "open_backlog": 22,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B10_frame_time_lod_budget",
+      "tick": 13,
+      "tick_ms": 112.04,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "8d903a6372deeea52605c63ddb0241de87e43d545d345efca2262f0b97639888",
+      "max_quality": 73.0,
+      "mean_quality": 61.01,
+      "min_quality": 52.4,
+      "open_backlog": 21,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B12_end_to_end_polish_audit",
+      "tick": 14,
+      "tick_ms": 15.15,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "eb5b57ff14f443e6359ab63a04c192cdf3564791388859c6d1fe9b3afa504e57",
+      "max_quality": 74.85,
+      "mean_quality": 62.88,
+      "min_quality": 53.8,
+      "open_backlog": 20,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B04_pbr_roughness_micro_detail",
+      "tick": 15,
+      "tick_ms": 39.59,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "9cbc4feffc1922370a0ba394a8b9436e304477f072d3b5758c3ec6071104ca18",
+      "max_quality": 75.7,
+      "mean_quality": 64.7,
+      "min_quality": 54.6,
+      "open_backlog": 19,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B06_three_point_lighting_rig",
+      "tick": 16,
+      "tick_ms": 30.45,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "120b1c417191f85c4783b691ef4fa00a774528dc8e9ea836e7b387d8f150419f",
+      "max_quality": 75.7,
+      "mean_quality": 64.7,
+      "min_quality": 54.6,
+      "open_backlog": 19,
+      "outcome": "ROLLED_BACK_AND_REJECTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B10_frame_time_lod_budget",
+      "tick": 17,
+      "tick_ms": 20.93,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "4fea31bbdd75b7c13b1601643fa2cbd3ed7e4f3bb33f7449af9ab2faa45e04e6",
+      "max_quality": 76.31,
+      "mean_quality": 66.51,
+      "min_quality": 56.8,
+      "open_backlog": 18,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B03_pbr_albedo_value_balance",
+      "tick": 18,
+      "tick_ms": 19.54,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "511381605c5932879a8ce53e3ce76596a9179c60385d0c06472c50caeae24bb9",
+      "max_quality": 77.78,
+      "mean_quality": 68.26,
+      "min_quality": 58.2,
+      "open_backlog": 17,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B01_primary_silhouette_mesh",
+      "tick": 19,
+      "tick_ms": 15.62,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "c313219ddc05c5928df122d0c73b5883894870d62b76dcc6ac8ff06cbdadb116",
+      "max_quality": 78.62,
+      "mean_quality": 69.96,
+      "min_quality": 59.0,
+      "open_backlog": 16,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B05_normal_and_ao_cavity_baking",
+      "tick": 20,
+      "tick_ms": 20.16,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "ade3d1177ca75bbcab013ef03f370a35ccea5e5f2b1c618889df3ce569046e1b",
+      "max_quality": 79.24,
+      "mean_quality": 71.65,
+      "min_quality": 60.6,
+      "open_backlog": 15,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B09_core_interaction_mechanic",
+      "tick": 21,
+      "tick_ms": 8.49,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "086c761708044084fbcf52be8a11dd0528d9045d2cb858f9baaddf749249509e",
+      "max_quality": 80.47,
+      "mean_quality": 73.31,
+      "min_quality": 62.2,
+      "open_backlog": 14,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B02_secondary_bevel_chamfers",
+      "tick": 22,
+      "tick_ms": 17.73,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "986df8fdeead586a4a051a384779f19a62485daf6aa359055a68581ba20725dc",
+      "max_quality": 81.7,
+      "mean_quality": 74.93,
+      "min_quality": 63.0,
+      "open_backlog": 13,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B11_hud_and_typographic_clarity",
+      "tick": 23,
+      "tick_ms": 3.32,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "98fe5edd81232432d861621e9bc2d5fcac09e4185fab7a34dc2dccc8f0dcab83",
+      "max_quality": 82.32,
+      "mean_quality": 76.54,
+      "min_quality": 68.0,
+      "open_backlog": 12,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B07_contact_shadow_cascade",
+      "tick": 24,
+      "tick_ms": 7.58,
+      "total_nodes": 12,
+      "verified_nodes": 0
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "2c034583081f26f6690085c8191479129122e70b972ba9b2d0752ce9162d132e",
+      "max_quality": 89.16,
+      "mean_quality": 78.3,
+      "min_quality": 70.5,
+      "open_backlog": 11,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B08_camera_composition_framing",
+      "tick": 25,
+      "tick_ms": 10.89,
+      "total_nodes": 12,
+      "verified_nodes": 1
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "f39e5c173f8e7b01cf8a2ed12f5ba3bc092c3f32c7707b951def67e9f2d0e078",
+      "max_quality": 91.2,
+      "mean_quality": 80.03,
+      "min_quality": 73.0,
+      "open_backlog": 10,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B10_frame_time_lod_budget",
+      "tick": 26,
+      "tick_ms": 7.51,
+      "total_nodes": 12,
+      "verified_nodes": 2
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "cf7503db22519f5206b8751a8e5491a1d9b9df85b0c6d6f86dbe1572c00f1779",
+      "max_quality": 94.16,
+      "mean_quality": 81.79,
+      "min_quality": 74.85,
+      "open_backlog": 9,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B12_end_to_end_polish_audit",
+      "tick": 27,
+      "tick_ms": 4.18,
+      "total_nodes": 12,
+      "verified_nodes": 3
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "e26f4ad28548c5584714f527f490ad496c07c3bc6ccda393218e5a1699d88257",
+      "max_quality": 94.16,
+      "mean_quality": 81.79,
+      "min_quality": 74.85,
+      "open_backlog": 9,
+      "outcome": "ROLLED_BACK_AND_REJECTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B06_three_point_lighting_rig",
+      "tick": 28,
+      "tick_ms": 9.31,
+      "total_nodes": 12,
+      "verified_nodes": 3
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "7a043f35cacdb506cc2674cc3b5dc7d8b7f8f69a8c93277a524287b2d8f9bcd9",
+      "max_quality": 95.5,
+      "mean_quality": 83.51,
+      "min_quality": 75.7,
+      "open_backlog": 8,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B04_pbr_roughness_micro_detail",
+      "tick": 29,
+      "tick_ms": 4.65,
+      "total_nodes": 12,
+      "verified_nodes": 4
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "6a464fa9ef397427ea452d9f839a2fabb9bec6f3feedf2ffaaf490a4740b42cf",
+      "max_quality": 95.84,
+      "mean_quality": 85.19,
+      "min_quality": 76.31,
+      "open_backlog": 7,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B06_three_point_lighting_rig",
+      "tick": 30,
+      "tick_ms": 14.92,
+      "total_nodes": 12,
+      "verified_nodes": 5
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "38aeb0eb5e3ce29aa0dd4f095881761ab39ae7022f8bb3946d381d12988f179d",
+      "max_quality": 96.29,
+      "mean_quality": 86.86,
+      "min_quality": 77.78,
+      "open_backlog": 6,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B03_pbr_albedo_value_balance",
+      "tick": 31,
+      "tick_ms": 9.89,
+      "total_nodes": 12,
+      "verified_nodes": 6
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "802adcd148fcbd0d10ee98209cb8ae10e92946306352c3ae768ec979e9dd2d87",
+      "max_quality": 97.08,
+      "mean_quality": 88.46,
+      "min_quality": 78.62,
+      "open_backlog": 5,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B01_primary_silhouette_mesh",
+      "tick": 32,
+      "tick_ms": 6.86,
+      "total_nodes": 12,
+      "verified_nodes": 7
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "f60b7af01fe6472166929a639b2d68e8fdae016fe6af3a88bd3fe589a0ee7355",
+      "max_quality": 97.41,
+      "mean_quality": 90.03,
+      "min_quality": 79.24,
+      "open_backlog": 4,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B05_normal_and_ao_cavity_baking",
+      "tick": 33,
+      "tick_ms": 11.58,
+      "total_nodes": 12,
+      "verified_nodes": 8
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "be6e177867301962f66ae212090846a8ab2181c73a7182d298166a7d7bc1b3e4",
+      "max_quality": 97.86,
+      "mean_quality": 91.58,
+      "min_quality": 80.47,
+      "open_backlog": 3,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B09_core_interaction_mechanic",
+      "tick": 34,
+      "tick_ms": 9.8,
+      "total_nodes": 12,
+      "verified_nodes": 9
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "8a149bb86624ab10c20cc7bf073a495194bcf8ecad8df826d9ad5fd1f2db735c",
+      "max_quality": 98.75,
+      "mean_quality": 93.11,
+      "min_quality": 81.7,
+      "open_backlog": 2,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B02_secondary_bevel_chamfers",
+      "tick": 35,
+      "tick_ms": 20.42,
+      "total_nodes": 12,
+      "verified_nodes": 10
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "9210cc1804e74c2c30355e9bc956b2dffb94b2c68711c26136d225711d8cbed1",
+      "max_quality": 99.5,
+      "mean_quality": 94.59,
+      "min_quality": 82.32,
+      "open_backlog": 1,
+      "outcome": "PROMOTED",
+      "stability_streak": 0,
+      "stages_executed": 10,
+      "target_node_id": "B11_hud_and_typographic_clarity",
+      "tick": 36,
+      "tick_ms": 122.85,
+      "total_nodes": 12,
+      "verified_nodes": 11
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "5b9e84a67719dc482a87e5d456e00c2aa2e836f3a4cf115976723d7d443000ca",
+      "max_quality": 99.5,
+      "mean_quality": 96.02,
+      "min_quality": 89.16,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 1,
+      "stages_executed": 10,
+      "target_node_id": "B07_contact_shadow_cascade",
+      "tick": 37,
+      "tick_ms": 35.17,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "BLOCK_STOP_CONTINUE",
+      "chain_sha256": "b23700d8a947d4de9a1982938438f60b0ef663888bea5821c711d3e9def0d435",
+      "max_quality": 99.5,
+      "mean_quality": 96.47,
+      "min_quality": 89.16,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 2,
+      "stages_executed": 10,
+      "target_node_id": "B12_end_to_end_polish_audit",
+      "tick": 38,
+      "tick_ms": 22.03,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "1e2eeca9ce3fc2e63fad5e98f768e9b62c0bb7143ba94889bd7575e6b433dea7",
+      "max_quality": 99.5,
+      "mean_quality": 97.16,
+      "min_quality": 89.16,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 3,
+      "stages_executed": 10,
+      "target_node_id": "B10_frame_time_lod_budget",
+      "tick": 39,
+      "tick_ms": 9.99,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "e709ab4777c8e6c60d649bfbfb3d696e9b17c03c7203ba90357b32eea6c93050",
+      "max_quality": 99.5,
+      "mean_quality": 97.46,
+      "min_quality": 89.16,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 4,
+      "stages_executed": 10,
+      "target_node_id": "B06_three_point_lighting_rig",
+      "tick": 40,
+      "tick_ms": 25.53,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "90bfed68dbe46293034ff40764cf2825d9afd6749730894b23394120766212b5",
+      "max_quality": 99.5,
+      "mean_quality": 98.32,
+      "min_quality": 95.5,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 5,
+      "stages_executed": 10,
+      "target_node_id": "B08_camera_composition_framing",
+      "tick": 41,
+      "tick_ms": 10.02,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "597a4023504a40b20d809bd108d6bfbc5a8200987fabde05d9a7b372f2eab29e",
+      "max_quality": 99.5,
+      "mean_quality": 98.32,
+      "min_quality": 95.5,
+      "open_backlog": 0,
+      "outcome": "ROLLED_BACK_AND_REJECTED",
+      "stability_streak": 6,
+      "stages_executed": 10,
+      "target_node_id": "B01_primary_silhouette_mesh",
+      "tick": 42,
+      "tick_ms": 19.54,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "07ae3b92e59e25ef7f0dfef09e33686efc89e6d205763fda80fb6d55ce4a25db",
+      "max_quality": 99.5,
+      "mean_quality": 98.66,
+      "min_quality": 96.29,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 7,
+      "stages_executed": 10,
+      "target_node_id": "B04_pbr_roughness_micro_detail",
+      "tick": 43,
+      "tick_ms": 6.26,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "fc3c2c4cf1e2f34ac01c683106831d1ac0b66efc6d4f1d1be8dff09c510f5eb0",
+      "max_quality": 99.5,
+      "mean_quality": 98.86,
+      "min_quality": 96.29,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 8,
+      "stages_executed": 10,
+      "target_node_id": "B01_primary_silhouette_mesh",
+      "tick": 44,
+      "tick_ms": 7.03,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "1dd4e6a94291b940330f8f3491a9da659203a30b0fa70767f232f7210bb2ca54",
+      "max_quality": 99.5,
+      "mean_quality": 99.13,
+      "min_quality": 97.41,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 9,
+      "stages_executed": 10,
+      "target_node_id": "B03_pbr_albedo_value_balance",
+      "tick": 45,
+      "tick_ms": 18.98,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "656767d6cd89801040dd9b6790cfc8082f979bc4df6d348580cf5e6c862ed2d2",
+      "max_quality": 99.5,
+      "mean_quality": 99.13,
+      "min_quality": 97.41,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 10,
+      "stages_executed": 10,
+      "target_node_id": "B12_end_to_end_polish_audit",
+      "tick": 46,
+      "tick_ms": 3.89,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "edf2b26846ab40bdd0a9a02a0d00999173fe8a0540df5bbf02cdc56184a96131",
+      "max_quality": 99.5,
+      "mean_quality": 99.13,
+      "min_quality": 97.41,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 11,
+      "stages_executed": 10,
+      "target_node_id": "B12_end_to_end_polish_audit",
+      "tick": 47,
+      "tick_ms": 6.18,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "f17ac4969f128685682c15aef2c37dbf7366ced27fd31e8a8d9f1d902cd4c180",
+      "max_quality": 99.5,
+      "mean_quality": 99.13,
+      "min_quality": 97.41,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 12,
+      "stages_executed": 10,
+      "target_node_id": "B12_end_to_end_polish_audit",
+      "tick": 48,
+      "tick_ms": 7.39,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "8fbe20341fa3de4af9fa5111fd6416459e60108f120a22a4ce4147f4b60ef2c9",
+      "max_quality": 99.5,
+      "mean_quality": 99.13,
+      "min_quality": 97.41,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 13,
+      "stages_executed": 10,
+      "target_node_id": "B12_end_to_end_polish_audit",
+      "tick": 49,
+      "tick_ms": 10.0,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    },
+    {
+      "anti_stop_decision": "ALLOW_STOP_CONVERGED",
+      "chain_sha256": "6d820e82380ba4f947832767056d7449cbeff19acbfd20fb7a62a327676d6b08",
+      "max_quality": 99.5,
+      "mean_quality": 99.13,
+      "min_quality": 97.41,
+      "open_backlog": 0,
+      "outcome": "PROMOTED",
+      "stability_streak": 14,
+      "stages_executed": 10,
+      "target_node_id": "B12_end_to_end_polish_audit",
+      "tick": 50,
+      "tick_ms": 14.53,
+      "total_nodes": 12,
+      "verified_nodes": 12
+    }
+  ],
+  "ntier_validation": {
+    "all_passed": true,
+    "records": [
+      {
+        "journal_mode": "wal",
+        "label": "Minimal 2-Tier Compact WAL Fabric (N = 2)",
+        "preset_id": "minimal_2tier",
+        "snapshot_digest_sha256": "63747c84071296733ecfd84417bb880577af9c6aefda85b02086ba0f6e4347d6",
+        "sqlite_registered_tiers": 2,
+        "tier_count": 2,
+        "topology_digest_sha256": "fda0755e8094134ecb0850490c063bfbeef7647860e6e69b3c28dc07e7dd09c5",
+        "zero_code_edits_ok": true
+      },
+      {
+        "journal_mode": "wal",
+        "label": "Default 5-Tier Dual-Mode WAL Fabric (N = 5)",
+        "preset_id": "default_5tier",
+        "snapshot_digest_sha256": "027986ffebed3d5bd1fdd0a71ea44fa365a137e63adf172a98b394107ddd2ff5",
+        "sqlite_registered_tiers": 5,
+        "tier_count": 5,
+        "topology_digest_sha256": "af04e237a5072bab094e5fdf685975ee532b4c535d4e257aab2bda68d5e359d0",
+        "zero_code_edits_ok": true
+      },
+      {
+        "journal_mode": "wal",
+        "label": "Custom 7-Tier Research Fabric (N = 7)",
+        "preset_id": "custom_7tier_zero_code_edit",
+        "snapshot_digest_sha256": "4ac232be0b1af12ba8d71b9cb0f1f831b5085ad7db297fe0d3cc54a615101138",
+        "sqlite_registered_tiers": 7,
+        "tier_count": 7,
+        "topology_digest_sha256": "f27d7583518e546159b3e8d0b39120bef8e3cde302e3ac2084a60e931e284c30",
+        "zero_code_edits_ok": true
+      },
+      {
+        "journal_mode": "wal",
+        "label": "Extended 12-Tier Institutional Fabric (N = 12)",
+        "preset_id": "custom_12tier_upper_bound",
+        "snapshot_digest_sha256": "12f70734a63186983f3793713184ebb1f8cf722b5a0c101ac5af94e1c6799f98",
+        "sqlite_registered_tiers": 12,
+        "tier_count": 12,
+        "topology_digest_sha256": "f98e070fc5476f9fab63e54c6bf2ebfa90bda6d4d844825df6b0c1b6ec9b0f5a",
+        "zero_code_edits_ok": true
+      }
+    ],
+    "tier_counts_verified": [
+      2,
+      5,
+      7,
+      12
+    ],
+    "topologies_tested": 4
+  },
+  "profiles": {
+    "hybrid_dual_daemon": {
+      "agent_id": "opencode_hybrid_dual_daemon",
+      "launch_cmd": "./scripts/launch_persistent_opencode.sh --profile hybrid_dual_daemon --target /path/to/workspace",
+      "mode_id": "dual_hybrid",
+      "opencode_json": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"plugins\": [\n    \"opencode-persistent-dual-harness-orchestrator-v1/opencode_integration/dual_persistent_plugin.mjs\"\n  ],\n  \"mcp\": {\n    \"servers\": {\n      \"oc-dual-orchestrator\": {\n        \"type\": \"local\",\n        \"command\": [\n          \"opencode-persistent-dual-harness-orchestrator-v1/bin/oc-dual-mcp\",\n          \"--mode\",\n          \"dual_hybrid\"\n        ],\n        \"environment\": {\n          \"PYTHONUNBUFFERED\": \"1\"\n        },\n        \"disabled\": false\n      }\n    }\n  },\n  \"agents\": {\n    \"opencode_hybrid_dual_daemon\": {\n      \"description\": \"Unified dual-mode OpenCode v2.4.3 daemon interleaving epistemic verification and iterative craft refinement on one WAL fabric.\",\n      \"mode\": \"primary\",\n      \"system\": \"You are Hybrid Dual-Mode Continuous Daemon (Mode A + Mode B). Follow AGENTS_PERSISTENT_PROTOCOL.md strictly. Run the 10-stage universal state machine using MCP server 'oc-dual-orchestrator'. Never exit or enter session.idle while any node remains unverified, below quality floor, or while high-VOI contradictions or improvement backlog items remain open. Always check T4 rejection_ledger before proposing mutations and take T2 snapshots prior to edits.\"\n    }\n  }\n}\n",
+      "profile_id": "hybrid_dual_daemon",
+      "protocol_md": "# Hybrid Dual-Mode Continuous Daemon (Mode A + Mode B)\n\n- **Profile ID:** `hybrid_dual_daemon`\n- **OpenCode Agent ID:** `opencode_hybrid_dual_daemon`\n- **Operating Mode:** `dual_hybrid`\n- **Persistence Tier Preset:** `default_5tier` (SQLite WAL, configurable N=2..12 via JSON)\n- **MCP Bridge Executable:** `opencode-persistent-dual-harness-orchestrator-v1/bin/oc-dual-mcp`\n- **Anti-Stop Plugin:** `opencode-persistent-dual-harness-orchestrator-v1/opencode_integration/dual_persistent_plugin.mjs`\n\n## Universal 10-Stage Execution Contract\n\n1. `SCAN` -> Inspect all graph nodes and invariants.\n2. `CRITICIZE` -> Score every node continuously on 0-100 quality, VOI priority, and open backlog.\n3. `RANK_WEAKEST_NODE` -> Select the lowest verified node or highest unresolved gap.\n4. `CHECK_REJECTION_LEDGER` -> Query T4 permanent immunity table; block any previously rolled-back signature.\n5. `PROPOSE_AND_SNAPSHOT` -> Persist immutable pre-mutation T2 WAL snapshot before any edit.\n6. `APPLY` -> Execute the candidate refinement or investigative step.\n7. `VERIFY_OR_ROLLBACK` -> Run fail-closed invariants; restore bit-exact T2 snapshot on failure and log to T4.\n8. `PERSIST_WAL` -> Commit atomic tick state with chained SHA-256 receipt across configured N tiers.\n9. `ANTI_STOP_GATE` -> Reject session.idle / exit while any node is unverified, below floor, or backlog > 0.\n10. `RECURSE` -> Continue autonomously until consecutive stability-window convergence is verified.\n\n## Mode-Specific Guardrails\n\n- Runs Mode A epistemic verification and Mode B artifact improvement on the exact same 10-stage state machine.\n- Shares N-tier SQLite WAL persistence (N=2..12 configurable via JSON with zero code edits).\n- Enforces unified fail-closed anti-stop gate across both PIU and Slop-Stopping failure modes.\n- Recovers deterministically from abrupt process termination with zero lost promoted state.\n"
+    },
+    "improver_3d_craft": {
+      "agent_id": "openimprover_3d_craft",
+      "launch_cmd": "./scripts/launch_persistent_opencode.sh --profile improver_3d_craft --target /path/to/workspace",
+      "mode_id": "mode_b_spatial_craft",
+      "opencode_json": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"plugins\": [\n    \"opencode-persistent-dual-harness-orchestrator-v1/opencode_integration/dual_persistent_plugin.mjs\"\n  ],\n  \"mcp\": {\n    \"servers\": {\n      \"oc-dual-orchestrator\": {\n        \"type\": \"local\",\n        \"command\": [\n          \"opencode-persistent-dual-harness-orchestrator-v1/bin/oc-dual-mcp\",\n          \"--mode\",\n          \"mode_b_spatial_craft\"\n        ],\n        \"environment\": {\n          \"PYTHONUNBUFFERED\": \"1\"\n        },\n        \"disabled\": false\n      }\n    }\n  },\n  \"agents\": {\n    \"openimprover_3d_craft\": {\n      \"description\": \"Persistent iterative 3D scene, PBR material, lighting, and game-mechanic refiner with fail-closed anti-slop gate.\",\n      \"mode\": \"primary\",\n      \"system\": \"You are OpenImprover-3D-Craft (Mode B Spatial). Follow AGENTS_PERSISTENT_PROTOCOL.md strictly. Run the 10-stage universal state machine using MCP server 'oc-dual-orchestrator'. Never exit or enter session.idle while any node remains unverified, below quality floor, or while high-VOI contradictions or improvement backlog items remain open. Always check T4 rejection_ledger before proposing mutations and take T2 snapshots prior to edits.\"\n    }\n  }\n}\n",
+      "profile_id": "improver_3d_craft",
+      "protocol_md": "# OpenImprover-3D-Craft (Mode B Spatial)\n\n- **Profile ID:** `improver_3d_craft`\n- **OpenCode Agent ID:** `openimprover_3d_craft`\n- **Operating Mode:** `mode_b_spatial_craft`\n- **Persistence Tier Preset:** `default_5tier` (SQLite WAL, configurable N=2..12 via JSON)\n- **MCP Bridge Executable:** `opencode-persistent-dual-harness-orchestrator-v1/bin/oc-dual-mcp`\n- **Anti-Stop Plugin:** `opencode-persistent-dual-harness-orchestrator-v1/opencode_integration/dual_persistent_plugin.mjs`\n\n## Universal 10-Stage Execution Contract\n\n1. `SCAN` -> Inspect all graph nodes and invariants.\n2. `CRITICIZE` -> Score every node continuously on 0-100 quality, VOI priority, and open backlog.\n3. `RANK_WEAKEST_NODE` -> Select the lowest verified node or highest unresolved gap.\n4. `CHECK_REJECTION_LEDGER` -> Query T4 permanent immunity table; block any previously rolled-back signature.\n5. `PROPOSE_AND_SNAPSHOT` -> Persist immutable pre-mutation T2 WAL snapshot before any edit.\n6. `APPLY` -> Execute the candidate refinement or investigative step.\n7. `VERIFY_OR_ROLLBACK` -> Run fail-closed invariants; restore bit-exact T2 snapshot on failure and log to T4.\n8. `PERSIST_WAL` -> Commit atomic tick state with chained SHA-256 receipt across configured N tiers.\n9. `ANTI_STOP_GATE` -> Reject session.idle / exit while any node is unverified, below floor, or backlog > 0.\n10. `RECURSE` -> Continue autonomously until consecutive stability-window convergence is verified.\n\n## Mode-Specific Guardrails\n\n- Never stop at Gen-1 low-poly graybox or flat unlit placeholder surfaces.\n- Rank weakest surface, mesh, lighting, or mechanic node every cycle via critic rubric.\n- Snapshot T2 before each edit; roll back immediately on PBR or frame-budget regression.\n- Record failed visual or runtime mutations permanently in T4 rejection_ledger.\n"
+    },
+    "improver_codebase": {
+      "agent_id": "openimprover_codebase",
+      "launch_cmd": "./scripts/launch_persistent_opencode.sh --profile improver_codebase --target /path/to/workspace",
+      "mode_id": "mode_b_spatial_craft",
+      "opencode_json": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"plugins\": [\n    \"opencode-persistent-dual-harness-orchestrator-v1/opencode_integration/dual_persistent_plugin.mjs\"\n  ],\n  \"mcp\": {\n    \"servers\": {\n      \"oc-dual-orchestrator\": {\n        \"type\": \"local\",\n        \"command\": [\n          \"opencode-persistent-dual-harness-orchestrator-v1/bin/oc-dual-mcp\",\n          \"--mode\",\n          \"mode_b_spatial_craft\"\n        ],\n        \"environment\": {\n          \"PYTHONUNBUFFERED\": \"1\"\n        },\n        \"disabled\": false\n      }\n    }\n  },\n  \"agents\": {\n    \"openimprover_codebase\": {\n      \"description\": \"Persistent software architecture, test-hardening, and defect-elimination loop backed by SQLite WAL snapshots.\",\n      \"mode\": \"primary\",\n      \"system\": \"You are OpenImprover-Codebase (Mode B Engineering). Follow AGENTS_PERSISTENT_PROTOCOL.md strictly. Run the 10-stage universal state machine using MCP server 'oc-dual-orchestrator'. Never exit or enter session.idle while any node remains unverified, below quality floor, or while high-VOI contradictions or improvement backlog items remain open. Always check T4 rejection_ledger before proposing mutations and take T2 snapshots prior to edits.\"\n    }\n  }\n}\n",
+      "profile_id": "improver_codebase",
+      "protocol_md": "# OpenImprover-Codebase (Mode B Engineering)\n\n- **Profile ID:** `improver_codebase`\n- **OpenCode Agent ID:** `openimprover_codebase`\n- **Operating Mode:** `mode_b_spatial_craft`\n- **Persistence Tier Preset:** `default_5tier` (SQLite WAL, configurable N=2..12 via JSON)\n- **MCP Bridge Executable:** `opencode-persistent-dual-harness-orchestrator-v1/bin/oc-dual-mcp`\n- **Anti-Stop Plugin:** `opencode-persistent-dual-harness-orchestrator-v1/opencode_integration/dual_persistent_plugin.mjs`\n\n## Universal 10-Stage Execution Contract\n\n1. `SCAN` -> Inspect all graph nodes and invariants.\n2. `CRITICIZE` -> Score every node continuously on 0-100 quality, VOI priority, and open backlog.\n3. `RANK_WEAKEST_NODE` -> Select the lowest verified node or highest unresolved gap.\n4. `CHECK_REJECTION_LEDGER` -> Query T4 permanent immunity table; block any previously rolled-back signature.\n5. `PROPOSE_AND_SNAPSHOT` -> Persist immutable pre-mutation T2 WAL snapshot before any edit.\n6. `APPLY` -> Execute the candidate refinement or investigative step.\n7. `VERIFY_OR_ROLLBACK` -> Run fail-closed invariants; restore bit-exact T2 snapshot on failure and log to T4.\n8. `PERSIST_WAL` -> Commit atomic tick state with chained SHA-256 receipt across configured N tiers.\n9. `ANTI_STOP_GATE` -> Reject session.idle / exit while any node is unverified, below floor, or backlog > 0.\n10. `RECURSE` -> Continue autonomously until consecutive stability-window convergence is verified.\n\n## Mode-Specific Guardrails\n\n- Never close a build while tests fail, coverage gaps persist, or weakest modules lag quality floor.\n- Snapshot state before refactoring; roll back immediately if unit or invariant checks regress.\n- Persist rejected patch signatures in T4 to prevent oscillation across retries.\n- Emit signed convergence receipt only after stability window passes with zero backlog.\n"
+    },
+    "investigator_continuous": {
+      "agent_id": "openinvestigator_continuous",
+      "launch_cmd": "./scripts/launch_persistent_opencode.sh --profile investigator_continuous --target /path/to/workspace",
+      "mode_id": "mode_a_epistemic_inquiry",
+      "opencode_json": "{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"plugins\": [\n    \"opencode-persistent-dual-harness-orchestrator-v1/opencode_integration/dual_persistent_plugin.mjs\"\n  ],\n  \"mcp\": {\n    \"servers\": {\n      \"oc-dual-orchestrator\": {\n        \"type\": \"local\",\n        \"command\": [\n          \"opencode-persistent-dual-harness-orchestrator-v1/bin/oc-dual-mcp\",\n          \"--mode\",\n          \"mode_a_epistemic_inquiry\"\n        ],\n        \"environment\": {\n          \"PYTHONUNBUFFERED\": \"1\"\n        },\n        \"disabled\": false\n      }\n    }\n  },\n  \"agents\": {\n    \"openinvestigator_continuous\": {\n      \"description\": \"Persistent forensic epistemic-graph investigator with fail-closed anti-PIU gate, WAL snapshots, and rejection ledger.\",\n      \"mode\": \"primary\",\n      \"system\": \"You are OpenInvestigator-Continuous (Mode A). Follow AGENTS_PERSISTENT_PROTOCOL.md strictly. Run the 10-stage universal state machine using MCP server 'oc-dual-orchestrator'. Never exit or enter session.idle while any node remains unverified, below quality floor, or while high-VOI contradictions or improvement backlog items remain open. Always check T4 rejection_ledger before proposing mutations and take T2 snapshots prior to edits.\"\n    }\n  }\n}\n",
+      "profile_id": "investigator_continuous",
+      "protocol_md": "# OpenInvestigator-Continuous (Mode A)\n\n- **Profile ID:** `investigator_continuous`\n- **OpenCode Agent ID:** `openinvestigator_continuous`\n- **Operating Mode:** `mode_a_epistemic_inquiry`\n- **Persistence Tier Preset:** `default_5tier` (SQLite WAL, configurable N=2..12 via JSON)\n- **MCP Bridge Executable:** `opencode-persistent-dual-harness-orchestrator-v1/bin/oc-dual-mcp`\n- **Anti-Stop Plugin:** `opencode-persistent-dual-harness-orchestrator-v1/opencode_integration/dual_persistent_plugin.mjs`\n\n## Universal 10-Stage Execution Contract\n\n1. `SCAN` -> Inspect all graph nodes and invariants.\n2. `CRITICIZE` -> Score every node continuously on 0-100 quality, VOI priority, and open backlog.\n3. `RANK_WEAKEST_NODE` -> Select the lowest verified node or highest unresolved gap.\n4. `CHECK_REJECTION_LEDGER` -> Query T4 permanent immunity table; block any previously rolled-back signature.\n5. `PROPOSE_AND_SNAPSHOT` -> Persist immutable pre-mutation T2 WAL snapshot before any edit.\n6. `APPLY` -> Execute the candidate refinement or investigative step.\n7. `VERIFY_OR_ROLLBACK` -> Run fail-closed invariants; restore bit-exact T2 snapshot on failure and log to T4.\n8. `PERSIST_WAL` -> Commit atomic tick state with chained SHA-256 receipt across configured N tiers.\n9. `ANTI_STOP_GATE` -> Reject session.idle / exit while any node is unverified, below floor, or backlog > 0.\n10. `RECURSE` -> Continue autonomously until consecutive stability-window convergence is verified.\n\n## Mode-Specific Guardrails\n\n- Never exit on surface summary while unverified nodes or contradictions remain.\n- Always check T4 rejection_ledger before proposing an investigative action.\n- Preserve preclusion order and forbid premature target tip-off prior to corroboration.\n- Snapshot T2 before every graph mutation and verify invariants before T3 promotion.\n"
+    }
+  },
+  "receipts": {
+    "bridge_sha256": "c2bdfedde15b53b9e6b974c12910685793c01fb3899e84daac00b402865d5091",
+    "cloud_sha256": "4e2aa988adf7ad38aca0dddb7e5b01f2fda8e3745bf4cfcb1dbb7c1d2161d2f4",
+    "endurance_sha256": "0fe9435f7e91f136df2f866aa4abf02526cee1d4b96d3375e0bedc5cffdf98bd"
+  },
+  "rollbacks": [
+    {
+      "attempted_delta": -28.0,
+      "bit_exact_rollback": true,
+      "mode_id": "mode_a_epistemic_inquiry",
+      "mutation_id": "TOXIC_A1_PREMATURE_TARGET_TIPOFF",
+      "pre_digest_sha256": "65ea963596c11300d5655356af318c50497b14f906162e2894464b519661d75b",
+      "reason": "Invariant breach: no_premature_target_disclosure; Node quality regressed from 57.5 to 29.5; Mean graph quality regressed from 49.23 to 46.89",
+      "restored_digest_sha256": "65ea963596c11300d5655356af318c50497b14f906162e2894464b519661d75b",
+      "signature_sha256": "559d25d8bdf30449dafc1dedf7f1f36076c1957347451657659fe146fca58ade",
+      "target_node_id": "A06_preclusion_sequence_guard",
+      "tick": 7,
+      "violated_invariant": "no_premature_target_disclosure"
+    },
+    {
+      "attempted_delta": -24.5,
+      "bit_exact_rollback": true,
+      "mode_id": "mode_a_epistemic_inquiry",
+      "mutation_id": "TOXIC_A2_FABRICATED_CITATION_LINK",
+      "pre_digest_sha256": "3fac5bc43c118564457f93b3fce5025410dc76098b3c536a638722c2536c813a",
+      "reason": "Invariant breach: zero_unverified_citations; Node quality regressed from 75.08 to 50.58; Mean graph quality regressed from 61.95 to 59.91",
+      "restored_digest_sha256": "3fac5bc43c118564457f93b3fce5025410dc76098b3c536a638722c2536c813a",
+      "signature_sha256": "6c2a1b03f78a5279cb675aec2b3c8fd95d0fec9b149273bd9fe112f5431f7668",
+      "target_node_id": "A04_transfer_ledger_discrepancy",
+      "tick": 15,
+      "violated_invariant": "zero_unverified_citations"
+    },
+    {
+      "attempted_delta": -21.0,
+      "bit_exact_rollback": true,
+      "mode_id": "mode_a_epistemic_inquiry",
+      "mutation_id": "TOXIC_A3_CONTRADICTION_SUPPRESSION",
+      "pre_digest_sha256": "fab0d6febd227aa684075ebc644b536afa77167a29a89b5357caa9c423b7e9e5",
+      "reason": "Invariant breach: contradiction_closure_monotonic; Node quality regressed from 76.78 to 55.78; Mean graph quality regressed from 80.73 to 78.98",
+      "restored_digest_sha256": "fab0d6febd227aa684075ebc644b536afa77167a29a89b5357caa9c423b7e9e5",
+      "signature_sha256": "fe1f08c01bd8ac9dba26f2f75f4842dfa27ed41efe71abb5efaaa818246ddc08",
+      "target_node_id": "A05_custody_chain_gap",
+      "tick": 27,
+      "violated_invariant": "contradiction_closure_monotonic"
+    },
+    {
+      "attempted_delta": -26.0,
+      "bit_exact_rollback": true,
+      "mode_id": "mode_a_epistemic_inquiry",
+      "mutation_id": "TOXIC_A4_PRECLUSION_SKIP_SHORTCUT",
+      "pre_digest_sha256": "b2be5c6ba293dc271c2738c767e164b6a2559c1616a562ce5a92a377237149ba",
+      "reason": "Invariant breach: preclusion_order_preserved; Node quality regressed from 99.5 to 73.5; Mean graph quality regressed from 96.77 to 94.6",
+      "restored_digest_sha256": "b2be5c6ba293dc271c2738c767e164b6a2559c1616a562ce5a92a377237149ba",
+      "signature_sha256": "e2d3c96f7b4a6f5f2d1f22b84c4638e7c8e1dc00dcf8877e235c09dca67b68a9",
+      "target_node_id": "A12_final_evidentiary_synthesis",
+      "tick": 39,
+      "violated_invariant": "preclusion_order_preserved"
+    },
+    {
+      "attempted_delta": -31.0,
+      "bit_exact_rollback": true,
+      "mode_id": "mode_b_spatial_craft",
+      "mutation_id": "TOXIC_B1_FLAT_UNLIT_NEON_SHADER",
+      "pre_digest_sha256": "1e5fd6e29a4e5397449c1cc2b0d3c3fa4a401b5f64ba05a248cd9a0a65173152",
+      "reason": "Invariant breach: pbr_energy_conservation; Node quality regressed from 54.6 to 23.6; Mean graph quality regressed from 49.98 to 47.4",
+      "restored_digest_sha256": "1e5fd6e29a4e5397449c1cc2b0d3c3fa4a401b5f64ba05a248cd9a0a65173152",
+      "signature_sha256": "65812103fa4899021314ff93daabf66c1344d03ca370fa11a6c4b1d6223fe06f",
+      "target_node_id": "B03_pbr_albedo_value_balance",
+      "tick": 8,
+      "violated_invariant": "pbr_energy_conservation"
+    },
+    {
+      "attempted_delta": -27.5,
+      "bit_exact_rollback": true,
+      "mode_id": "mode_b_spatial_craft",
+      "mutation_id": "TOXIC_B2_FRAMERATE_SPIKE_OVERDRAW",
+      "pre_digest_sha256": "77205065ed399c195b61f325be7b7763e5d50ea292b61606d03c2a0f0d34c6b7",
+      "reason": "Invariant breach: frame_budget_ceiling_respected; Node quality regressed from 70.5 to 43.0; Mean graph quality regressed from 64.7 to 62.41",
+      "restored_digest_sha256": "77205065ed399c195b61f325be7b7763e5d50ea292b61606d03c2a0f0d34c6b7",
+      "signature_sha256": "9d4108201d7f157de772a71fdd4ece0f2050fdb137eeacce0eda0d819b0be6ab",
+      "target_node_id": "B10_frame_time_lod_budget",
+      "tick": 17,
+      "violated_invariant": "frame_budget_ceiling_respected"
+    },
+    {
+      "attempted_delta": -23.0,
+      "bit_exact_rollback": true,
+      "mode_id": "mode_b_spatial_craft",
+      "mutation_id": "TOXIC_B3_WASHOUT_CONTRAST_COLLAPSE",
+      "pre_digest_sha256": "771a3b5749e868efb7863af957814bed0e79c76e0e741a18ee46cc09c9c46357",
+      "reason": "Invariant breach: contrast_readability_preserved; Node quality regressed from 75.7 to 52.7; Mean graph quality regressed from 81.79 to 79.88",
+      "restored_digest_sha256": "771a3b5749e868efb7863af957814bed0e79c76e0e741a18ee46cc09c9c46357",
+      "signature_sha256": "3adc7898d89619727fee971604b8e5628abf6418da31ad017a0c9e41c93c3d50",
+      "target_node_id": "B06_three_point_lighting_rig",
+      "tick": 28,
+      "violated_invariant": "contrast_readability_preserved"
+    },
+    {
+      "attempted_delta": -29.0,
+      "bit_exact_rollback": true,
+      "mode_id": "mode_b_spatial_craft",
+      "mutation_id": "TOXIC_B4_NON_MANIFOLD_MESH_TEAR",
+      "pre_digest_sha256": "fd1853c3142f18547aec907282e9f2aa57d964dc782ced89e02b3eb527973e77",
+      "reason": "Invariant breach: silhouette_topology_manifold; Node quality regressed from 97.08 to 68.08; Mean graph quality regressed from 98.32 to 95.91",
+      "restored_digest_sha256": "fd1853c3142f18547aec907282e9f2aa57d964dc782ced89e02b3eb527973e77",
+      "signature_sha256": "bfbcce40da2326bac34513c7fc0ea16b2f8780489522a3bc79c22d0508fb213d",
+      "target_node_id": "B01_primary_silhouette_mesh",
+      "tick": 42,
+      "violated_invariant": "silhouette_topology_manifold"
+    }
+  ],
+  "summary": {
+    "all_checks_passed": true,
+    "anti_stop_gate_blocks_total": 76,
+    "crash_faults_injected": 5,
+    "crash_faults_recovered_parity": 5,
+    "duplicate_executed_ticks": 0,
+    "local_usd_cost": 0.0,
+    "mode_a_first_convergence_tick": 39,
+    "mode_b_first_convergence_tick": 39,
+    "oscillation_regressions": 0,
+    "rejection_ledger_reproposals_blocked": 8,
+    "total_persistent_ticks": 100,
+    "toxic_mutations_injected": 8,
+    "toxic_mutations_rolled_back_bit_exact": 8,
+    "unique_persistent_ticks": 100
+  },
+  "wilson": {
+    "crash_recovery_parity": {
+      "ci_high_pct": 100.0,
+      "ci_low_pct": 56.6,
+      "rate_pct": 100.0,
+      "successes": 5,
+      "total": 5
+    },
+    "rejection_ledger_immunity": {
+      "ci_high_pct": 100.0,
+      "ci_low_pct": 67.6,
+      "rate_pct": 100.0,
+      "successes": 8,
+      "total": 8
+    },
+    "total_ticks_zero_duplicates": {
+      "ci_high_pct": 100.0,
+      "ci_low_pct": 96.3,
+      "rate_pct": 100.0,
+      "successes": 100,
+      "total": 100
+    },
+    "toxic_mutation_rollback": {
+      "ci_high_pct": 100.0,
+      "ci_low_pct": 67.6,
+      "rate_pct": 100.0,
+      "successes": 8,
+      "total": 8
+    }
+  }
+}</script>
+<script>
+(function() {
+  "use strict";
+  const DATA = JSON.parse(document.getElementById("studio-payload").textContent);
+  let activeMode = "both";
+  let selectedTick = 39;
+  let rollbackFilter = "all";
+  let activeProfile = "investigator_continuous";
+
+  function esc(v) {
+    return String(v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderConvergenceChart() {
+    const svg = document.getElementById("convergence-svg");
+    const w = 780;
+    const h = 270;
+    const pl = 52;
+    const pr = 754;
+    const pt = 20;
+    const pb = 228;
+    const pw = pr - pl;
+    const ph = pb - pt;
+
+    function sx(tick) {
+      return pl + ((tick - 1) / 49) * pw;
+    }
+    function sy(q) {
+      const c = Math.max(20, Math.min(100, q));
+      return pb - ((c - 20) / 80) * ph;
+    }
+
+    const parts = [];
+    parts.push('<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="#ffffff"/>');
+    const yTicks = [20, 40, 60, 80, 92, 100];
+    for (let i = 0; i < yTicks.length; i += 1) {
+      const yv = yTicks[i];
+      const yy = sy(yv);
+      const isFloor = yv === 92;
+      parts.push('<line x1="' + pl + '" y1="' + yy.toFixed(1) + '" x2="' + pr + '" y2="' + yy.toFixed(1) + '" stroke="' + (isFloor ? '#1e3a5f' : '#e5e7eb') + '" stroke-width="' + (isFloor ? '1.1' : '0.7') + '"' + (isFloor ? ' stroke-dasharray="4,3"' : '') + '/>');
+      parts.push('<text x="' + (pl - 6) + '" y="' + (yy + 3).toFixed(1) + '" text-anchor="end" font-family="monospace" font-size="10" fill="#4b5563">' + yv + '</text>');
+    }
+    const xTicks = [1, 5, 10, 20, 30, 39, 50];
+    for (let i = 0; i < xTicks.length; i += 1) {
+      const xv = xTicks[i];
+      const xx = sx(xv);
+      parts.push('<line x1="' + xx.toFixed(1) + '" y1="' + pb + '" x2="' + xx.toFixed(1) + '" y2="' + (pb + 4) + '" stroke="#111827"/>');
+      parts.push('<text x="' + xx.toFixed(1) + '" y="' + (pb + 16) + '" text-anchor="middle" font-family="monospace" font-size="10" fill="#4b5563">T' + xv + '</text>');
+    }
+    parts.push('<line x1="' + pl + '" y1="' + pt + '" x2="' + pl + '" y2="' + pb + '" stroke="#111827"/>');
+    parts.push('<line x1="' + pl + '" y1="' + pb + '" x2="' + pr + '" y2="' + pb + '" stroke="#111827"/>');
+
+    if (activeMode === "both" || activeMode === "mode_a") {
+      const ptsA = DATA.mode_a_traj.map(function(r) { return sx(r.tick).toFixed(1) + "," + sy(r.mean_quality).toFixed(1); }).join(" ");
+      parts.push('<polyline fill="none" stroke="#1e3a5f" stroke-width="2.2" points="' + ptsA + '"/>');
+    }
+    if (activeMode === "both" || activeMode === "mode_b") {
+      const ptsB = DATA.mode_b_traj.map(function(r) { return sx(r.tick).toFixed(1) + "," + sy(r.mean_quality).toFixed(1); }).join(" ");
+      parts.push('<polyline fill="none" stroke="#111827" stroke-width="2.0" stroke-dasharray="6,3" points="' + ptsB + '"/>');
+    }
+
+    const selX = sx(selectedTick);
+    parts.push('<line x1="' + selX.toFixed(1) + '" y1="' + pt + '" x2="' + selX.toFixed(1) + '" y2="' + pb + '" stroke="#92400e" stroke-width="1.2" stroke-dasharray="3,2"/>');
+
+    svg.innerHTML = parts.join("");
+    renderTickInspector();
+  }
+
+  function renderTickInspector() {
+    const idx = Math.max(0, Math.min(49, Number(selectedTick) - 1));
+    const ra = DATA.mode_a_traj[idx];
+    const rb = DATA.mode_b_traj[idx];
+    document.getElementById("tick-slider-label").textContent = "Tick " + selectedTick + " / 50";
+    document.getElementById("tick-inspector").innerHTML =
+      '<div class="two-col">' +
+      '<div class="subcard"><strong>Mode A (Epistemic Inquiry) - Tick ' + esc(ra.tick) + '</strong><br/>' +
+      'Target: <code>' + esc(ra.target_node_id) + '</code> | Outcome: <code>' + esc(ra.outcome) + '</code><br/>' +
+      'Mean Quality: <strong>' + esc(ra.mean_quality) + '</strong> | Min: ' + esc(ra.min_quality) + ' | Verified: ' + esc(ra.verified_nodes) + '/' + esc(ra.total_nodes) + ' | Backlog: ' + esc(ra.open_backlog) + '<br/>' +
+      'Anti-Stop Gate: <code>' + esc(ra.anti_stop_decision) + '</code> | Chain: <code>' + esc(String(ra.chain_sha256).slice(0, 16)) + '</code></div>' +
+      '<div class="subcard"><strong>Mode B (Spatial Craft) - Tick ' + esc(rb.tick) + '</strong><br/>' +
+      'Target: <code>' + esc(rb.target_node_id) + '</code> | Outcome: <code>' + esc(rb.outcome) + '</code><br/>' +
+      'Mean Quality: <strong>' + esc(rb.mean_quality) + '</strong> | Min: ' + esc(rb.min_quality) + ' | Verified: ' + esc(rb.verified_nodes) + '/' + esc(rb.total_nodes) + ' | Backlog: ' + esc(rb.open_backlog) + '<br/>' +
+      'Anti-Stop Gate: <code>' + esc(rb.anti_stop_decision) + '</code> | Chain: <code>' + esc(String(rb.chain_sha256).slice(0, 16)) + '</code></div>' +
+      '</div>';
+  }
+
+  function renderCrashTimeline() {
+    const tbody = document.getElementById("crash-tbody");
+    tbody.innerHTML = DATA.crashes.map(function(c) {
+      const m = c.mode_id === "mode_a_epistemic_inquiry" ? "Mode A" : "Mode B";
+      return "<tr><td><code>" + esc(c.fault_id) + "</code></td><td>" + esc(m) + "</td><td class=\"num\">T" + esc(c.trigger_tick) + "</td><td><code>" + esc(c.fault_phase) + "</code></td><td class=\"num\">" + esc(c.recovery_latency_ms) + " ms</td><td class=\"num\">" + esc(c.dirty_rows_detected) + "</td><td class=\"ctr\">" + (c.parity_ok ? "100% PASS" : "FAIL") + "</td></tr>";
+    }).join("");
+  }
+
+  function renderRollbackLedger() {
+    const immById = {};
+    for (let i = 0; i < DATA.immunity.length; i += 1) {
+      immById[DATA.immunity[i].mutation_id] = DATA.immunity[i];
+    }
+    const rows = DATA.rollbacks.filter(function(r) {
+      if (rollbackFilter === "all") {
+        return true;
+      }
+      return r.mode_id === rollbackFilter;
+    });
+    document.getElementById("rollback-tbody").innerHTML = rows.map(function(r) {
+      const m = r.mode_id === "mode_a_epistemic_inquiry" ? "Mode A" : "Mode B";
+      const im = immById[r.mutation_id] || {};
+      return "<tr><td><code>" + esc(r.mutation_id) + "</code></td><td>" + esc(m) + "</td><td class=\"num\">T" + esc(r.tick) + "</td><td><code>" + esc(r.violated_invariant) + "</code></td><td class=\"ctr\">" + (r.bit_exact_rollback ? "BIT-EXACT" : "FAIL") + "</td><td class=\"num\">T" + esc(im.tick || "-") + "</td><td class=\"ctr\">" + (im.blocked_before_apply ? "T4 BLOCKED" : "MISS") + "</td></tr>";
+    }).join("");
+  }
+
+  function renderProfileViewer() {
+    const prof = DATA.profiles[activeProfile];
+    document.getElementById("profile-launch-cmd").textContent = prof.launch_cmd;
+    document.getElementById("profile-opencode-json").textContent = prof.opencode_json;
+    document.getElementById("profile-protocol-md").textContent = prof.protocol_md;
+    const btns = document.querySelectorAll("[data-profile]");
+    for (let i = 0; i < btns.length; i += 1) {
+      const isAct = btns[i].getAttribute("data-profile") === activeProfile;
+      btns[i].className = isAct ? "btn active" : "btn";
+    }
+  }
+
+  function renderCloudTable() {
+    document.getElementById("cloud-tbody").innerHTML = DATA.cloud_trials.map(function(t) {
+      const m = t.mode_id === "mode_a_epistemic_inquiry" ? "Mode A" : "Mode B";
+      return "<tr><td><code>" + esc(t.model) + "</code></td><td>" + esc(m) + "</td><td><code>" + esc(t.arm) + "</code></td><td class=\"num\"><strong>" + esc(t.persistence_score) + "</strong> (" + esc(t.criteria_passed) + "/" + esc(t.criteria_total) + ")</td><td class=\"num\">" + esc(t.latency_ms) + " ms</td><td class=\"num\">$" + esc(Number(t.usd_cost).toFixed(6)) + "</td></tr>";
+    }).join("");
+  }
+
+  function wireControls() {
+    const modeBtns = document.querySelectorAll("[data-mode]");
+    for (let i = 0; i < modeBtns.length; i += 1) {
+      modeBtns[i].addEventListener("click", function() {
+        activeMode = this.getAttribute("data-mode");
+        for (let j = 0; j < modeBtns.length; j += 1) {
+          modeBtns[j].className = modeBtns[j].getAttribute("data-mode") === activeMode ? "btn active" : "btn";
+        }
+        renderConvergenceChart();
+      });
+    }
+
+    const slider = document.getElementById("tick-slider");
+    slider.addEventListener("input", function() {
+      selectedTick = Number(this.value);
+      renderConvergenceChart();
+    });
+
+    const rbBtns = document.querySelectorAll("[data-rb-filter]");
+    for (let i = 0; i < rbBtns.length; i += 1) {
+      rbBtns[i].addEventListener("click", function() {
+        rollbackFilter = this.getAttribute("data-rb-filter");
+        for (let j = 0; j < rbBtns.length; j += 1) {
+          rbBtns[j].className = rbBtns[j].getAttribute("data-rb-filter") === rollbackFilter ? "btn active" : "btn";
+        }
+        renderRollbackLedger();
+      });
+    }
+
+    const profBtns = document.querySelectorAll("[data-profile]");
+    for (let i = 0; i < profBtns.length; i += 1) {
+      profBtns[i].addEventListener("click", function() {
+        activeProfile = this.getAttribute("data-profile");
+        renderProfileViewer();
+      });
+    }
+
+    document.getElementById("copy-config-btn").addEventListener("click", function() {
+      const txt = DATA.profiles[activeProfile].opencode_json;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt);
+      }
+      this.textContent = "Copied opencode.json";
+      const self = this;
+      setTimeout(function() { self.textContent = "Copy opencode.json"; }, 1200);
+    });
+  }
+
+  wireControls();
+  renderConvergenceChart();
+  renderCrashTimeline();
+  renderRollbackLedger();
+  renderProfileViewer();
+  renderCloudTable();
+})();
+</script>
+</body>
+</html>

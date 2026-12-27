@@ -13,7 +13,7 @@
 
 ## Live Interactive Research Portal & Zero-CDN Studios (GitHub Pages)
 
-Browse the full interactive benchmark portal and **12 standalone, zero-CDN HTML studios** live on GitHub Pages:
+Browse the full interactive benchmark portal and **26 standalone, zero-CDN HTML studios & playable 3D demos** (`24` analytical studios + `2` playable WebGL2 3D champions) live on GitHub Pages:
 
 **Portal:** [https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/)
 
@@ -31,6 +31,18 @@ Browse the full interactive benchmark portal and **12 standalone, zero-CDN HTML 
 | **OpenInvestigator MCP Cockpit Preview** | [Launch Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/openinvestigator-cockpit.html) | Vol 16 | 10-tool MCP forensic harness cockpit, 1,282-node checklist lattice, safe outbox gate |
 | **Double-Blind Human SME Workbook** | [Launch Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/blind-sme-workbook.html) | Vol 36 | Offline zero-leakage 24-packet double-blind grading workbook on synthetic Vol 24/28 cases |
 | **Weight-Trained vs Base LoRA+DPO Studio** | [Launch Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/trained-vs-base-weights.html) | Vol 37 | Real Colab L4 SFT+DPO weight training (`70.13 -> 84.13`, `+14.00`, `p=0.0002`, 24-case side-by-side diffs) |
+| **OpenCode 5-Gen Continuous 3D Improver** | [Launch Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/continuous-improver-3d-5gen.html) / [Play Gen4 3D](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/gen4-3d-champion.html) | Vol 42 | 5-generation low-poly to high-craft WebGL2 evolution (`40.45 -> 97.64`, `8,852` tris, WCAG `17.1:1`, playable Gen 4 champion) |
+| **Dual-Mode Persistent OpenCode Orchestrator** | [Launch Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/dual-persistent-opencode.html) | Vol 43 | 100-tick endurance (Mode A `98.67`, Mode B `99.13`), `5/5` OS `SIGKILL` WAL recovery (`13.52 ms`), `8/8` toxic rollbacks |
+| **Live Embeddings, Word Distance & Schema.org** | [Launch Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/embeddings-word-distance-schema.html) | Vol 44 | Live `@cf/baai/bge-m3` 320-record geometry (`Q=0.7013`, 10-lang Recall@1 `100%`), 240-term distance maps, false-friend collisions |
+| **Polyglot 16-Locale & 10-Language Code Chaos** | [Launch Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/polyglot-locale-code-chaos.html) | Vol 45 | 78-artifact multilingual/BiDi/homoglyph & 10-lang code audit (`100%` BiDi recall, `100%` lawful spec., `20/20` code defects) |
+| **MAP-Elites Multi-Style 3D & Breaker Arena** | [Launch Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/map-elites-multistyle-3d.html) | Vol 46 | 4 WebGL2 art-direction champions (`4/4` diagonal dominance, `+32.43` naive PBR bias, 1,200-frame playtest bot, `24/24` breaker) |
+| **4-Harness Persistent Agent Showdown** | [Launch Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/four-harness-showdown.html) | Vol 47 | OpenCode vs Pi vs Worktree vs Sleep-Time (`H_WORKTREE 98.70`, `H_PI 413.39 pts/$0.01`, `H_SLEEPTIME` 4 skill capsules) |
+| **Cryptographic Chain-of-Custody Edge Worker** | [Launch Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/provenance-chain-edge-worker.html) | Vol 49 | RFC 8785 JCS + Merkle + W3C PROV + WARC-Lite portable edge worker (`12/12` tamper detection, `100%` Py/Node SHA-256 parity) |
+| **Live GitHub Fork & Vibecode Discovery Radar** | [Launch Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/github-fork-vibecode-radar.html) | Vol 50 | 21 live GitHub queries across 250 repos (`116.35` stars/day velocity, `84/85` valid bits, `87.17` mean selected score) |
+| **Master Search Keywords & Dork Launchpad** | [Launch Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/master-search-dork-launchpad.html) | Vol 51 | 550 keywords + 130 Boolean dorks across 10 public surfaces; live 4-API precision lift `36.0% -> 87.0%` (`+51.0 pp`) |
+| **Slang, Spintax & Polysemy Intelligence Studio** | [Launch Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/slang-spintax-polysemy-studio.html) | Vol 52 | 40 nested spintax templates (`1,525` unique queries) + 210-entry lexicon; `S2 98.75`, `100%` innocent specificity, `+15.35` value lift |
+| **40-Gen Escalating-Critic 3D Evolution** | [Launch Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/evolution-40gen-escalating-critic.html) / [Play Gen40 3D](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/gen40-3d-champion.html) | Vol 53 | Anti-Goodhart 4-epoch sawtooth ladder (`Gen0 10.32 -> Gen40 93.96` vs static `28.36`, `+65.60`, `12/12` breaker, playable Gen 40) |
+| **Persistent Storytelling Continuity Harness** | [Launch Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/storytelling-continuity-harness.html) | Vol 54 | Per-character epistemic matrix + SQLite WAL world-bible (`8/8` fracture rollbacks; live `N0 84.90 -> N2 98.80`, leak `16.7% -> 0%`) |
 
 ---
 
@@ -71,7 +83,7 @@ Leaving chain-of-thought thinking active inside a shared `<= 3,072`-token comple
 
 ---
 
-## Headline Cross-Volume Empirical Discovery Matrix (Volumes 16 through 37)
+## Headline Cross-Volume Empirical Discovery Matrix (Volumes 16 through 54, Release v2.0)
 
 | Volume | Research Pillar | Key Quantitative Finding (95% CI) | Label | Artifacts |
 | :---: | :--- | :--- | :--- | :--- |
@@ -90,6 +102,18 @@ Leaving chain-of-thought thinking active inside a shared `<= 3,072`-token comple
 | **Vol 35** | Multimodal Forensics, `64K` Haystack & Inconclusive | Real binary/XML/image/prosody probes (`61.2 -> 97.8`), `33K-68.9K` Mid/Late recall **`0% -> 100%`**, Messy Inconclusive False Over-Accusation **`83.3% -> 0.0%`** | `measured live` | [PDF](papers/pdf/35_Multimodal_Forensics_64K_Long_Context_Haystack_And_Messy_Inconclusive_Paper.pdf) / [Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/multimodal-haystack.html) |
 | **Vol 36** | Paraphrase/Temp Stability, Live Filings & SME Kit | 30 stability calls (DeepSeek `0/5` paraphrase flips, `0/3` temp flips; Gemma `2/3` temp flips); live read-only SEC/FedReg/Court filings (**`+19.17`** pts on S.D. Fla. order); 24-packet blind SME workbook | `measured live` | [PDF](papers/pdf/36_Paraphrase_Stability_Real_Public_Filings_And_Blind_Human_SME_Protocol_Paper.pdf) / [Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/blind-sme-workbook.html) |
 | **Vol 37** | Real Weight-Level PIU SFT+DPO LoRA (Colab L4) | `Qwen2.5-3B-Instruct` Base **`70.13`** -> PIU-LoRA-DPO **`84.13`** (**`+14.00 [+9.89, +18.11]`**, `W/T/L 20/3/1`, `p = 0.0002`), Adverse Non-Tip-Off **`38.89% -> 100.00%`**, Zero-Shot Unseen Domain Packs **`+15.20`** (`6/6` wins); honest diagnosis of witness `N/A`-prior tradeoff (`0/14 -> 0/14` strict `<= 65w` while worst-case active reply tightened `144w -> 64w`) | `measured live` | [PDF](papers/pdf/37_Real_Weight_Level_PIU_Process_Reward_LoRA_DPO_Training_And_Base_Vs_Trained_Evaluation_Paper.pdf) / [Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/trained-vs-base-weights.html) / [Adapter Card](benchmarks/piu_investigator_lora_dpo_v1_card.json) |
+| **Vol 42** | OpenCode Continuous Improver & 5-Gen 3D Evolution | Headless 12D WebGL2 critic climbs monotonically **`Gen 0: 40.45 -> Gen 4: 97.64`** (`+57.19`, `186 -> 8,852` tris, 5 canvas PBR channels, WCAG `1.5:1 -> 17.1:1`, `7/7` ideas promoted) with fail-closed regression rollback | `measured live` | [PDF](papers/pdf/42_OpenCode_Fork_Continuous_Improver_Harness_And_5Gen_LowPoly_To_HighCraft_3D_Evolution_Paper.pdf) / [Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/continuous-improver-3d-5gen.html) / [Play Gen4](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/gen4-3d-champion.html) |
+| **Vol 43** | Dual-Mode Persistent OpenCode & 100-Tick Endurance | `100` unattended ticks (`0` duplicates): Mode A **`39.65 -> 98.67`**, Mode B **`38.42 -> 99.13`**; **`5/5`** OS `SIGKILL` WAL recovery in **`13.52 ms`**; **`8/8`** toxic rollbacks permanently blocked | `own test` / `measured live` | [PDF](papers/pdf/43_Unified_Persistent_OpenCode_Fork_50Cycle_Endurance_Crash_Recovery_And_Dual_Mode_Harness_Paper.pdf) / [Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/dual-persistent-opencode.html) |
+| **Vol 44** | Live Embeddings, Word Distance & Schema.org Shape | `320` live `@cf/baai/bge-m3` embeddings (`$0.000638`): `k=5` modularity **`Q=0.7013`**, 10-language Recall@1 **`27/27 (100.0%)`**, surface vs semantic Spearman **`rho=0.1384`** exposing regex-blind synonyms & false friends | `measured live` | [PDF](papers/pdf/44_Live_Embeddings_Word_Distance_Maps_SchemaOrg_Hierarchy_And_Corpus_Shape_Paper.pdf) / [Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/embeddings-word-distance-schema.html) |
+| **Vol 45** | Polyglot 16-Locale & 10-Language Code Chaos | `78`-artifact suite (`48` multilingual/BiDi/locale + `30` 10-language code): **`6/6 (100%)`** BiDi/homoglyph recall, **`12/12 (100%)`** lawful locale specificity, **`20/20 (100%)`** code-defect recall, **`10/10`** clean specificity | `own test` | [PDF](papers/pdf/45_Polyglot_12Language_16Locale_And_10ProgrammingLanguage_Chaos_Mutation_Paper.pdf) / [Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/polyglot-locale-code-chaos.html) |
+| **Vol 46** | MAP-Elites Multi-Style 3D, 300-Frame Bot & Breaker | `4/4` diagonal style dominance, **`+32.43`-pt** naive PBR bias (`+41.56` vs intentional low-poly), `1,200`-frame playtest (`0` escapes/errors), Adversarial Breaker **`4/24 -> 24/24 (100%)`** post-patch | `measured live` | [PDF](papers/pdf/46_MAP_Elites_MultiStyle_3D_Arena_300Frame_Playtest_Bot_And_Adversarial_Breaker_Paper.pdf) / [Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/map-elites-multistyle-3d.html) |
+| **Vol 47** | 4-Harness Persistent Showdown (`160` Cycles + Live) | Pareto frontier: `H_WORKTREE` **`98.70`** (`12.5`-cycle convergence, `40/40` clean `main`), `H_PI` **`90%`** leaner / **`413.39` pts/$0.01**, `H_SLEEPTIME` distills `4` WAL skill capsules | `measured live` | [PDF](papers/pdf/47_Four_Harness_Persistent_Showdown_OpenCode_Pi_Worktree_And_SleepTime_Paper.pdf) / [Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/four-harness-showdown.html) |
+| **Vol 49** | Cryptographic Chain of Custody & Portable Edge Worker | RFC 8785 JCS + Merkle + W3C PROV + WARC-Lite: **`12/12 (100%)`** tamper detection & localization, **`100%`** Python/Node SHA-256 parity across `12/12` vectors & `50/50` live HTTP requests (`11.57 ms` median) | `measured live` / `own test` | [PDF](papers/pdf/49_Cryptographic_Chain_Of_Custody_Merkle_PROV_And_Portable_Edge_Worker_Paper.pdf) / [Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/provenance-chain-edge-worker.html) |
+| **Vol 50** | Live GitHub Fork & Vibecode Discovery Radar | `21` live GitHub queries -> **`250`** unique repos (`29` active forks), mean velocity **`116.35` stars/day**, `84/85` valid pre-checked bits (mean selected **`87.17/100`**) | `measured live` | [PDF](papers/pdf/50_Live_GitHub_Fork_Vibecode_Directory_Radar_And_Teleion_Intel_Bits_Paper.pdf) / [Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/github-fork-vibecode-radar.html) |
+| **Vol 51** | Master Search Keywords, Boolean Dorks & 4-API Signal | **`550`** curated keywords + **`130`** exact Boolean dorks across 10 public surfaces; live 4-API precision climbs **`36.0% -> 87.0%`** (**`+51.0 pp [30.0, 72.0]`**, `$0.00` spend) | `measured live` | [PDF](papers/pdf/51_Master_Search_Keywords_Boolean_Dorks_And_Groundbreaking_Signal_Discovery_Playbook_Paper.pdf) / [Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/master-search-dork-launchpad.html) |
+| **Vol 52** | Slang, Nested Spintax, Polysemy & Locale Lift | **`40`** spintax templates (`1,525` unique queries) + **`210`**-entry lexicon across `43` locales; live frontier **`S0 96.84 -> S2 98.75`** with **`6/6 (100%)`** innocent specificity + **`+15.35`** public intel value lift | `measured live` | [PDF](papers/pdf/52_Slang_Spintax_Polysemy_And_Locale_Intelligence_Generalization_Lift_Paper.pdf) / [Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/slang-spintax-polysemy-studio.html) |
+| **Vol 53** | 40-Gen Escalating-Critic 3D Evolution & Anti-Goodhart | Arm B 4-epoch sawtooth ladder climbs **`Gen 0: 10.32 -> Gen 40: 93.96`** vs Static Goodhart flatline **`28.36`** (**`+65.60 [49.71, 79.16]`**), `8/8` toxic mutations caught, **`12/12 (100%)`** Breaker | `measured live` | [PDF](papers/pdf/53_Long_Horizon_40Generation_Escalating_Critic_And_AntiGoodhart_3D_Evolution_Paper.pdf) / [Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/evolution-40gen-escalating-critic.html) / [Play Gen40](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/gen40-3d-champion.html) |
+| **Vol 54** | Persistent Storytelling Continuity & Epistemic Matrix | SQLite WAL world-bible + per-character epistemic matrix + Chekhov ledger: **`8/8 (100%)`** fracture rollbacks, `4/4` controls; live 24-call **`N0 84.90 -> N2 98.80`** (**`+13.90`**), epistemic leak **`16.7% -> 0.0%`** | `measured live` | [PDF](papers/pdf/54_Persistent_Storytelling_Continuity_Epistemic_Matrix_And_Narrative_Consistency_Harness_Paper.pdf) / [Studio](https://amarel-taylor-scott.github.io/piu-bench-openinvestigator/studios/storytelling-continuity-harness.html) |
 
 ---
 
@@ -106,8 +130,12 @@ piu-bench-openinvestigator/
 |   |-- release_manifest_grid.json      # Rule-01/Rule-02 declarative NodeGrid governing firewall & release gates
 |   +-- verification_gate_grid.json     # Declarative NodeGrid governing the context-aware semantic scorer
 |-- benchmarks/
-|   |-- unified_leaderboard_summary.jsonl   # 72 normalized rows (13-model leaderboard + Qwen 4 + Vols 11-37)
+|   |-- unified_leaderboard_summary.jsonl   # 84 normalized rows (13-model leaderboard + Qwen 4 + Vols 11-54)
 |   |-- piu_investigator_lora_dpo_v1_card.json  # Vol 37 LoRA+DPO adapter config, telemetry & 114.25 MB SHA-256 pointer
+|   |-- master_keyword_taxonomy_500.jsonl   # Vol 51 curated 550-keyword signal taxonomy (10 tracks x 4 tiers)
+|   |-- multi_platform_search_methods_120.jsonl # Vol 51 130 exact multi-surface Boolean search dorks
+|   |-- slang_polysemy_locale_lexicon_200.jsonl # Vol 52 210-entry slang, polysemy & 43-locale lexicon
+|   |-- spintax_dork_templates_40.jsonl     # Vol 52 40 nested spintax templates (1,525 unique queries)
 |   |-- protocol_taxonomy.jsonl             # 63 harness, format, sector, emotional-gate & architecture schemas
 |   |-- prompt_adjustment_changelog.json    # 12 versioned v1 -> v2 forensic prompt diffs (ADJ-01..12)
 |   +-- external_offload_manifest.json      # Pointer-only SHA-256 manifest to 451,270 public legal transcripts
@@ -119,13 +147,13 @@ piu-bench-openinvestigator/
 |   |-- main.tex                        # ArXiv / NeurIPS / ICLR LaTeX preprint source
 |   +-- references.bib                  # 30 verified BibTeX references
 |-- papers/
-|   |-- INDEX.md                        # Complete index of all 22 public-safe Formal Lean monographs
-|   |-- pdf/                            # 22 firewall-verified PDF monographs (Volumes 16 through 37)
-|   +-- markdown/                       # 16 scrubbed Markdown source monographs
+|   |-- INDEX.md                        # Complete index of all 34 public-safe Formal Lean monographs
+|   |-- pdf/                            # 34 firewall-verified PDF monographs (Volumes 16-37, 42-47, 49-54)
+|   +-- markdown/                       # 28 scrubbed Markdown source monographs
 |-- docs/                               # GitHub Pages root (/docs on main, zero external CDNs)
 |   |-- .nojekyll
 |   |-- index.html                      # Flagship Formal-Lean interactive research portal
-|   +-- studios/                        # 12 zero-CDN standalone interactive HTML studios
+|   +-- studios/                        # 26 zero-CDN standalone interactive studios & playable 3D champions
 |-- src/
 |   |-- grid_runtime.py                 # NodeGrid, GridLedger, ParameterBounds, Wilson & Bootstrap CIs
 |   |-- scorer_grid_runtime.py          # Semantic-scorer configuration grid & cost-ledger primitives
@@ -154,9 +182,9 @@ cd piu-bench-openinvestigator
 
 `./REPRODUCE.sh` verifies:
 1. **100.0% SHA-256 Checksum Parity** across `SHA256SUMS.txt`.
-2. **Fail-Closed Privacy, Provenance & PDF Firewall** (`scripts/pre_publish_firewall.py`) scanning every text file AND every page of all 22 PDFs via PyMuPDF for zero raw PII, zero credentials, zero host paths, zero sealed benchmark leakage, zero forbidden Unicode dashes, zero external CDNs, and strict file/repo size bounds.
+2. **Fail-Closed Privacy, Provenance & PDF Firewall** (`scripts/pre_publish_firewall.py`) scanning every text file AND every page of all 34 PDFs via PyMuPDF for zero raw PII, zero credentials, zero host paths, zero sealed benchmark leakage, zero forbidden Unicode dashes, zero external CDNs, and strict file/repo size bounds.
 3. **Rule-01 AST Zero-Magic-Literal & Rule-02 Domain-Agnostic Naming Gates** across `src/*.py` and `config/*.json`.
-4. **JavaScript Syntax Verification (`node --check`)** across `docs/index.html` and all 12 standalone studios in `docs/studios/`.
+4. **JavaScript Syntax Verification (`node --check`)** across `docs/index.html` and all 26 standalone studios & 3D demos in `docs/studios/`.
 5. **LaTeX & BibTeX Preprint Cross-Reference Integrity** (`latex/main.tex` and `latex/references.bib`).
 6. **Full `pytest` Suite** (`tests/test_github_release.py`).
 
@@ -168,7 +196,7 @@ cd piu-bench-openinvestigator
 - **Model & Harness Cards (Mitchell et al., 2019):** [governance/MODEL_AND_HARNESS_CARDS.md](governance/MODEL_AND_HARNESS_CARDS.md)
 - **Provenance & Ethical Safeguards:** [governance/LICENSE_AND_PROVENANCE_POLICY.md](governance/LICENSE_AND_PROVENANCE_POLICY.md)
 - **LaTeX Preprint:** [latex/main.tex](latex/main.tex) | [latex/references.bib](latex/references.bib)
-- **Papers Index (Volumes 16 to 37):** [papers/INDEX.md](papers/INDEX.md)
+- **Papers Index (Volumes 16 to 54, 34 PDFs):** [papers/INDEX.md](papers/INDEX.md)
 
 ```bibtex
 @misc{piubench_openinvestigator_2026,
