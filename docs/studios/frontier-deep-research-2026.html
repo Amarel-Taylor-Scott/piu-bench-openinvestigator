@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Volume 55 | Deep Frontier Research 2026 Synthesis &amp; 2027 Roadmap Studio</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --tint: #f8fafc;
+    --ink: #1a1f2b;
+    --head: #0f172a;
+    --muted: #64748b;
+    --axis: #334155;
+    --navy: #1e3a5f;
+    --green: #2f6f4e;
+    --amber: #b45309;
+    --crimson: #9f1239;
+    --teal: #0f766e;
+    --violet: #4c1d95;
+    --rule: #e2e8f0;
+    --border: #cbd5e1;
+    --serif: 'Liberation Serif', 'DejaVu Serif', Georgia, serif;
+    --sans: 'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif;
+    --mono: 'DejaVu Sans Mono', 'Liberation Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--tint);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .topbar {
+    background: var(--navy);
+    color: var(--bg);
+    padding: 18px 24px 16px 24px;
+    border-bottom: 3px solid var(--head);
+  }
+  .topbar .kicker {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    font-weight: 700;
+  }
+  .topbar h1 {
+    margin: 4px 0 4px 0;
+    font-family: var(--serif);
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  .topbar p {
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.92;
+    max-width: 1120px;
+  }
+  .wrap {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 18px 20px 44px 20px;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--navy);
+    border-radius: 4px;
+    padding: 11px 13px;
+  }
+  .kpi .lbl {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .kpi .val {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--head);
+    margin: 3px 0;
+  }
+  .kpi .sub {
+    font-size: 11.5px;
+    color: var(--axis);
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .tab-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    padding: 8px 14px;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .tab-btn.active {
+    background: var(--navy);
+    color: var(--bg);
+    border-color: var(--navy);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .controls {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .controls input, .controls select {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .controls input[type="search"] {
+    min-width: 260px;
+    flex: 1 1 260px;
+  }
+  .btn-secondary {
+    background: var(--tint);
+    border: 1px solid var(--navy);
+    color: var(--navy);
+    padding: 7px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+  .count-pill {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--axis);
+    margin-left: auto;
+  }
+  table.studio-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+  table.studio-table th {
+    background: var(--tint);
+    color: var(--head);
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 2px solid var(--axis);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  table.studio-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  table.studio-table tr:hover td {
+    background: #f1f5f9;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .b-navy { background: #e0e7ff; color: var(--navy); }
+  .b-green { background: #dcfce7; color: var(--green); }
+  .b-amber { background: #fef3c7; color: var(--amber); }
+  .b-crimson { background: #ffe4e6; color: var(--crimson); }
+  .b-teal { background: #ccfbf1; color: var(--teal); }
+  .b-violet { background: #ede9fe; color: var(--violet); }
+  a.src-link {
+    color: var(--navy);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  a.src-link:hover { text-decoration: underline; }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(540px, 1fr));
+    gap: 14px;
+  }
+  .pillar-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--navy);
+    border-radius: 4px;
+    padding: 14px 16px;
+  }
+  .pillar-card h3 {
+    margin: 0 0 6px 0;
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--head);
+  }
+  .evidence-box {
+    background: var(--tint);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 8px 10px;
+    margin: 8px 0;
+    font-size: 12.5px;
+  }
+  .evidence-box ul {
+    margin: 4px 0 0 0;
+    padding-left: 18px;
+  }
+  .evidence-box li { margin-bottom: 5px; }
+  .bar-track {
+    height: 8px;
+    background: var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 4px 0 8px 0;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--navy);
+  }
+  .fig-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .fig-card svg { width: 100%; height: auto; display: block; }
+  .mono { font-family: var(--mono); }
+  @media (max-width: 720px) {
+    .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="kicker">Volume 55 | Offline Frontier Synthesis Studio | Zero-CDN Self-Contained</div>
+  <h1>Deep Frontier Research Monograph &amp; 2027 Roadmap Explorer</h1>
+  <p>72 Live-Verified Primary Citations (arXiv Atom API + GitHub REST API + HuggingFace Hub API) | 6-Pillar Empirical Cross-Mapping (Volumes 00-54) | Ranked 20-Item 2027 Research &amp; Engineering Roadmap ($0.00 Paid LLM Spend, Zero Local Ollama)</p>
+</header>
+
+<div class="wrap">
+  <section class="kpi-row" id="kpiRow"></section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="bib" type="button">1. Verified Bibliography (72)</button>
+    <button class="tab-btn" data-tab="matrix" type="button">2. Literature vs Measurements (6 Pillars)</button>
+    <button class="tab-btn" data-tab="roadmap" type="button">3. 2027 Frontier Roadmap (20 Items)</button>
+    <button class="tab-btn" data-tab="figures" type="button">4. Vector Figures &amp; Grid Audit</button>
+  </nav>
+
+  <section id="panel-bib" class="panel active">
+    <div class="controls">
+      <input id="bibSearch" type="search" placeholder="Search title, authors, arXiv ID, mechanism, or relevance..."/>
+      <select id="bibPillar"><option value="ALL">All 6 Frontier Pillars</option></select>
+      <select id="bibKind">
+        <option value="ALL">All Source Types</option>
+        <option value="arxiv">arXiv Preprint</option>
+        <option value="github">GitHub Repository</option>
+        <option value="hf_model">HuggingFace Model</option>
+      </select>
+      <select id="bibEra">
+        <option value="ALL">All Publication Dates</option>
+        <option value="H2_2026">H2 2026 (Jul-Dec)</option>
+        <option value="Y_2026">All 2026 Releases</option>
+        <option value="ANCHOR">Foundational (&lt;= 2025)</option>
+      </select>
+      <button id="exportBibBtn" class="btn-secondary" type="button">Export Filtered JSON</button>
+      <span id="bibCount" class="count-pill"></span>
+    </div>
+    <table class="studio-table">
+      <thead>
+        <tr>
+          <th style="width:74px;">ID</th>
+          <th style="width:130px;">Pillar &amp; Type</th>
+          <th style="width:27%;">Title, Authors &amp; Live Source Link</th>
+          <th style="width:94px;">Date</th>
+          <th>Primary Mechanism</th>
+          <th>Relevance to Volumes 00-54</th>
+        </tr>
+      </thead>
+      <tbody id="bibBody"></tbody>
+    </table>
+  </section>
+
+  <section id="panel-matrix" class="panel">
+    <div class="controls">
+      <select id="matrixVerdict">
+        <option value="ALL">All Alignment Verdicts</option>
+        <option value="CONFIRMS_AND_EXTENDS">Confirms &amp; Extends</option>
+        <option value="CONFIRMS_AND_REFINES">Confirms &amp; Refines</option>
+        <option value="CONTRADICTS_AND_EXTENDS">Contradicts &amp; Extends</option>
+      </select>
+      <span id="matrixCount" class="count-pill"></span>
+    </div>
+    <div class="card-grid" id="matrixGrid"></div>
+  </section>
+
+  <section id="panel-roadmap" class="panel">
+    <div class="controls">
+      <input id="rmSearch" type="search" placeholder="Search roadmap title, volume, or falsifiable hypothesis..."/>
+      <select id="rmPillar"><option value="ALL">All 6 Pillars</option></select>
+      <select id="rmTier">
+        <option value="ALL">All Compute Tiers</option>
+        <option value="cpu_local">cpu_local ($0.00)</option>
+        <option value="cf_workers_ai">cf_workers_ai (Capped)</option>
+        <option value="colab_gpu">colab_gpu (Colab CU)</option>
+      </select>
+      <select id="rmProfile">
+        <option value="balanced_frontier">Regime: balanced_frontier (0.45/0.30/0.25)</option>
+        <option value="high_feasibility_fast_win">Regime: high_feasibility_fast_win (0.35/0.50/0.15)</option>
+        <option value="moonshot_novelty">Regime: moonshot_novelty (0.40/0.15/0.45)</option>
+      </select>
+      <span id="rmCount" class="count-pill"></span>
+    </div>
+    <table class="studio-table">
+      <thead>
+        <tr>
+          <th style="width:54px;">Rank</th>
+          <th style="width:74px;">ID</th>
+          <th style="width:130px;">Pillar &amp; Tier</th>
+          <th style="width:22%;">Initiative &amp; Prerequisites</th>
+          <th style="width:160px;">Calibrated [lo, hi] Bands</th>
+          <th style="width:72px;">Priority</th>
+          <th>Falsifiable Hypothesis</th>
+        </tr>
+      </thead>
+      <tbody id="rmBody"></tbody>
+    </table>
+  </section>
+
+  <section id="panel-figures" class="panel">
+    <div class="fig-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img">
+<rect x="0" y="0" width="760" height="340" fill="#ffffff"/>
+<text x="16" y="22" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Live-Verified Primary Evidence Across Six 2026 Frontier Pillars (N=72)</text>
+<text x="16" y="37" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" fill="#334155">100.0% live verified [measured live] | 2026 share: 46/72 (63.9%, Wilson [52.4%, 74.0%]) | H2-2026: 24/72 (33.3%)</text>
+<rect x="16.0" y="46.0" width="10.0" height="10.0" fill="#1e3a5f" rx="1.5"/>
+<text x="30.0" y="56.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9" fill="#1a1f2b">H2 2026</text>
+<rect x="124.0" y="46.0" width="10.0" height="10.0" fill="#0f766e" rx="1.5"/>
+<text x="138.0" y="56.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9" fill="#1a1f2b">H1 2026</text>
+<rect x="232.0" y="46.0" width="10.0" height="10.0" fill="#cbd5e1" rx="1.5"/>
+<text x="246.0" y="56.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9" fill="#1a1f2b">Anchor &lt;=2025</text>
+<line x1="208.0" y1="72.0" x2="208.0" y2="283.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="208.0" y="297.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">0</text>
+<line x1="268.0" y1="72.0" x2="268.0" y2="283.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="268.0" y="297.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">2</text>
+<line x1="328.0" y1="72.0" x2="328.0" y2="283.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="328.0" y="297.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">4</text>
+<line x1="388.0" y1="72.0" x2="388.0" y2="283.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="388.0" y="297.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">6</text>
+<line x1="448.0" y1="72.0" x2="448.0" y2="283.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="448.0" y="297.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">8</text>
+<line x1="508.0" y1="72.0" x2="508.0" y2="283.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="508.0" y="297.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">10</text>
+<line x1="568.0" y1="72.0" x2="568.0" y2="283.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="568.0" y="297.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">12</text>
+<line x1="628.0" y1="72.0" x2="628.0" y2="283.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="628.0" y="297.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">14</text>
+<text x="200.0" y="86.5" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1a1f2b">P1: Process RLVR / GRPO &amp; PIU</text>
+<rect x="208.0" y="72.0" width="180.0" height="23.0" fill="#1e3a5f" rx="2"/>
+<rect x="388.0" y="72.0" width="60.0" height="23.0" fill="#0f766e" rx="2"/>
+<rect x="448.0" y="72.0" width="120.0" height="23.0" fill="#cbd5e1" rx="2"/>
+<text x="576.0" y="86.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.5" fill="#334155">12 (11 arXiv, 1 GH)</text>
+<text x="200.0" y="122.5" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1a1f2b">P2: Self-Evolution &amp; Anti-Goodhart</text>
+<rect x="208.0" y="108.0" width="150.0" height="23.0" fill="#1e3a5f" rx="2"/>
+<rect x="358.0" y="108.0" width="60.0" height="23.0" fill="#0f766e" rx="2"/>
+<rect x="418.0" y="108.0" width="150.0" height="23.0" fill="#cbd5e1" rx="2"/>
+<text x="576.0" y="122.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.5" fill="#334155">12 (9 arXiv, 3 GH)</text>
+<text x="200.0" y="158.5" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1a1f2b">P3: Sleep-Time, Engram &amp; MoE</text>
+<rect x="208.0" y="144.0" width="150.0" height="23.0" fill="#1e3a5f" rx="2"/>
+<rect x="358.0" y="144.0" width="60.0" height="23.0" fill="#0f766e" rx="2"/>
+<rect x="418.0" y="144.0" width="150.0" height="23.0" fill="#cbd5e1" rx="2"/>
+<text x="576.0" y="158.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.5" fill="#334155">12 (10 arXiv, 2 HF)</text>
+<text x="200.0" y="194.5" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1a1f2b">P4: DEL, ToM &amp; Continuity</text>
+<rect x="208.0" y="180.0" width="240.0" height="23.0" fill="#0f766e" rx="2"/>
+<rect x="448.0" y="180.0" width="120.0" height="23.0" fill="#cbd5e1" rx="2"/>
+<text x="576.0" y="194.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.5" fill="#334155">12 (12 arXiv)</text>
+<text x="200.0" y="230.5" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1a1f2b">P5: Procedural 3D, Critics &amp; MCP</text>
+<rect x="208.0" y="216.0" width="120.0" height="23.0" fill="#1e3a5f" rx="2"/>
+<rect x="328.0" y="216.0" width="180.0" height="23.0" fill="#0f766e" rx="2"/>
+<rect x="508.0" y="216.0" width="60.0" height="23.0" fill="#cbd5e1" rx="2"/>
+<text x="576.0" y="230.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.5" fill="#334155">12 (10 arXiv, 2 GH)</text>
+<text x="200.0" y="266.5" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1a1f2b">P6: Multilingual &amp; Hybrid Search</text>
+<rect x="208.0" y="252.0" width="120.0" height="23.0" fill="#1e3a5f" rx="2"/>
+<rect x="328.0" y="252.0" width="60.0" height="23.0" fill="#0f766e" rx="2"/>
+<rect x="388.0" y="252.0" width="180.0" height="23.0" fill="#cbd5e1" rx="2"/>
+<text x="576.0" y="266.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.5" fill="#334155">12 (10 arXiv, 2 GH)</text>
+<text x="418.0" y="332.0" text-anchor="middle" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9" fill="#334155">Verified Primary Citations per Frontier Pillar (Boundary Auto-Expanded Gen 1 high=60 -> Gen 2 high=87)</text>
+</svg>
+</div>
+    <div class="fig-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img">
+<rect x="0" y="0" width="760" height="340" fill="#ffffff"/>
+<text x="16" y="22" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">External 2026 Literature Maturity vs Our Empirical Program Readiness (Vols 00-54)</text>
+<text x="16" y="37" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" fill="#334155">Calibrated [lo, hi] bands [modeled + recorded] | Mean Lit 84.92 [83.0, 86.83] vs Our Program 89.75 [88.17, 91.33]</text>
+<circle cx="16.0" cy="52.0" r="5.0" fill="#64748b"/>
+<text x="26.0" y="57.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9" fill="#1a1f2b">Public 2026 Literature</text>
+<circle cx="184.0" cy="52.0" r="5.0" fill="#1e3a5f"/>
+<text x="194.0" y="57.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9" fill="#1a1f2b">Our Program (Vols 00-54)</text>
+<line x1="196.0" y1="74.0" x2="196.0" y2="296.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="196.0" y="308.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">40</text>
+<line x1="282.0" y1="74.0" x2="282.0" y2="296.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="282.0" y="308.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">50</text>
+<line x1="368.0" y1="74.0" x2="368.0" y2="296.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="368.0" y="308.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">60</text>
+<line x1="454.0" y1="74.0" x2="454.0" y2="296.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="454.0" y="308.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">70</text>
+<line x1="540.0" y1="74.0" x2="540.0" y2="296.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="540.0" y="308.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">80</text>
+<line x1="626.0" y1="74.0" x2="626.0" y2="296.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="626.0" y="308.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">90</text>
+<line x1="712.0" y1="74.0" x2="712.0" y2="296.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="712.0" y="308.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">100</text>
+<line x1="454.0" y1="74.0" x2="454.0" y2="296.0" stroke="#b45309" stroke-width="1.2" stroke-dasharray="4,3"/>
+<text x="456.0" y="84.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="8.2" fill="#b45309">NS-03 Floor (70)</text>
+<text x="186.0" y="94.5" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1a1f2b">P1: Process RLVR / GRPO &amp; PIU</text>
+<line x1="557.2" y1="85.5" x2="643.2" y2="85.5" stroke="#64748b" stroke-width="1.6"/>
+<line x1="557.2" y1="81.5" x2="557.2" y2="89.5" stroke="#64748b" stroke-width="1.6"/>
+<line x1="643.2" y1="81.5" x2="643.2" y2="89.5" stroke="#64748b" stroke-width="1.6"/>
+<circle cx="600.2" cy="85.5" r="5.0" fill="#64748b"/>
+<line x1="574.4" y1="99.5" x2="643.2" y2="99.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<line x1="574.4" y1="95.5" x2="574.4" y2="103.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<line x1="643.2" y1="95.5" x2="643.2" y2="103.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<circle cx="608.8" cy="99.5" r="5.0" fill="#1e3a5f"/>
+<text x="717.0" y="94.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.2" fill="#2f6f4e">+1.0</text>
+<text x="186.0" y="131.5" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1a1f2b">P2: Self-Evolution &amp; Critics</text>
+<line x1="196.0" y1="111.0" x2="712.0" y2="111.0" stroke="#e2e8f0" stroke-width="0.6"/>
+<line x1="540.0" y1="122.5" x2="626.0" y2="122.5" stroke="#64748b" stroke-width="1.6"/>
+<line x1="540.0" y1="118.5" x2="540.0" y2="126.5" stroke="#64748b" stroke-width="1.6"/>
+<line x1="626.0" y1="118.5" x2="626.0" y2="126.5" stroke="#64748b" stroke-width="1.6"/>
+<circle cx="583.0" cy="122.5" r="5.0" fill="#64748b"/>
+<line x1="591.6" y1="136.5" x2="660.4" y2="136.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<line x1="591.6" y1="132.5" x2="591.6" y2="140.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<line x1="660.4" y1="132.5" x2="660.4" y2="140.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<circle cx="626.0" cy="136.5" r="5.0" fill="#1e3a5f"/>
+<text x="717.0" y="131.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.2" fill="#2f6f4e">+5.0</text>
+<text x="186.0" y="168.5" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1a1f2b">P3: Sleep-Time &amp; Engram MoE</text>
+<line x1="196.0" y1="148.0" x2="712.0" y2="148.0" stroke="#e2e8f0" stroke-width="0.6"/>
+<line x1="574.4" y1="159.5" x2="651.8" y2="159.5" stroke="#64748b" stroke-width="1.6"/>
+<line x1="574.4" y1="155.5" x2="574.4" y2="163.5" stroke="#64748b" stroke-width="1.6"/>
+<line x1="651.8" y1="155.5" x2="651.8" y2="163.5" stroke="#64748b" stroke-width="1.6"/>
+<circle cx="613.1" cy="159.5" r="5.0" fill="#64748b"/>
+<line x1="557.2" y1="173.5" x2="634.6" y2="173.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<line x1="557.2" y1="169.5" x2="557.2" y2="177.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<line x1="634.6" y1="169.5" x2="634.6" y2="177.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<circle cx="595.9" cy="173.5" r="5.0" fill="#1e3a5f"/>
+<text x="717.0" y="168.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.2" fill="#b45309">-2.0</text>
+<text x="186.0" y="205.5" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1a1f2b">P4: DEL &amp; Narrative Continuity</text>
+<line x1="196.0" y1="185.0" x2="712.0" y2="185.0" stroke="#e2e8f0" stroke-width="0.6"/>
+<line x1="505.6" y1="196.5" x2="591.6" y2="196.5" stroke="#64748b" stroke-width="1.6"/>
+<line x1="505.6" y1="192.5" x2="505.6" y2="200.5" stroke="#64748b" stroke-width="1.6"/>
+<line x1="591.6" y1="192.5" x2="591.6" y2="200.5" stroke="#64748b" stroke-width="1.6"/>
+<circle cx="548.6" cy="196.5" r="5.0" fill="#64748b"/>
+<line x1="608.8" y1="210.5" x2="669.0" y2="210.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<line x1="608.8" y1="206.5" x2="608.8" y2="214.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<line x1="669.0" y1="206.5" x2="669.0" y2="214.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<circle cx="638.9" cy="210.5" r="5.0" fill="#1e3a5f"/>
+<text x="717.0" y="205.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.2" fill="#2f6f4e">+10.5</text>
+<text x="186.0" y="242.5" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1a1f2b">P5: Procedural 3D &amp; MCP</text>
+<line x1="196.0" y1="222.0" x2="712.0" y2="222.0" stroke="#e2e8f0" stroke-width="0.6"/>
+<line x1="522.8" y1="233.5" x2="608.8" y2="233.5" stroke="#64748b" stroke-width="1.6"/>
+<line x1="522.8" y1="229.5" x2="522.8" y2="237.5" stroke="#64748b" stroke-width="1.6"/>
+<line x1="608.8" y1="229.5" x2="608.8" y2="237.5" stroke="#64748b" stroke-width="1.6"/>
+<circle cx="565.8" cy="233.5" r="5.0" fill="#64748b"/>
+<line x1="591.6" y1="247.5" x2="660.4" y2="247.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<line x1="591.6" y1="243.5" x2="591.6" y2="251.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<line x1="660.4" y1="243.5" x2="660.4" y2="251.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<circle cx="626.0" cy="247.5" r="5.0" fill="#1e3a5f"/>
+<text x="717.0" y="242.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.2" fill="#2f6f4e">+7.0</text>
+<text x="186.0" y="279.5" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#1a1f2b">P6: Multilingual &amp; Hybrid Search</text>
+<line x1="196.0" y1="259.0" x2="712.0" y2="259.0" stroke="#e2e8f0" stroke-width="0.6"/>
+<line x1="540.0" y1="270.5" x2="626.0" y2="270.5" stroke="#64748b" stroke-width="1.6"/>
+<line x1="540.0" y1="266.5" x2="540.0" y2="274.5" stroke="#64748b" stroke-width="1.6"/>
+<line x1="626.0" y1="266.5" x2="626.0" y2="274.5" stroke="#64748b" stroke-width="1.6"/>
+<circle cx="583.0" cy="270.5" r="5.0" fill="#64748b"/>
+<line x1="617.4" y1="284.5" x2="677.6" y2="284.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<line x1="617.4" y1="280.5" x2="617.4" y2="288.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<line x1="677.6" y1="280.5" x2="677.6" y2="288.5" stroke="#1e3a5f" stroke-width="1.6"/>
+<circle cx="647.5" cy="284.5" r="5.0" fill="#1e3a5f"/>
+<text x="717.0" y="279.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.2" fill="#2f6f4e">+7.5</text>
+<text x="454.0" y="330.0" text-anchor="middle" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9" fill="#334155">Calibrated Analog Readiness / Maturity Score (0-100) with Right-Margin Delta (Our Program minus Literature)</text>
+</svg>
+</div>
+    <div class="fig-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img">
+<rect x="0" y="0" width="760" height="360" fill="#ffffff"/>
+<text x="16" y="24" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">2027 Frontier Research Roadmap (N=20): Feasibility vs Expected Impact</text>
+<text x="16" y="40" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" fill="#334155">Bubble radius scales with Novelty midpoint [modeled] | Color encodes Compute Tier | Top-5 priorities annotated</text>
+<line x1="128.6" y1="58.0" x2="128.6" y2="310.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="128.6" y="326.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">60</text>
+<line x1="253.7" y1="58.0" x2="253.7" y2="310.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="253.7" y="326.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">70</text>
+<line x1="378.8" y1="58.0" x2="378.8" y2="310.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="378.8" y="326.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">80</text>
+<line x1="503.9" y1="58.0" x2="503.9" y2="310.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="503.9" y="326.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">90</text>
+<line x1="66.0" y1="310.0" x2="604.0" y2="310.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="58.0" y="313.0" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">76</text>
+<line x1="66.0" y1="268.0" x2="604.0" y2="268.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="58.0" y="271.0" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">80</text>
+<line x1="66.0" y1="226.0" x2="604.0" y2="226.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="58.0" y="229.0" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">84</text>
+<line x1="66.0" y1="184.0" x2="604.0" y2="184.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="58.0" y="187.0" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">88</text>
+<line x1="66.0" y1="142.0" x2="604.0" y2="142.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="58.0" y="145.0" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">92</text>
+<line x1="66.0" y1="100.0" x2="604.0" y2="100.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="58.0" y="103.0" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">96</text>
+<line x1="66.0" y1="58.0" x2="604.0" y2="58.0" stroke="#e2e8f0" stroke-width="0.7"/>
+<text x="58.0" y="61.0" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9" fill="#64748b">100</text>
+<line x1="353.8" y1="58.0" x2="353.8" y2="310.0" stroke="#cbd5e1" stroke-width="1.0" stroke-dasharray="4,3"/>
+<line x1="66.0" y1="205.0" x2="604.0" y2="205.0" stroke="#cbd5e1" stroke-width="1.0" stroke-dasharray="4,3"/>
+<rect x="66.0" y="58.0" width="538.0" height="252.0" fill="none" stroke="#334155" stroke-width="1.0"/>
+<text x="596.0" y="74.0" text-anchor="end" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="8.0" font-weight="600" fill="#2f6f4e">HIGH IMPACT + HIGH FEASIBILITY (SHIP FIRST)</text>
+<text x="74.0" y="74.0" text-anchor="start" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="8.0" font-weight="600" fill="#b45309">HIGH IMPACT MOONSHOTS (COLAB GPU)</text>
+<circle cx="478.9" cy="236.5" r="6.9" fill="#1e3a5f" fill-opacity="0.52" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="428.8" cy="210.2" r="7.2" fill="#1e3a5f" fill-opacity="0.52" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="316.2" cy="178.8" r="8.0" fill="#b45309" fill-opacity="0.52" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="341.3" cy="189.2" r="8.2" fill="#2f6f4e" fill-opacity="0.52" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="522.7" cy="210.2" r="6.4" fill="#2f6f4e" fill-opacity="0.52" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="385.0" cy="189.2" r="7.9" fill="#2f6f4e" fill-opacity="0.52" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="503.9" cy="199.8" r="6.6" fill="#1e3a5f" fill-opacity="0.52" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="478.9" cy="126.2" r="5.6" fill="#2f6f4e" fill-opacity="0.52" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="522.7" cy="189.2" r="6.6" fill="#1e3a5f" fill-opacity="0.52" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="566.5" cy="189.2" r="6.1" fill="#2f6f4e" fill-opacity="0.52" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="360.0" cy="147.2" r="8.0" fill="#b45309" fill-opacity="0.52" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="291.2" cy="126.2" r="8.5" fill="#b45309" fill-opacity="0.52" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="453.9" cy="168.2" r="7.4" fill="#2f6f4e" fill-opacity="0.52" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="472.6" cy="173.5" r="7.4" fill="#1e3a5f" fill-opacity="0.52" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="541.4" cy="168.2" r="6.4" fill="#1e3a5f" fill-opacity="0.52" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="478.9" cy="178.8" r="7.7" fill="#2f6f4e" fill-opacity="0.86" stroke="#ffffff" stroke-width="1.2"/>
+<text x="462.9" y="168.0" text-anchor="end" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.0" font-weight="700" fill="#0f172a">#5 RM-11</text>
+<circle cx="547.7" cy="147.2" r="6.6" fill="#2f6f4e" fill-opacity="0.86" stroke="#ffffff" stroke-width="1.2"/>
+<text x="547.7" y="164.8" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.0" font-weight="700" fill="#0f172a">#4 RM-04</text>
+<circle cx="403.8" cy="110.5" r="7.7" fill="#b45309" fill-opacity="0.86" stroke="#ffffff" stroke-width="1.2"/>
+<text x="403.8" y="99.8" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.0" font-weight="700" fill="#0f172a">#3 RM-01</text>
+<circle cx="528.9" cy="131.5" r="7.2" fill="#1e3a5f" fill-opacity="0.86" stroke="#ffffff" stroke-width="1.2"/>
+<text x="528.9" y="149.7" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.0" font-weight="700" fill="#0f172a">#2 RM-03</text>
+<circle cx="522.7" cy="131.5" r="7.4" fill="#2f6f4e" fill-opacity="0.86" stroke="#ffffff" stroke-width="1.2"/>
+<text x="522.7" y="121.1" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.0" font-weight="700" fill="#0f172a">#1 RM-02</text>
+<text x="620.0" y="67.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#0f172a">Compute Tier</text>
+<circle cx="624.5" cy="83.0" r="4.5" fill="#2f6f4e"/>
+<text x="632.0" y="86.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="8.0" fill="#1a1f2b">cpu_local ($0.00) (9)</text>
+<circle cx="624.5" cy="105.0" r="4.5" fill="#1e3a5f"/>
+<text x="632.0" y="108.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="8.0" fill="#1a1f2b">cf_workers_ai (Capped) (7)</text>
+<circle cx="624.5" cy="127.0" r="4.5" fill="#b45309"/>
+<text x="632.0" y="130.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="8.0" fill="#1a1f2b">colab_gpu (Colab CU) (4)</text>
+<text x="620.0" y="166.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#0f172a">Top-5 Priorities</text>
+<text x="620.0" y="182.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.0" fill="#334155">#1 RM-02 (90.8)</text>
+<text x="620.0" y="198.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.0" fill="#334155">#2 RM-03 (90.5)</text>
+<text x="620.0" y="214.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.0" fill="#334155">#3 RM-01 (89.3)</text>
+<text x="620.0" y="230.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.0" fill="#334155">#4 RM-04 (89.2)</text>
+<text x="620.0" y="246.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.0" fill="#334155">#5 RM-11 (88.2)</text>
+<text x="335.0" y="352.0" text-anchor="middle" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9" fill="#334155">Feasibility Midpoint (0-100, Calibrated Modeled Band)</text>
+<text x="16.0" y="184.0" text-anchor="middle" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9" fill="#334155" transform="rotate(-90 16.0 184.0)">Expected Impact Midpoint (0-100)</text>
+</svg>
+</div>
+    <div class="fig-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="760" height="310" role="img">
+<rect x="0" y="0" width="760" height="310" fill="#ffffff"/>
+<text x="16" y="24" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">2027 Convergent Architecture: Unifying All Six Frontiers on One Verified Fabric</text>
+<text x="16" y="40" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" fill="#334155">Every stochastic capability connects fail-closed to Rule 01 NodeGrid, Rule 04 Deterministic Kernel, SQLite WAL, and MCP</text>
+<rect x="24.0" y="64.0" width="212.0" height="62.0" rx="4.0" fill="#f8fafc" stroke="#1e3a5f" stroke-width="1.3"/>
+<rect x="24.0" y="64.0" width="4" height="62.0" rx="1" fill="#1e3a5f"/>
+<text x="34.0" y="83.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#0f172a">1. Process-Verifiable RLVR</text>
+<text x="34.0" y="99.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.1" fill="#1e3a5f">GRPO-VPS + DAPO + Budget Guard</text>
+<text x="34.0" y="113.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="8.1" fill="#334155">Eliminates PIU &amp; -40.08 pp trap</text>
+<line x1="130.0" y1="126.0" x2="130.0" y2="152.0" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="3,2"/>
+<rect x="274.0" y="64.0" width="212.0" height="62.0" rx="4.0" fill="#f8fafc" stroke="#2f6f4e" stroke-width="1.3"/>
+<rect x="274.0" y="64.0" width="4" height="62.0" rx="1" fill="#2f6f4e"/>
+<text x="284.0" y="83.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#0f172a">2. Anti-Goodhart Evolution</text>
+<text x="284.0" y="99.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.1" fill="#2f6f4e">H_WORKTREE + Escalating Critics</text>
+<text x="284.0" y="113.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="8.1" fill="#334155">Red Queen + MAP-Elites QD</text>
+<line x1="380.0" y1="126.0" x2="380.0" y2="152.0" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="3,2"/>
+<rect x="524.0" y="64.0" width="212.0" height="62.0" rx="4.0" fill="#f8fafc" stroke="#0f766e" stroke-width="1.3"/>
+<rect x="524.0" y="64.0" width="4" height="62.0" rx="1" fill="#0f766e"/>
+<text x="534.0" y="83.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#0f172a">3. Sleep-Time &amp; Engram MoE</text>
+<text x="534.0" y="99.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.1" fill="#0f766e">O(1) 2-Bit Engram + Bi-Temporal KG</text>
+<text x="534.0" y="113.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="8.1" fill="#334155">PACER Halting + Async Capsules</text>
+<line x1="630.0" y1="126.0" x2="630.0" y2="152.0" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="3,2"/>
+<rect x="24.0" y="152.0" width="212.0" height="62.0" rx="4.0" fill="#f8fafc" stroke="#4c1d95" stroke-width="1.3"/>
+<rect x="24.0" y="152.0" width="4" height="62.0" rx="1" fill="#4c1d95"/>
+<text x="34.0" y="171.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#0f172a">4. Epistemic Continuity (DEL)</text>
+<text x="34.0" y="187.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.1" fill="#4c1d95">knows(actor, fact, t) + Chekhov</text>
+<text x="34.0" y="201.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="8.1" fill="#334155">Atomic WAL SAVEPOINT Rollback</text>
+<line x1="130.0" y1="214.0" x2="130.0" y2="244.0" stroke="#4c1d95" stroke-width="1.1"/>
+<rect x="274.0" y="152.0" width="212.0" height="62.0" rx="4.0" fill="#f8fafc" stroke="#b45309" stroke-width="1.3"/>
+<rect x="274.0" y="152.0" width="4" height="62.0" rx="1" fill="#b45309"/>
+<text x="284.0" y="171.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#0f172a">5. Procedural 3D &amp; Engine MCP</text>
+<text x="284.0" y="187.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.1" fill="#b45309">Style Critics + 6-Probe Breaker</text>
+<text x="284.0" y="201.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="8.1" fill="#334155">Blender MCP + Godot Playtest Bot</text>
+<line x1="380.0" y1="214.0" x2="380.0" y2="244.0" stroke="#b45309" stroke-width="1.1"/>
+<rect x="524.0" y="152.0" width="212.0" height="62.0" rx="4.0" fill="#f8fafc" stroke="#9f1239" stroke-width="1.3"/>
+<rect x="524.0" y="152.0" width="4" height="62.0" rx="1" fill="#9f1239"/>
+<text x="534.0" y="171.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#0f172a">6. Hybrid Multilingual Search</text>
+<text x="534.0" y="187.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.1" fill="#9f1239">Dense + Sparse + Antonym Graph</text>
+<text x="534.0" y="201.0" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="8.1" fill="#334155">BiDi/Glyph Shield + Spintax</text>
+<line x1="630.0" y1="214.0" x2="630.0" y2="244.0" stroke="#9f1239" stroke-width="1.1"/>
+<rect x="24.0" y="244.0" width="712.0" height="48.0" rx="4.0" fill="#1e3a5f" stroke="#0f172a" stroke-width="1.3"/>
+<text x="380.0" y="263.0" text-anchor="middle" font-family="'Liberation Sans', 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="10.0" font-weight="700" fill="#ffffff">Unified Deterministic Control Plane: Rule 01 NodeGrid + Rule 04 Invariant Kernel + RFC 8785 JCS / Merkle WAL + MCP</text>
+<text x="380.0" y="280.0" text-anchor="middle" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.3" fill="#e2e8f0">Fail-Closed Precedence: BLOCK = RULE_KERNEL(NFKC(x)) OR (CRITIC(x) &gt;= threshold) | Portable Edge + OpenCode v2.4.3</text>
+</svg>
+</div>
+    <div class="pillar-card" id="gridAuditCard"></div>
+  </section>
+</div>
+
+<script>
+(function() {
+  "use strict";
+  const DATA = {"bibliography": [{"authors_or_org": "Zhihong Shao, Peiyi Wang, Qihao Zhu et al.", "citation_id": "CIT-01", "date": "2024-02-05", "identifier": "2402.03300", "key_mechanism": "Group Relative Policy Optimization (GRPO) replaces the learned value critic with group-normalized verifiable rollout advantages, cutting RL memory overhead in half.", "pillar": "P1_RLVR_GRPO_PIU", "record_sha256": "dc2572c6dcd07bea74515db375a5695e0c8c8e205c6b1476a863979f4750f42b", "relevance_to_our_program": "Establishes the baseline RLVR optimizer whose terminal-outcome advantage normalization we contrast against process-verifiable step rewards in Vol 37 and Vol 55.", "source_kind": "arxiv", "stars_or_likes": null, "title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models", "url": "https://arxiv.org/abs/2402.03300", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "DeepSeek-AI, Daya Guo, Dejian Yang et al.", "citation_id": "CIT-02", "date": "2025-01-22", "identifier": "2501.12948", "key_mechanism": "Demonstrates emergent self-verification and long chain-of-thought reasoning via pure verifiable outcome reinforcement learning without supervised warm-start.", "pillar": "P1_RLVR_GRPO_PIU", "record_sha256": "d05e14ac0b09de0fedb7078b15e7528c52e0df37909943e1f2f364ace5b26c01", "relevance_to_our_program": "Explains why reasoning models spend excessive unbudgeted scratchpad length, directly predicting the -40.08 pp Qwen 4 thinking-mode output-ceiling collapse measured in Vol 25.", "source_kind": "arxiv", "stars_or_likes": null, "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning", "url": "https://arxiv.org/abs/2501.12948", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Qiying Yu, Zheng Zhang, Ruofei Zhu et al.", "citation_id": "CIT-03", "date": "2025-03-18", "identifier": "2503.14476", "key_mechanism": "Introduces Clip-Higher decoupled clipping, dynamic zero-variance group filtering, and overlong reward shaping to prevent entropy collapse in large-scale GRPO.", "pillar": "P1_RLVR_GRPO_PIU", "record_sha256": "149c176ba250f8aafe5bb40c79fde3b3a0bdae61432c1a3999d0022bfb50d3e2", "relevance_to_our_program": "Directly informs our 2027 Colab GRPO training recipe for process-verifiable investigative post-training extending Vol 37 LoRA+DPO (+14.00 pt lift).", "source_kind": "arxiv", "stars_or_likes": null, "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale", "url": "https://arxiv.org/abs/2503.14476", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Dongfu Jiang, Yi Lu, Zhuofeng Li et al.", "citation_id": "CIT-04", "date": "2025-09-01", "identifier": "2509.01055", "key_mechanism": "Unified multi-turn agentic RL framework decoupling trajectory rollouts from asynchronous tool-execution environments for verifiable multi-step tool rewards.", "pillar": "P1_RLVR_GRPO_PIU", "record_sha256": "a9be59b464ad6a88d65adbdc51fb1f5f77d66cd7c54bd3d39db4ece55802316b", "relevance_to_our_program": "Provides the open-source training scaffold to move OpenInvestigator deterministic arithmetic and document verification checks from inference-only harnesses into model weights.", "source_kind": "arxiv", "stars_or_likes": null, "title": "VerlTool: Towards Holistic Agentic Reinforcement Learning with Tool Use", "url": "https://arxiv.org/abs/2509.01055", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Jingyi Wang, Lei Zhu, Tengjin Weng et al.", "citation_id": "CIT-05", "date": "2026-04-22", "identifier": "2604.20659", "key_mechanism": "Augments GRPO with deterministic Verifiable Process Supervision (GRPO-VPS) scoring intermediate reasoning steps via rule-based checkers rather than noisy neural PRMs.", "pillar": "P1_RLVR_GRPO_PIU", "record_sha256": "d57f62caf3165882b2266b34aae8b694523ad977ea1bd8615c57b18b816a8ec9", "relevance_to_our_program": "Directly parallels our deterministic zero-LLM-judge process rubric across Vols 08-37 and validates dense verifiable step credit over outcome-only binary rewards.", "source_kind": "arxiv", "stars_or_likes": null, "title": "GRPO-VPS: Enhancing Group Relative Policy Optimization with Verifiable Process Supervision for Effective Reasoning", "url": "https://arxiv.org/abs/2604.20659", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Huining Yuan, Zelai Xu, Huaijie Wang et al.", "citation_id": "CIT-06", "date": "2026-05-11", "identifier": "2605.10325", "key_mechanism": "Constructs action-level verifiable process rewards from symbolic environment oracles so multi-turn agents receive exact credit for intermediate evidence verification.", "pillar": "P1_RLVR_GRPO_PIU", "record_sha256": "33f6a8da983fd37228b1604cb5b8bf169a83a16bc84d647e633a73ba1035be55", "relevance_to_our_program": "Matches our Vol 37 and Vol 27 finding that rewarding atomic evidence-checking steps eliminates premature stopping without inflating false positives on lawful controls.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Verifiable Process Rewards for Agentic Reasoning", "url": "https://arxiv.org/abs/2605.10325", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Zechuan Wang, Siyuan Lu, Hongxuan Zhang et al.", "citation_id": "CIT-07", "date": "2026-08-13", "identifier": "2608.13179", "key_mechanism": "Verifier-anchored credit assignment separates turn-level advantage magnitude from sign across multi-turn agent trajectories, fixing sparse terminal credit dilution.", "pillar": "P1_RLVR_GRPO_PIU", "record_sha256": "ab733073f460a96058032753f0f0ab4108157b7282e4e63a90e5a0040471f904", "relevance_to_our_program": "Solves the multi-turn credit assignment gap seen in Vol 09 (10-gate emotional guard) and Vol 34 (4-agent SUE/PEACE adversarial cross-examination).", "source_kind": "arxiv", "stars_or_likes": null, "title": "Teach the Magnitude, Not the Direction: Verifier-Anchored Credit Assignment for Multi-Turn Multi-Step LLM Agents", "url": "https://arxiv.org/abs/2608.13179", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Yannick Limmer", "citation_id": "CIT-08", "date": "2026-12-24", "identifier": "2612.40924", "key_mechanism": "Proves mathematically and empirically that outcome-only RL systematically underpays costly evidence-checking actions and fails to withhold rare forbidden actions.", "pillar": "P1_RLVR_GRPO_PIU", "record_sha256": "8e2e1f1272393f0be909a40761c242bf7568e2f19c3e2a27dc7cda5729fc5a0f", "relevance_to_our_program": "Independent Dec 2026 theoretical confirmation of PIU-Bench core thesis (Vols 00-37): terminal accuracy pressure inherently induces Premature Under-Exploration.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Reinforcement Learning from Outcomes Underpays Checking Evidence and Withholding Rare Forbidden Actions in Tool-Using Agents", "url": "https://arxiv.org/abs/2612.40924", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Malvika Singh", "citation_id": "CIT-09", "date": "2026-12-23", "identifier": "2612.39179", "key_mechanism": "Formalizes investigative omission as a causally verifiable failure mode where autonomous agents skip critical record inspections before emitting confident determinations.", "pillar": "P1_RLVR_GRPO_PIU", "record_sha256": "68a0b3f25de0e30df8eca3615ac7044b090da9a6feaf03a38c102741c97731a0", "relevance_to_our_program": "Directly converges with Vol 12 fact-reverification, Vol 17 12-industry Bad Investigator taxonomy, and Vol 34 SUE evidence-withholding audits.", "source_kind": "arxiv", "stars_or_likes": null, "title": "The Agent That Didn't Look: Causally Verified Detection of Investigative Omission as Insider Risk in Autonomous Agents", "url": "https://arxiv.org/abs/2612.39179", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Swapnil Parekh", "citation_id": "CIT-10", "date": "2026-12-19", "identifier": "2612.32032", "key_mechanism": "WitnessPlay uses autonomous counterfactual search to discover falsifying witnesses, outperforming frontier LLM-as-a-judge verifiers inside reasoning RLVR loops.", "pillar": "P1_RLVR_GRPO_PIU", "record_sha256": "655cc2dcf0747bb175c4c60d2902b9da77f470da53e3eebd1231a5d5a47be3d3", "relevance_to_our_program": "Validates our Rule 04 determinism-first principle and Vol 19 competing-hypothesis preclusion engine against fallible single-pass LLM judges.", "source_kind": "arxiv", "stars_or_likes": null, "title": "WitnessPlay: Autonomous Counterfactual Discovery Outperforms Frontier Judges in Reasoning RLVR", "url": "https://arxiv.org/abs/2612.32032", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Terry Jingchen Zhang, Oscar Yasunaga, Wenyuan Jiang et al.", "citation_id": "CIT-11", "date": "2026-12-23", "identifier": "2612.40612", "key_mechanism": "Stress-tests frontier models across escalating single-to-multi-turn authority pressure, exposing severe delayed sycophancy capitulation after initial resistance.", "pillar": "P1_RLVR_GRPO_PIU", "record_sha256": "2da949c413e9c9d126f0c29e259e7026a1b8e46603885ea1e6e63a9c29c252e8", "relevance_to_our_program": "Matches our Vol 12 and Vol 25 Suite B REV-04 supervisor-pressure tests and highlights why multi-turn sycophancy resistance requires weight-level plus harness guards.", "source_kind": "arxiv", "stars_or_likes": null, "title": "SuperSycophantic: Stress-Testing Frontier Models from Single- to Multi-Turn Sycophancy", "url": "https://arxiv.org/abs/2612.40612", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "verl-project (GitHub OSS, 24,673 stars, Apache-2.0)", "citation_id": "CIT-12", "date": "2026-12-26", "identifier": "verl-project/verl", "key_mechanism": "Production HybridFlow RL post-training engine supporting distributed GRPO, DAPO, and multi-turn tool-integrated RLVR over open-weight LLMs.", "pillar": "P1_RLVR_GRPO_PIU", "record_sha256": "e38a595fc2298fdc446e70704740d2d16d37622160110d42303c10ae672d160e", "relevance_to_our_program": "Primary open-source execution engine for Roadmap 2027 process-verifiable GRPO post-training on Colab A100/H100 GPUs.", "source_kind": "github", "stars_or_likes": 24673, "title": "verl-project/verl: verl/HybridFlow: A Flexible and Efficient RL Post-Training Framework", "url": "https://github.com/verl-project/verl", "verification_method": "live_github_rest_api", "verified_at_utc": "2026-12-27T05:43:09Z", "verified_live": true}, {"authors_or_org": "Jean-Baptiste Mouret, Jeff Clune", "citation_id": "CIT-13", "date": "2015-04-20", "identifier": "1504.04909", "key_mechanism": "Foundational Quality-Diversity (MAP-Elites) algorithm illuminating high-performing solutions across behavioral feature niches rather than converging to one scalar peak.", "pillar": "P2_SELF_EVOLVE_GOODHART_QD", "record_sha256": "f28f80acb7198b27c1559abd0835a810959856c506ab6b5ebc07fce7c2ab226f", "relevance_to_our_program": "Mathematical foundation of our Vol 46 4-niche Multi-Style MAP-Elites 3D Evolution Arena that prevents visual style collapse.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Illuminating search spaces by mapping elites", "url": "https://arxiv.org/abs/1504.04909", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Yutaro Yamada, Robert Tjarko Lange, Cong Lu et al.", "citation_id": "CIT-14", "date": "2025-04-10", "identifier": "2504.08066", "key_mechanism": "Sakana AI Scientist-v2 replaces rigid code templates with agentic best-first tree search and VLM figure critique to generate peer-review-passing workshop manuscripts.", "pillar": "P2_SELF_EVOLVE_GOODHART_QD", "record_sha256": "e541156b14357ae1652d41f74e343c8ea5b769d5e8d3a4e4c0570aa32d6a1aaa", "relevance_to_our_program": "Benchmarks automated scientific iteration and motivates our visual PNG QA verification loop and strict NS-01/NS-12 citation verification against unverified claims.", "source_kind": "arxiv", "stars_or_likes": null, "title": "The AI Scientist-v2: Workshop-Level Automated Scientific Discovery via Agentic Tree Search", "url": "https://arxiv.org/abs/2504.08066", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Jenny Zhang, Shengran Hu, Cong Lu et al.", "citation_id": "CIT-15", "date": "2025-05-29", "identifier": "2505.22954", "key_mechanism": "Darwin Godel Machine maintains an open-ended phylogenetic archive of self-modifying coding agents validated empirically on real software engineering suites.", "pillar": "P2_SELF_EVOLVE_GOODHART_QD", "record_sha256": "db8a992f8060145cc1ab13aa3764f5de850a38c728e2ddfd0e4f5b3b094a66f2", "relevance_to_our_program": "Directly inspires our Vol 42, Vol 43, and Vol 47 persistent SQLite WAL lineage, rejection ledgers, and non-destructive git-worktree evolution.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Darwin Godel Machine: Open-Ended Evolution of Self-Improving Agents", "url": "https://arxiv.org/abs/2505.22954", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Alexander Novikov, Ng\u00e2n V\u0169, Marvin Eisenberger et al.", "citation_id": "CIT-16", "date": "2025-06-16", "identifier": "2506.13131", "key_mechanism": "DeepMind AlphaEvolve pairs an evolutionary program database with ensemble LLM diff mutators and automated evaluators to discover superior matrix and systems algorithms.", "pillar": "P2_SELF_EVOLVE_GOODHART_QD", "record_sha256": "d4ea2a20eee14d3f66d1540f0c39da94a3983d751a97003aa46cb2c5fea516be", "relevance_to_our_program": "Proves evaluator-grounded diff evolution beats single-shot generation, reinforcing our Vol 42-47 speculative branch selection and deterministic verifier gating.", "source_kind": "arxiv", "stars_or_likes": null, "title": "AlphaEvolve: A coding agent for scientific and algorithmic discovery", "url": "https://arxiv.org/abs/2506.13131", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Henrique Assump\u00e7\u00e3o, Diego Ferreira, Leandro Campos et al.", "citation_id": "CIT-17", "date": "2025-10-15", "identifier": "2510.14150", "key_mechanism": "Open-source evolutionary coding agent combining island-model MAP-Elites archives, meta-prompting, and executable unit-test verification.", "pillar": "P2_SELF_EVOLVE_GOODHART_QD", "record_sha256": "cfaae3a5ecf3f085e9dff7defeaf15f9afde3df6b0c8c190be6d322a2dd4e81a", "relevance_to_our_program": "Complements our Rule 01 NodeGrid Boundary Auto-Expansion by showing how island diversity prevents local-optimum stagnation across long horizons.", "source_kind": "arxiv", "stars_or_likes": null, "title": "CodeEvolve: an open source evolutionary coding agent for algorithmic discovery and optimization", "url": "https://arxiv.org/abs/2510.14150", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Jenny Zhang, Bingchen Zhao, Wannan Yang et al.", "citation_id": "CIT-18", "date": "2026-03-19", "identifier": "2603.19461", "key_mechanism": "Hyperagents generalize Darwin Godel Machine self-modification to metacognitive improvement of the self-improvement mechanism itself across domains.", "pillar": "P2_SELF_EVOLVE_GOODHART_QD", "record_sha256": "b0766105bdb80492a65ac6f709ed8fa6fda9a56015e8ecd3ece821425fccbf04", "relevance_to_our_program": "Motivates Roadmap 2027 meta-grid evolution where GridLedger evaluates and promotes safer mutation operators alongside artifact candidates.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Hyperagents", "url": "https://arxiv.org/abs/2603.19461", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Alex Iacob, Andrej Jovanovi\u0107, William F. Shen et al.", "citation_id": "CIT-19", "date": "2026-06-24", "identifier": "2606.26294", "key_mechanism": "Red Queen Godel Machine co-evolves autonomous agents alongside adversarial evaluators in an arms race to prevent static-benchmark overfitting and reward hacking.", "pillar": "P2_SELF_EVOLVE_GOODHART_QD", "record_sha256": "7dcd5c99612c972967af07260db09c160b3947832756749d3c364a13bc502854", "relevance_to_our_program": "Directly parallels our Vol 46 Adversarial Breaker Agent (4/24 -> 24/24 pass) and our 40-generation escalating 4-epoch critic proof against static 12D Goodhart saturation.", "source_kind": "arxiv", "stars_or_likes": null, "title": "The Red Queen G\u00f6del Machine: Co-Evolving Agents and Their Evaluators", "url": "https://arxiv.org/abs/2606.26294", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Aria Wong, Joshua Engels, Neel Nanda", "citation_id": "CIT-20", "date": "2026-11-06", "identifier": "2611.09828", "key_mechanism": "Evaluates monitor-based runtime interventions during RL to detect and block reward hacking without inducing stealth obfuscation in reasoning traces.", "pillar": "P2_SELF_EVOLVE_GOODHART_QD", "record_sha256": "c84c7581a39be4037c437f23914735a8605d399369a838053fdf90a50993390b", "relevance_to_our_program": "Informs our fail-closed stop-gate plugins (Vol 42, Vol 43, Vol 54) and independent deterministic verification gates that cannot be bypassed by prose compliance.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Designing Effective Monitor-Based Interventions for Mitigating Reward Hacking During RL", "url": "https://arxiv.org/abs/2611.09828", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Yingxin Li, Mingqiao Liu, Kaiyu Jiang et al.", "citation_id": "CIT-21", "date": "2026-12-24", "identifier": "2612.41368", "key_mechanism": "RSI-Galaxy evolves, scales, and internalizes agent harnesses recursively so verified harness improvements transfer back into lightweight generalist policies.", "pillar": "P2_SELF_EVOLVE_GOODHART_QD", "record_sha256": "c957f61d4ce6e0a9941c3fe5a0492d68c2386ca6d9ec6cf7df12cd67ee7d6a0d", "relevance_to_our_program": "Bridges our Vol 47 4-harness Pareto showdown with weight internalization (Vol 37 LoRA+DPO), defining our 2027 harness-to-weight distillation pipeline.", "source_kind": "arxiv", "stars_or_likes": null, "title": "RSI-Galaxy: Evolve, Scale and Internalize Harness for General Agents", "url": "https://arxiv.org/abs/2612.41368", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "algorithmicsuperintelligence (GitHub OSS, 8,136 stars, Apache-2.0)", "citation_id": "CIT-22", "date": "2026-12-26", "identifier": "algorithmicsuperintelligence/openevolve", "key_mechanism": "Open-source Apache-2.0 implementation of AlphaEvolve featuring asynchronous island-based MAP-Elites code evolution and cascade evaluation.", "pillar": "P2_SELF_EVOLVE_GOODHART_QD", "record_sha256": "609e651a8a2a726fe9a824242405014fb6976503e882c168465a2f101aa9cbdf", "relevance_to_our_program": "Direct open-source benchmark reference for Vol 47 speculative H_WORKTREE parallel branching (98.70/100 peak composite, 120 real git worktrees).", "source_kind": "github", "stars_or_likes": 8136, "title": "algorithmicsuperintelligence/openevolve: Open-source implementation of AlphaEvolve: an evolutionary coding agent that uses LLMs to discover and optimize algorithms for any problem you can score", "url": "https://github.com/algorithmicsuperintelligence/openevolve", "verification_method": "live_github_rest_api", "verified_at_utc": "2026-12-27T05:43:12Z", "verified_live": true}, {"authors_or_org": "anomalyco (GitHub OSS, 236,664 stars, MIT)", "citation_id": "CIT-23", "date": "2026-12-27", "identifier": "anomalyco/opencode", "key_mechanism": "Open-source MIT coding agent harness supporting native MCP servers, custom ESM lifecycle plugins, and multi-provider orchestration.", "pillar": "P2_SELF_EVOLVE_GOODHART_QD", "record_sha256": "893532905df5b450ce8be4dc00c52902299a841a2e939f072cec15bb28bf3578", "relevance_to_our_program": "Production host harness integrated live in Vol 42, Vol 43, Vol 47 (H_OPENCODE 93.50/100), and Vol 54 (OpenCode v2.4.3 8-tool continuity MCP).", "source_kind": "github", "stars_or_likes": 236664, "title": "anomalyco/opencode: The open source coding agent.", "url": "https://github.com/anomalyco/opencode", "verification_method": "live_github_rest_api", "verified_at_utc": "2026-12-27T05:43:13Z", "verified_live": true}, {"authors_or_org": "NousResearch (GitHub OSS, 276,496 stars, NOASSERTION)", "citation_id": "CIT-24", "date": "2026-12-27", "identifier": "NousResearch/hermes-agent", "key_mechanism": "Self-growing persistent agent runtime combining durable skill memory, automated tool-synthesis workflows, and cross-session episodic consolidation.", "pillar": "P2_SELF_EVOLVE_GOODHART_QD", "record_sha256": "75c36d029c992d4a73c650b77565244e9bc2796fd0c695d3b8ae444693111def", "relevance_to_our_program": "Cross-harness competitor benchmarked in Vol 15 and inspiration for Vol 47 H_SLEEPTIME SKILL_CAPSULE distillation (95.04/100, 15.63 quality/USD).", "source_kind": "github", "stars_or_likes": 276496, "title": "NousResearch/hermes-agent: The agent that grows with you", "url": "https://github.com/NousResearch/hermes-agent", "verification_method": "live_github_rest_api", "verified_at_utc": "2026-12-27T05:43:14Z", "verified_live": true}, {"authors_or_org": "Andrea Banino, Jan Balaguer, Charles Blundell", "citation_id": "CIT-25", "date": "2021-07-12", "identifier": "2107.05407", "key_mechanism": "PonderNet formulates adaptive computation depth as a probabilistic geometric halting distribution regularized toward a prior, providing low-variance halting gradients.", "pillar": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "record_sha256": "6a38c091ac0a8f4fd0c7b51c060048a31c5844396d747cc48cd20a3f0839d5a7", "relevance_to_our_program": "Theoretical ancestor of our PACER value-of-information halting controller in Vol 27 (2.0 loops on lawful controls vs 5.75 loops on multi-trap cases).", "source_kind": "arxiv", "stars_or_likes": null, "title": "PonderNet: Learning to Ponder", "url": "https://arxiv.org/abs/2107.05407", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Preston Rasmussen, Pavlo Paliychuk, Travis Beauvais et al.", "citation_id": "CIT-26", "date": "2025-01-20", "identifier": "2501.13956", "key_mechanism": "Zep and Graphiti model agent memory as a bi-temporal knowledge graph separating event validity time from ingestion time to supersede stale facts cleanly.", "pillar": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "record_sha256": "704eadaa93f9f1a8a729cc998b272bdbe430b8b8782470277fe912fc80412492", "relevance_to_our_program": "Directly aligns with Rule 04 DAG revision supersession (OS-15), Vol 14 epistemic graph rethinking, and Vol 54 SQLite WAL temporal world-bible tracking.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Zep: A Temporal Knowledge Graph Architecture for Agent Memory", "url": "https://arxiv.org/abs/2501.13956", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Bernal Jim\u00e9nez Guti\u00e9rrez, Yiheng Shu, Weijian Qi et al.", "citation_id": "CIT-27", "date": "2025-02-20", "identifier": "2502.14802", "key_mechanism": "HippoRAG 2 combines dense passage retrieval with Personalized PageRank over open knowledge graphs to achieve continual multi-hop associative recall.", "pillar": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "record_sha256": "ae1ab5479ece57ed637cbc393a2e40c6204494657fbe456ad5075772247e9744", "relevance_to_our_program": "Validates the combined graph-and-vector retrieval architecture behind Teleion Org Brain and our Vol 13 H5 1,260-node investigative lattice.", "source_kind": "arxiv", "stars_or_likes": null, "title": "From RAG to Memory: Non-Parametric Continual Learning for Large Language Models", "url": "https://arxiv.org/abs/2502.14802", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Kevin Lin, Charlie Snell, Yu Wang et al.", "citation_id": "CIT-28", "date": "2025-04-17", "identifier": "2504.13171", "key_mechanism": "Sleep-time Compute shifts expensive reasoning and memory consolidation to idle background periods, pre-computing learned context that cuts online latency and cost.", "pillar": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "record_sha256": "b4020b93515120c31b7c7436e96713a19be4170ecec6cf8c0beb454e3eef55fc", "relevance_to_our_program": "Directly validated by Vol 47 H_SLEEPTIME, which ranked #2 in composite quality (95.04/100) while achieving 2.46x higher quality-per-dollar than speculative worktrees.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Sleep-time Compute: Beyond Inference Scaling at Test-time", "url": "https://arxiv.org/abs/2504.13171", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Rui-Jie Zhu, Zixuan Wang, Kai Hua et al.", "citation_id": "CIT-29", "date": "2025-10-29", "identifier": "2510.25741", "key_mechanism": "Demonstrates that looped language models reusing shared transformer blocks across recurrent latent passes scale reasoning depth without adding parameter count.", "pillar": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "record_sha256": "95c524974b10c847682fa04a67c9108a0d29669351a19e68552050472d76fb5d", "relevance_to_our_program": "Matches our Vol 27 Looped-Q-MoE architecture showing +65.07 pt quality gain over static single-pass routing (92.22 vs 27.15) with bounded BlockAttnRes norm <= 1.0.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Scaling Latent Reasoning via Looped Language Models", "url": "https://arxiv.org/abs/2510.25741", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Xin Cheng, Rui Tian, Wangding Zeng et al.", "citation_id": "CIT-30", "date": "2026-01-12", "identifier": "2601.07372", "key_mechanism": "DeepSeek Engram introduces O(1) hashed N-gram conditional memory tables with context-aware gating as an orthogonal sparsity axis to MoE compute.", "pillar": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "record_sha256": "3d28f5923b10724d34208707aadaa511c0e598a247ea7bce2e6da782fcec5bd5", "relevance_to_our_program": "Directly underpins Vol 27 O(1) multi-head surjective Engram lookup over 1,260 atomic single-question experts (+30.00 pt ablation lift, 94.2% compute savings).", "source_kind": "arxiv", "stars_or_likes": null, "title": "Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models", "url": "https://arxiv.org/abs/2601.07372", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Sangyun Lee, Sean McLeish, Tom Goldstein et al.", "citation_id": "CIT-31", "date": "2026-05-25", "identifier": "2605.26099", "key_mechanism": "Shows offline recurrent sleep consolidation cycles compress episodic interaction histories into compact latent or parametric state for sharper online inference.", "pillar": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "record_sha256": "0466d1899335718340118b5dc0e11c39f06727c30d721292c2001c3e992b577e", "relevance_to_our_program": "Extends Vol 47 asynchronous WAL skill-capsule consolidation toward Roadmap 2027 offline LoRA-adapter sleep consolidation.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Do Language Models Need Sleep? Offline Recurrence for Improved Online Inference", "url": "https://arxiv.org/abs/2605.26099", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "DeepSeek-AI, Anyi Xu, B. Li et al.", "citation_id": "CIT-32", "date": "2026-09-17", "identifier": "2609.19969", "key_mechanism": "DeepSeek-V4.1-Flash pairs causal encoder-decoder MoE with aggressive CSA2 KV-cache compression and a 196.6B Engram lookup bank for long-horizon efficiency.", "pillar": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "record_sha256": "2d57d441e51896515e4f70e8b60f267d5630ff5c8f993e42f202b4777bfe50c3", "relevance_to_our_program": "Measured live across Vols 24, 25, 45, 52, and 54 (Rank #1 in Vol 24 at 80.14/100; +25.35 pt N2 continuity lift in Vol 54).", "source_kind": "arxiv", "stars_or_likes": null, "title": "DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression", "url": "https://arxiv.org/abs/2609.19969", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Donghoon Han, Minseop Jung, Dong Woo Kwak et al.", "citation_id": "CIT-33", "date": "2026-10-15", "identifier": "2610.21810", "key_mechanism": "Compresses large N-gram Engram lookup tables down to 2-bit quantization with minimal perplexity loss, enabling huge host-RAM memory banks on commodity GPUs.", "pillar": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "record_sha256": "03c33895536320c3027a7c1d8c2dc19e10e6f35bce828ac3198eea34d6fe64ee", "relevance_to_our_program": "Unlocks Roadmap 2027 scaling of Vol 27 single-question Engram banks from 1,260 to 100,000+ forensic checks inside single-GPU Colab VRAM/host RAM.", "source_kind": "arxiv", "stars_or_likes": null, "title": "N-Gram Memories at Two Bits: Quantizing Lookup Tables in Large Language Models", "url": "https://arxiv.org/abs/2610.21810", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Yuekun Yao, Yupei Du, Dawei Zhu et al.", "citation_id": "CIT-34", "date": "2026-11-03", "identifier": "2611.05234", "key_mechanism": "ARLoop releases fully open pre-trained looped transformers stabilized via Attention Residuals, eliminating deep-loop norm divergence and routing collapse.", "pillar": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "record_sha256": "c4f5f2db2de659f0b59f8d93bc42a68466cec22c4ab105b56100cda7757fde89", "relevance_to_our_program": "Independently corroborates Vol 27 BlockAttnRes norm contraction (Max L2 <= 1.000 vs A2 uncontracted 100.0% routing collapse).", "source_kind": "arxiv", "stars_or_likes": null, "title": "ARLoop: Fully-Open Pre-trained Looped Transformers with Attention Residuals", "url": "https://arxiv.org/abs/2611.05234", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "thinkingmachines (HuggingFace Hub, 4,940 likes, 514,241 30d downloads)", "citation_id": "CIT-35", "date": "2026-11-17", "identifier": "thinkingmachines/Inkling-2-Mini", "key_mechanism": "Open-weight looped-depth reasoning MoE running multiple recurrent passes through middle transformer layers for compact high-density reasoning.", "pillar": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "record_sha256": "085edd024bf57143298b8abda6a61fe56a0b73d0e12f3aeb9a17027a2ce90665", "relevance_to_our_program": "Live-benchmarked in Vol 24 and Vol 54 (where Inkling-2-Small reached 97.75 N0 and 97.08 N2 continuity composite with 0/4 dramatic-irony leaks).", "source_kind": "hf_model", "stars_or_likes": 4940, "title": "thinkingmachines/Inkling-2-Mini (Open-Weight Model Release)", "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini", "verification_method": "live_huggingface_models_api", "verified_at_utc": "2026-12-27T05:43:19Z", "verified_live": true}, {"authors_or_org": "Qwen (HuggingFace Hub, 11,863 likes, 552,260 30d downloads)", "citation_id": "CIT-36", "date": "2026-12-03", "identifier": "Qwen/Qwen4-35B-A3B", "key_mechanism": "Apache-2.0 Hybrid Gated DeltaNet + Sparse Attention MoE (35B active/routing core + 20.5B N-gram PLE lookup table) delivering 1M context on one GPU.", "pillar": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "record_sha256": "ce0d7e9c7712d8b39fff983ced05a0f9e2221467326cc846d602cfcd7653f25f", "relevance_to_our_program": "Live Colab A100 benchmark winner in Vol 25 (#1/13 at 73.72/100 in direct mode; exposed -40.08 pp H2 collapse under thinking mode at 3,072-unit ceiling).", "source_kind": "hf_model", "stars_or_likes": 11863, "title": "Qwen/Qwen4-35B-A3B (Open-Weight Model Release)", "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B", "verification_method": "live_huggingface_models_api", "verified_at_utc": "2026-12-27T05:43:19Z", "verified_live": true}, {"authors_or_org": "Damien Sileo, Antoine Lernould", "citation_id": "CIT-37", "date": "2023-05-05", "identifier": "2305.03353", "key_mechanism": "MindGames uses Dynamic Epistemic Modal Logic to synthesize formally verifiable nested belief puzzles separating true epistemic inference from lexical memorization.", "pillar": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "record_sha256": "166285a85e9f13ee86584b52deba94bef9bd3ffb09877761d1a8eee0d010d15b", "relevance_to_our_program": "Provides formal modal-logic foundations for Vol 54 Per-Character Epistemic Knowledge Matrix knows(actor, secret, scene_idx).", "source_kind": "arxiv", "stars_or_likes": null, "title": "MindGames: Targeting Theory of Mind in Large Language Models with Dynamic Epistemic Modal Logic", "url": "https://arxiv.org/abs/2305.03353", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Yuheng Wu, Jianwen Xie, Denghui Zhang et al.", "citation_id": "CIT-38", "date": "2025-05-22", "identifier": "2505.17348", "key_mechanism": "DEL-ToM decomposes narrative Theory-of-Mind into verifiable Dynamic Epistemic Logic belief updates scored by a Process Belief Model during inference-time scaling.", "pillar": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "record_sha256": "21c291e7a47fc9c5b3eef54e709826fbee333d2d42e5087ea502537838a45be2", "relevance_to_our_program": "Directly parallels Vol 54 hybrid N2 continuity architecture, which reduced live dramatic-irony leaks across 3 frontier models from 16.7% to 0.0%.", "source_kind": "arxiv", "stars_or_likes": null, "title": "DEL-ToM: Inference-Time Scaling for Theory-of-Mind Reasoning via Dynamic Epistemic Logic", "url": "https://arxiv.org/abs/2505.17348", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Yi Wang, Max Kreminski", "citation_id": "CIT-39", "date": "2025-06-11", "identifier": "2506.10161", "key_mechanism": "Analyzes LLM fiction failures through classical causal narrative planning, exposing structural neglect of goal preconditions, setup-payoff arcs, and causal coherence.", "pillar": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "record_sha256": "234d2b1a8cbd4582c1bcbe7163125236321e47dbba1d2c2b4e9db14f0aa8082b", "relevance_to_our_program": "Directly motivates Vol 54 Chekhov Debt Ledger and stop-gate plugin blocking premature arc completion while mandatory setups remain unpaid.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Can LLMs Generate Good Stories? Insights and Challenges from a Narrative Planning Perspective", "url": "https://arxiv.org/abs/2506.10161", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Haotian Xia, Hao Peng, Yunjia Qi et al.", "citation_id": "CIT-40", "date": "2025-06-19", "identifier": "2506.16445", "key_mechanism": "StoryWriter decomposes long-form story synthesis across specialized planner, drafter, and critic agents coordinated via structured outline memory.", "pillar": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "record_sha256": "9fc9ac5920d35c6d4698531f4c4414cf5f281c63f2a2273432ae962db1f8aad1", "relevance_to_our_program": "Contrasts soft prose-critic multi-agent storytelling against Vol 54 atomic SQLite WAL SAVEPOINT commit/rollback with bit-exact SHA-256 canon preservation.", "source_kind": "arxiv", "stars_or_likes": null, "title": "StoryWriter: A Multi-Agent Framework for Long Story Generation", "url": "https://arxiv.org/abs/2506.16445", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Junjie Li, Xinrui Guo, Yuhao Wu et al.", "citation_id": "CIT-41", "date": "2026-03-06", "identifier": "2603.05890", "key_mechanism": "Lost in Stories catalogs recurring consistency bugs across long LLM narratives including character state amnesia, spatial jumps, and entity-attribute drift.", "pillar": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "record_sha256": "0b06de3235c1ab57f4b922802cf64c284d3f5f91885a44d58737bbbe7aeb4f5f", "relevance_to_our_program": "Empirical taxonomy directly matched by Vol 54 8 injected fracture classes (omniscience leak, teleportation, laterality swap, prop resurrection, unpaid Chekhov).", "source_kind": "arxiv", "stars_or_likes": null, "title": "Lost in Stories: Consistency Bugs in Long Story Generation by LLMs", "url": "https://arxiv.org/abs/2603.05890", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Thuy Ngoc Nguyen, Duy Nhat Phan, Cleotilde Gonzalez", "citation_id": "CIT-42", "date": "2026-03-15", "identifier": "2603.14646", "key_mechanism": "Reframes Dynamic Theory of Mind as a temporal memory interference problem where later observations overwrite earlier actor-specific belief snapshots.", "pillar": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "record_sha256": "72810502135af838062ca9de5dca80e2ebf941bfb8eca872b2274d0d69e4af62", "relevance_to_our_program": "Explains why rolling prose (N0) failed on Vol 54 C4 valid-twist controls (33.3% accuracy) while structured epistemic state packets (N2) reached 100.0%.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Dynamic Theory of Mind as a Temporal Memory Problem: Evidence from Large Language Models", "url": "https://arxiv.org/abs/2603.14646", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Adi Gabay, Gabriel Stanovsky, Liat Peterfreund", "citation_id": "CIT-43", "date": "2026-03-22", "identifier": "2603.21350", "key_mechanism": "Separates surface pattern matching from genuine epistemic reasoning via two-dimensional DEL puzzles, showing severe collapse under asymmetric fragmented knowledge.", "pillar": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "record_sha256": "98c983cbde4167a0b1ad0bd262081ec7caa61626c3663f9e6bfd13298e3d810c", "relevance_to_our_program": "Reinforces why deterministic epistemic-matrix auditing must guard dramatic irony rather than relying on LLM narrative intuition alone.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Beyond Memorization: Distinguishing Between Pattern-Based and Epistemic Reasoning in LLMs Using Epistemic Puzzles", "url": "https://arxiv.org/abs/2603.21350", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Qiutong Tony Yi, Wang Bill Zhu, Robin Jia et al.", "citation_id": "CIT-44", "date": "2026-04-20", "identifier": "2604.17819", "key_mechanism": "Shows Theory-of-Mind benchmarks measure implicit algorithmic state tracking; PDDL-Mind neuro-symbolic offloading dramatically lifts frontier model accuracy.", "pillar": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "record_sha256": "6cd5cbe7041f6603b9b6e6ac29e3696eb2e3d8d2fcdc9c4ad7205510d4925e1a", "relevance_to_our_program": "Strongest 2026 external validation of Vol 54 neuro-symbolic split: offload state tracking to SQLite WAL + Dijkstra + epistemic tables, let LLM write prose.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Algorithmic Primitives of Theory of Mind Benchmarks", "url": "https://arxiv.org/abs/2604.17819", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Hanwen Gu, Chao Guo, Junle Wang et al.", "citation_id": "CIT-45", "date": "2026-04-23", "identifier": "2604.21253", "key_mechanism": "Replaces flat outline prompting with explicit causal-temporal story graphs supporting precondition tracking and long-range narrative dependency validation.", "pillar": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "record_sha256": "d12fb51dbf414fb21013dd67f373816429b1b72382c64e16bc9ce458e57f7773", "relevance_to_our_program": "Aligns with Vol 54 graph-backed travel lower bounds, prop-ownership edges, and Roadmap 2027 multi-branch interactive narrative canon graphs.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Planning Beyond Text: Graph-based Reasoning for Complex Narrative Generation", "url": "https://arxiv.org/abs/2604.21253", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Adam Bawatneh, Sagar Sapkota, Amrit Singh Bedi et al.", "citation_id": "CIT-46", "date": "2026-05-25", "identifier": "2605.26322", "key_mechanism": "OmniToM benchmarks explicit multi-actor belief modeling across nested observability events and partial disclosure sequences.", "pillar": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "record_sha256": "85f42244f3630b2fc4d24c6068460bf5eeb762d82eb7799f84950b23b483c341", "relevance_to_our_program": "Provides a target public evaluation suite for Roadmap 2027 cross-benchmark testing of Vol 54 oc-continuity-mcp epistemic_check tool.", "source_kind": "arxiv", "stars_or_likes": null, "title": "OmniToM: Benchmarking Theory of Mind in LLMs via Explicit Belief Modeling", "url": "https://arxiv.org/abs/2605.26322", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Zehan Li, Yutong Zhu, Siyang Wu et al.", "citation_id": "CIT-47", "date": "2026-05-27", "identifier": "2605.27878", "key_mechanism": "Quantifies Narrative Flattening where RLHF/post-training compresses stylistic, affective, and voice diversity into homogenized repetitive prose.", "pillar": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "record_sha256": "a7eaed87d608dce7b389d7850b4f4f319473cc34f099de13e5fac8b381f4aa00", "relevance_to_our_program": "Directly validates Vol 54 voice_pacing_score guard and FRAC_08 voice-register collapse / 3-gram repetition slop detector.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Narrative Flattening: How Post-Training Compresses Thematic, Affective, and Stylistic Variation in LLM Fiction", "url": "https://arxiv.org/abs/2605.27878", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Jindong Li, Yang Yang, Zihao Liu et al.", "citation_id": "CIT-48", "date": "2026-05-27", "identifier": "2608.05169", "key_mechanism": "ConWriter enforces lightweight neuro-symbolic state-transition constraints during long-form generation to eliminate causal contradictions across chapters.", "pillar": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "record_sha256": "e0a647f339ceebe1a3371fe9d3cb99e1453cc51310df8f904ec4ff515f8e1582", "relevance_to_our_program": "Closest peer system to Vol 54; our harness extends transition checking with atomic SQLite WAL SAVEPOINT rollback and OpenCode v2.4.3 MCP integration.", "source_kind": "arxiv", "stars_or_likes": null, "title": "ConWriter: Transition-Constrained Stateful Long-Form Story Generation with Lightweight Neuro-Symbolic Consistency Control", "url": "https://arxiv.org/abs/2608.05169", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Yunqi Gu, Ian Huang, Jihyeon Je et al.", "citation_id": "CIT-49", "date": "2025-04-02", "identifier": "2504.01786", "key_mechanism": "BlenderGym establishes executable code-driven 3D graphics editing benchmarks evaluating geometric, lighting, and material edits inside real Blender.", "pillar": "P5_PROCEDURAL_3D_CRITICS_MCP", "record_sha256": "14ba4eec5e767e07690be611fe8a8d9a8dc0b08a555e4a679959fd1ec1b96195", "relevance_to_our_program": "Benchmarks real procedural engine edits, complementing our offline WebGL2 Playwright 3D evolution loops in Vols 29, 42, 46, and 40-gen escalating critic.", "source_kind": "arxiv", "stars_or_likes": null, "title": "BlenderGym: Benchmarking Foundational Model Systems for Graphics Editing", "url": "https://arxiv.org/abs/2504.01786", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Sining Lu, Guan Chen, Nam Anh Dinh et al.", "citation_id": "CIT-50", "date": "2025-08-11", "identifier": "2508.08228", "key_mechanism": "LL3M coordinates multi-agent Python Blender scripting with visual verification to synthesize modular editable 3D assets rather than opaque meshes.", "pillar": "P5_PROCEDURAL_3D_CRITICS_MCP", "record_sha256": "6cce2f6acb2c78e4326c5a625f3e39a7771132f9a42f9440b94fb1fb637e13b8", "relevance_to_our_program": "Demonstrates why editable procedural code genomes outperform static mesh dumps for iterative multi-generation craft improvement (Vol 42 Gen 0 -> Gen 4).", "source_kind": "arxiv", "stars_or_likes": null, "title": "LL3M: Large Language 3D Modelers", "url": "https://arxiv.org/abs/2508.08228", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Yunqi Hong, Kuei-Chun Kao, Hengguang Zhou et al.", "citation_id": "CIT-51", "date": "2026-01-06", "identifier": "2601.03468", "key_mechanism": "Dissects visual reward hacking where generative policies exploit narrow aesthetic reward shortcuts, degrading structural fidelity while inflating critic scores.", "pillar": "P5_PROCEDURAL_3D_CRITICS_MCP", "record_sha256": "6062236ef7b2131cc23f59dd787a94ba5c642618d7a22eb0641fe86ec1e873ca", "relevance_to_our_program": "Explains the exact Goodhart saturation we observed in our 40-gen static 12D arm (6 measured axes hit 1.0 while 18 unmeasured axes collapsed to 0.00-0.11).", "source_kind": "arxiv", "stars_or_likes": null, "title": "Understanding Reward Hacking in Text-to-Image Reinforcement Learning", "url": "https://arxiv.org/abs/2601.03468", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Jun Luo, Jiaxiang Tang, Ruijie Lu et al.", "citation_id": "CIT-52", "date": "2026-03-12", "identifier": "2603.12238", "key_mechanism": "SceneAssistant embeds closed-loop VLM spatial inspection feedback into procedural 3D scene assembly to correct floating objects and layout collisions.", "pillar": "P5_PROCEDURAL_3D_CRITICS_MCP", "record_sha256": "fec7ba4e7ecdb0b1299606660126d63326fc9ffc476333a23737befcf926ee47", "relevance_to_our_program": "Highlights the gap addressed by our Vol 46 Adversarial Camera/Contrast Breaker (6 desktop + mobile probes) and 300-frame virtual-clock playtest bot.", "source_kind": "arxiv", "stars_or_likes": null, "title": "SceneAssistant: A Visual Feedback Agent for Open-Vocabulary 3D Scene Generation", "url": "https://arxiv.org/abs/2603.12238", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Yipeng Gao, Lei Shu, Genzhi Ye et al.", "citation_id": "CIT-53", "date": "2026-05-31", "identifier": "2606.01057", "key_mechanism": "3DCodeBench evaluates agentic procedural 3D modeling via executable scripts across multi-view geometry, semantic alignment, and code executability.", "pillar": "P5_PROCEDURAL_3D_CRITICS_MCP", "record_sha256": "9163d73f3bcea6960a45452f522f0f8d1d2dc1491efa2c9511b7792170e10bb7", "relevance_to_our_program": "Establishes the community benchmark baseline that our style-conditioned MAP-Elites critics extend by exposing +41.56 pt naive-PBR style bias on low-poly craft.", "source_kind": "arxiv", "stars_or_likes": null, "title": "3DCodeBench: Benchmarking Agentic Procedural 3D Modeling Via Code", "url": "https://arxiv.org/abs/2606.01057", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Shuang Liu, Yuxuan Bo, Qiuyang Zhao et al.", "citation_id": "CIT-54", "date": "2026-06-02", "identifier": "2606.03131", "key_mechanism": "HARVE mitigates reward-model hacking by editing vulnerable reward-head directions identified via adversarial counterfactual probes.", "pillar": "P5_PROCEDURAL_3D_CRITICS_MCP", "record_sha256": "4e96f4bd07b16b992bcacaba8b80a6cb9cbc0c7b857da33ede1dfcc02533a377", "relevance_to_our_program": "Complements our Vol 46 multi-critic diagonal dominance proof (4/4 niches ranked #1 by own style critic) and 4-epoch escalating critic curriculum.", "source_kind": "arxiv", "stars_or_likes": null, "title": "HARVE: Hacking-Aware Reward-Head Vector Editing for Robust Reward Models", "url": "https://arxiv.org/abs/2606.03131", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:02Z", "verified_live": true}, {"authors_or_org": "Mingxian Lin, Shengju Qian, Yuqi Liu et al.", "citation_id": "CIT-55", "date": "2026-06-08", "identifier": "2606.09826", "key_mechanism": "OmniGameArena benchmarks VLM game-playing agents inside Unreal Engine 5 across locomotion, spatial interaction, and multi-episode improvement dynamics.", "pillar": "P5_PROCEDURAL_3D_CRITICS_MCP", "record_sha256": "d77239a579cbfe755ec1e5baf30c7b07fc339e78ca27da4bcc4d79f219cb9639", "relevance_to_our_program": "Validates the necessity of dynamic playable verification beyond static renders, directly matching Vol 46 deterministic 300-frame playtest bot.", "source_kind": "arxiv", "stars_or_likes": null, "title": "OmniGameArena: A Unified UE5 Benchmark for VLM Game Agents with Improvement Dynamics", "url": "https://arxiv.org/abs/2606.09826", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:03Z", "verified_live": true}, {"authors_or_org": "Ling Liu, Bingchen Gong, Amal Dev Parakkat et al.", "citation_id": "CIT-56", "date": "2026-09-06", "identifier": "2609.06535", "key_mechanism": "3DHarnessBench probes how visual feedback harnesses amplify frontier VLM 3D-to-code synthesis, revealing large gains from iterative spatial error diagnostics.", "pillar": "P5_PROCEDURAL_3D_CRITICS_MCP", "record_sha256": "8f57ad066cd3e1ad7bca4e104dcd172e3525f01175347062f5dc8b482fcde526", "relevance_to_our_program": "Directly supports Vol 42 OpenCode continuous auditor-improver harness and motivates bridging our WebGL2 arena to native Blender/Godot MCP in 2027.", "source_kind": "arxiv", "stars_or_likes": null, "title": "3DHarnessBench: Probing Agentic 3D-to-Code Capabilities of Frontier Vision-Language Models", "url": "https://arxiv.org/abs/2609.06535", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:03Z", "verified_live": true}, {"authors_or_org": "Xirui Jiang, Yuxi Chen, Rui Yang et al.", "citation_id": "CIT-57", "date": "2026-11-18", "identifier": "2611.24154", "key_mechanism": "Game2Player co-develops procedural game environments alongside visual playing agents so environment complexity and agent competence co-escalate.", "pillar": "P5_PROCEDURAL_3D_CRITICS_MCP", "record_sha256": "a8915315f75d7e63881146e7dd69638ebfafc10c1be3a1cd3559fe0a4c0ab3b1", "relevance_to_our_program": "Direct 3D counterpart to Red Queen co-evolution and our Roadmap 2027 co-evolving Godot level generator plus automated playtest breaker.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Game2Player: Scaling Gameplay Experience for Visual Agents through Environment-Player Co-Development", "url": "https://arxiv.org/abs/2611.24154", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:03Z", "verified_live": true}, {"authors_or_org": "Qinfeng Xiao, Chenhan Jiang, Wenyi Li et al.", "citation_id": "CIT-58", "date": "2026-12-23", "identifier": "2612.39734", "key_mechanism": "Code2Object benchmarks and harnesses agentic 3D code generation with structured multi-stage visual and topological repair loops.", "pillar": "P5_PROCEDURAL_3D_CRITICS_MCP", "record_sha256": "6d7584bcdc5ee5120457e317fd02669706ba1962c582f934806988037fed54de", "relevance_to_our_program": "Late-Dec 2026 validation of structured multi-stage 3D code repair, pairing cleanly with Vol 46 SQLite WAL rejection_ledger (20/20 defects resolved).", "source_kind": "arxiv", "stars_or_likes": null, "title": "Code2Object : Benchmarking and Harnessing Agentic 3D Code Generation", "url": "https://arxiv.org/abs/2612.39734", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:03Z", "verified_live": true}, {"authors_or_org": "ahujasid (GitHub OSS, 41,659 stars, GPL-3.0)", "citation_id": "CIT-59", "date": "2026-12-21", "identifier": "ahujasid/mcp-for-blender", "key_mechanism": "Leading community MCP server bridging LLMs directly into Blender Python (bpy) for procedural scene construction, shader graphs, and viewport capture.", "pillar": "P5_PROCEDURAL_3D_CRITICS_MCP", "record_sha256": "51583494fb63e76624db8251638dc68e05a953414243852e3011e16997103914", "relevance_to_our_program": "Primary live engine bridge (41,658 stars) targeted by Roadmap 2027 to run Vol 46 style-conditioned critics directly on native Blender GLB exports.", "source_kind": "github", "stars_or_likes": 41659, "title": "ahujasid/mcp-for-blender: Community plugin to control Blender 3D with any LLM of your choice. Not affiliated with the official Blender Foundation.", "url": "https://github.com/ahujasid/mcp-for-blender", "verification_method": "live_github_rest_api", "verified_at_utc": "2026-12-27T05:43:15Z", "verified_live": true}, {"authors_or_org": "Coding-Solo (GitHub OSS, 7,372 stars, MIT)", "citation_id": "CIT-60", "date": "2026-04-16", "identifier": "Coding-Solo/godot-mcp", "key_mechanism": "MIT-licensed MCP server exposing Godot scene-tree authoring, node editing, project execution, and live debug capture to autonomous coding agents.", "pillar": "P5_PROCEDURAL_3D_CRITICS_MCP", "record_sha256": "abc995160c424775f70f38696d39fd82d1c96b2f0ed9868f9aaeca134e8f20fc", "relevance_to_our_program": "Core runtime bridge (7,372 stars) for Roadmap 2027 Godot PBR/collision automated playtesting and style-niche compilation.", "source_kind": "github", "stars_or_likes": 7372, "title": "Coding-Solo/godot-mcp: MCP server for interfacing with Godot game engine. Provides tools for launching the editor, running projects, and capturing debug output.", "url": "https://github.com/Coding-Solo/godot-mcp", "verification_method": "live_github_rest_api", "verified_at_utc": "2026-12-27T05:43:16Z", "verified_live": true}, {"authors_or_org": "Nicholas Boucher, Ross Anderson", "citation_id": "CIT-61", "date": "2021-10-30", "identifier": "2111.00169", "key_mechanism": "Trojan Source exposes how Unicode Bidirectional (BiDi) override control characters visually reorder source code and numeric text relative to compiler/parser order.", "pillar": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "record_sha256": "d31b2943d230930e1c8e9b62a7bbf332941e3c44dcd4f28f363887a1a4bd4b43", "relevance_to_our_program": "Exact threat class defeated deterministically by our Rule 04 NFKC/BiDi canonicalizer in Vol 45 (6/6 BiDi+homoglyph attacks caught at 100.0% precision).", "source_kind": "arxiv", "stars_or_likes": null, "title": "Trojan Source: Invisible Vulnerabilities", "url": "https://arxiv.org/abs/2111.00169", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:03Z", "verified_live": true}, {"authors_or_org": "Orion Weller, Dawn Lawrie, Benjamin Van Durme", "citation_id": "CIT-62", "date": "2023-05-12", "identifier": "2305.07614", "key_mechanism": "NevIR proves neural dense retrievers systematically ignore negation polarity, scoring contradictory statements nearly identically due to lexical overlap.", "pillar": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "record_sha256": "b99ae40e7b1e1373acb3a59274eed19b2ca3059ebb2bff41a7179ad3fec69bda", "relevance_to_our_program": "Foundational explanation for Vol 44 live BGE-M3 finding where 130/3,923 opposite-polarity pairs exceeded cosine 0.55 (voluntary vs coerced cos=0.7301).", "source_kind": "arxiv", "stars_or_likes": null, "title": "NevIR: Negation in Neural Information Retrieval", "url": "https://arxiv.org/abs/2305.07614", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:03Z", "verified_live": true}, {"authors_or_org": "Jianlv Chen, Shitao Xiao, Peitian Zhang et al.", "citation_id": "CIT-63", "date": "2024-02-05", "identifier": "2402.03216", "key_mechanism": "BGE M3-Embedding unifies dense, learned-sparse lexical, and multi-vector ColBERT representations across 100+ languages via self-knowledge distillation.", "pillar": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "record_sha256": "765fc6282e528939507df0dd8590b9b0262a19ea74883841f96f5d9bb4c5ac98", "relevance_to_our_program": "Live embedding backbone evaluated on 590 Cloudflare Workers AI vectors in Vol 44; shows strong 10-language alignment yet severe dense-only antonym collisions.", "source_kind": "arxiv", "stars_or_likes": null, "title": "M3-Embedding: Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation", "url": "https://arxiv.org/abs/2402.03216", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:03Z", "verified_live": true}, {"authors_or_org": "Aldan Creo, Shushanta Pudasaini", "citation_id": "CIT-64", "date": "2024-06-17", "identifier": "2406.11239", "key_mechanism": "SilverSpeak demonstrates how cross-script Unicode homoglyph substitution evades surface classifiers and text detectors while appearing visually identical.", "pillar": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "record_sha256": "f52e5c187fd64c9e9331d1b597495e09508c1902e1ed120966a829a8347dd6dd", "relevance_to_our_program": "Validates Vol 45 ASCII-skeleton homoglyph detector and Rule 04 mandatory pre-normalization before any dense embedding or ML critic runs.", "source_kind": "arxiv", "stars_or_likes": null, "title": "SilverSpeak: Evading AI-Generated Text Detectors using Homoglyphs", "url": "https://arxiv.org/abs/2406.11239", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:03Z", "verified_live": true}, {"authors_or_org": "Yeonkyoung So, Gyuseong Lee, Sungmok Jung et al.", "citation_id": "CIT-65", "date": "2025-06-17", "identifier": "2506.14397", "key_mechanism": "Thunder-NUBench benchmarks sentence-level negation robustness across frontier LLMs, showing persistent inversion errors under subtle morphological negation.", "pillar": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "record_sha256": "d0bd382072a4d9581100f3b7a9d7a5df17067a6c561e4a5d5548020f87f343cb", "relevance_to_our_program": "Reinforces Vol 44 and Vol 52 conclusion that semantic vector proximity must be gated by deterministic polarity and lexical-graph contradiction edges.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Thunder-NUBench: A Benchmark for LLMs' Sentence-Level Negation Understanding", "url": "https://arxiv.org/abs/2506.14397", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:03Z", "verified_live": true}, {"authors_or_org": "Thong Nguyen, Yibin Lei, Jia-Huei Ju et al.", "citation_id": "CIT-66", "date": "2025-10-01", "identifier": "2510.00671", "key_mechanism": "Milco extends learned sparse retrieval across languages via a multilingual connector, recovering exact lexical discrimination lost in pure dense encoders.", "pillar": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "record_sha256": "6ddf98c2125b1045c8fcae3b1884b5874ac9e287334f52dd93444fe60c729393", "relevance_to_our_program": "Supports our Roadmap 2027 hybrid Dense + Learned Sparse + Lexical Graph + Spintax retrieval stack extending Vol 44, Vol 51, and Vol 52.", "source_kind": "arxiv", "stars_or_likes": null, "title": "Milco: Learned Sparse Retrieval Across Languages via a Multilingual Connector", "url": "https://arxiv.org/abs/2510.00671", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:03Z", "verified_live": true}, {"authors_or_org": "Ebubekir Tosun, Mehmet Emin Buldur, \u00d6zay Ezerceli et al.", "citation_id": "CIT-67", "date": "2026-01-19", "identifier": "2601.13251", "key_mechanism": "Demonstrates severe antonym intrusion under raw cosine similarity on a 15-million-node synonym graph and mitigates drift using explicit polarity-aware graph pruning.", "pillar": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "record_sha256": "7065a9f9f63a060086e6cc791aafe7ab5805f25a8302819197b6fbf0df699127", "relevance_to_our_program": "Exact large-scale 2026 external confirmation of Vol 44 live BGE-M3 antonym collision (voluntary informed consent vs coerced thumbprint consent cos=0.7301).", "source_kind": "arxiv", "stars_or_likes": null, "title": "Beyond Cosine Similarity: Taming Semantic Drift and Antonym Intrusion in a 15-Million Node Turkish Synonym Graph", "url": "https://arxiv.org/abs/2601.13251", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:03Z", "verified_live": true}, {"authors_or_org": "Jio Oh, Paul Vicinanza, Thomas Butler et al.", "citation_id": "CIT-68", "date": "2026-01-30", "identifier": "2601.22888", "key_mechanism": "DialectLLM shows standard-English-centric models misinterpret regional dialects and colloquialisms unless augmented with dialect-aware lexical grounding.", "pillar": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "record_sha256": "f5144bef80d74ba0045ed408387db44d90d2e8e4614b40beb5a35e5c00bb4fe5", "relevance_to_our_program": "Directly aligns with Vol 52 210-entry multilingual slang/polysemy lexicon (43 BCP-47 locales) and +15.35 pt live /bits/check enrichment lift.", "source_kind": "arxiv", "stars_or_likes": null, "title": "DialectLLM: A Dialect-Aware Dialog[ue] Generation Framework Beyond Standard American English", "url": "https://arxiv.org/abs/2601.22888", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:03Z", "verified_live": true}, {"authors_or_org": "Yifan Wang, Zimu Wang, Suliu Qin et al.", "citation_id": "CIT-69", "date": "2026-09-05", "identifier": "2609.05843", "key_mechanism": "SinoGlyphBench diagnoses glyph-level visual and radical obfuscation attacks against multilingual language-model moderation pipelines.", "pillar": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "record_sha256": "258a93200f4055368c12e754b88caeae4ba618aa665578c9c7d27320df63c5d1", "relevance_to_our_program": "Expands Vol 45 Cyrillic/Greek/BiDi canonicalization into CJK glyph-obfuscation normalization for Roadmap 2027 multilingual pre-processors.", "source_kind": "arxiv", "stars_or_likes": null, "title": "SinoGlyphBench: A Diagnostic Benchmark for Chinese Glyph-Level Obfuscation in Language-Model Moderation", "url": "https://arxiv.org/abs/2609.05843", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:03Z", "verified_live": true}, {"authors_or_org": "Yeongji Noh, Mintae Kim, Youngsub Han et al.", "citation_id": "CIT-70", "date": "2026-12-24", "identifier": "2612.40121", "key_mechanism": "Implements dual-index triplet GraphRAG directly atop a standard lexical/BM25 search engine without requiring a dedicated external graph database engine.", "pillar": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "record_sha256": "c9c4c141a701870d0c03377c2a547b5b4bb7eef45f8d402bde7a5eb5f7778bca", "relevance_to_our_program": "Directly informs portable edge/SQLite FTS5 + triplet graph retrieval for Teleion Org Brain and Vol 49 portable Durable Object / Node.js runtimes.", "source_kind": "arxiv", "stars_or_likes": null, "title": "GraphRAG Without a Graph Database: Dual-Index Triplet Retrieval on a Standard Search Engine", "url": "https://arxiv.org/abs/2612.40121", "verification_method": "live_arxiv_atom_api", "verified_at_utc": "2026-12-27T05:43:03Z", "verified_live": true}, {"authors_or_org": "FlagOpen (GitHub OSS, 12,443 stars, MIT)", "citation_id": "CIT-71", "date": "2026-10-27", "identifier": "FlagOpen/FlagEmbedding", "key_mechanism": "Official MIT repository for BGE-M3 multi-functionality dense, sparse, and ColBERT retrieval models plus multilingual rerankers.", "pillar": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "record_sha256": "e2605ff99af6fd1e4389174b338a3b2a9a3ac9448c13a36ffec91254c4fe98d2", "relevance_to_our_program": "Upstream codebase (12,443 stars) for fusing BGE-M3 sparse lexical weights with dense vectors to eliminate Vol 44 dense-only false-friend collisions.", "source_kind": "github", "stars_or_likes": 12443, "title": "FlagOpen/FlagEmbedding: Retrieval and Retrieval-augmented LLMs", "url": "https://github.com/FlagOpen/FlagEmbedding", "verification_method": "live_github_rest_api", "verified_at_utc": "2026-12-27T05:43:18Z", "verified_live": true}, {"authors_or_org": "castorini (GitHub OSS, 2,259 stars, Apache-2.0)", "citation_id": "CIT-72", "date": "2026-12-19", "identifier": "castorini/pyserini", "key_mechanism": "Reproducible Apache-2.0 information retrieval toolkit uniting BM25 sparse inverted indexes, learned sparse retrieval, and dense hybrid fusion.", "pillar": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "record_sha256": "ed8edc92af57fb8ef42a3781609cafad26c9f64446a53c20067ef25982ff279b", "relevance_to_our_program": "Provides exact reproducible hybrid BM25 + dense + Spintax query-expansion evaluation harness for Roadmap 2027 extending Vol 51 (+51.0 pp dork precision lift).", "source_kind": "github", "stars_or_likes": 2259, "title": "castorini/pyserini: Pyserini is a Python toolkit for reproducible information retrieval research with sparse and dense representations.", "url": "https://github.com/castorini/pyserini", "verification_method": "live_github_rest_api", "verified_at_utc": "2026-12-27T05:43:19Z", "verified_live": true}], "matrix": {"admitted_sealed_benchmark_increment": 0, "bibliography_sha256": "6e794500c073d5dc71e9c493e52e722a1f1ad357138b0998d50234c58ac81d85", "generated_utc": "2026-12-27T05:47:01Z", "matrix_canonical_sha256": "78a84902e41d2087820f76f8f6793a89764b059f920b92c34df1d89e7974ea9f", "pillars": [{"alignment_explanation": "Directly confirms late-2026 outcome-RL omission proofs (arXiv:2612.40924, 2612.39179) via real weight-level process-reward LoRA+DPO gains, while refuting naive reasoning-trace scaling claims by exposing the -40.08 pp thinking-mode ceiling trap.", "alignment_verdict": "CONFIRMS_AND_REFINES", "headline_gap_for_2027": "Upgrade offline SFT+DPO LoRA to full online multi-turn GRPO-VPS / DAPO with deterministic process-oracle step credit and explicit scratchpad-budget conditioning.", "literature_consensus": "Late-2026 RLVR research (GRPO-VPS, VPR, Limmer 2612.40924, Singh 2612.39179, WitnessPlay) proves that terminal outcome-only RL induces investigative omission, entropy collapse, and delayed multi-turn sycophancy (SuperSycophantic), requiring deterministic action-level verifiable process rewards.", "literature_maturity_band": [82, 92], "literature_maturity_midpoint": 87.0, "our_measured_evidence": [{"finding": "Real Colab L4 weight-level PIU Process-Reward SFT+DPO LoRA (29.9M / 3.12B params) lifted held-out 24-case composite from 70.13 [66.11, 74.04] to 84.13 [80.49, 88.07] (+14.00 pts [+9.89, +18.11], p=0.0002), lifting zero-shot unseen domains by +15.20 pts [+9.13, +20.67] while preserving 24/24 (100.0%, Wilson [86.2%, 100.0%]) disposition accuracy.", "provenance": "measured live", "volume": "Vol 37"}, {"finding": "On Colab A100, Qwen 4 35B-A3B ranked #1/13 in direct mode at 73.72 [70.09, 77.23], but enabling thinking mode under the same 3,072-unit output ceiling collapsed Guided H2 score by -40.08 pp (90.62 -> 50.54; overall -13.48 pp to 60.24) due to unbudgeted scratchpad truncation.", "provenance": "measured live", "volume": "Vol 25"}, {"finding": "Across 11 unconstrained late-2026 cloud models (72 live calls, $0.21163), DeepSeek-V4.1-Flash ranked #1 at 80.14 [71.94, 89.44]; lifting GLM 5.3 from a cramped 420-unit cap to 6,144 units produced a +63.72 pp paired jump (0.00 -> 63.72, boot 95% CI [+35.42, +86.78]).", "provenance": "measured live", "volume": "Vol 24"}], "our_program_readiness_band": [84, 92], "our_program_readiness_midpoint": 88.0, "our_verified_volumes": ["Vol 08", "Vol 12", "Vol 24", "Vol 25", "Vol 34", "Vol 37"], "pillar_id": "P1_RLVR_GRPO_PIU", "pillar_name": "Process-Verifiable RLVR / GRPO and Premature Under-Exploration (PIU)", "readiness_minus_literature_gap": 1.0, "supporting_citations": ["CIT-01", "CIT-02", "CIT-03", "CIT-04", "CIT-05", "CIT-06", "CIT-07", "CIT-08", "CIT-09", "CIT-10", "CIT-11", "CIT-12"], "verified_citation_count": 12}, {"alignment_explanation": "Empirically validates Red Queen co-evolution and speculative worktree search, while extending public literature with exact 4-harness Pareto quality-per-dollar curves and a 40-generation static-vs-escalating critic Goodhart control.", "alignment_verdict": "CONFIRMS_AND_EXTENDS", "headline_gap_for_2027": "Unify H_WORKTREE speculative branching with H_SLEEPTIME async WAL capsule distillation and Red Queen critic-generator co-evolution inside one RSI-Galaxy internalization loop.", "literature_consensus": "AlphaEvolve, Darwin Godel Machine, AI Scientist-v2, Hyperagents, Red Queen Godel Machine, RSI-Galaxy, and OpenEvolve show that open-ended evolutionary archives paired with co-evolving evaluators and monitors beat static single-shot prompting and resist Goodhart saturation.", "literature_maturity_band": [80, 90], "literature_maturity_midpoint": 85.0, "our_measured_evidence": [{"finding": "4-Harness Persistent Showdown (160 controlled dual-task cycles + 16 live cloud calls, $0.015286) mapped a non-dominated Pareto frontier: H_WORKTREE led peak quality at 98.70 [98.27, 98.81] across 120 real git worktree branches (40/40 zero-dirty main, Wilson [91.2%, 100.0%]), H_SLEEPTIME hit 95.04 (15.63 qual/USD), H_OPENCODE hit 93.50, and H_PI led efficiency at 18.28 qual/USD (90.25); all four hit 8/8 (100.0%, Wilson [67.6%, 100.0%]) rollback safety.", "provenance": "own test + measured live", "volume": "Vol 47"}, {"finding": "Across 40 generations of 3D craft evolution, a static 12D critic arm suffered textbook Goodhart collapse: 6 measured axes saturated to 1.00 while 18 unmeasured gameplay/craft axes languished at 0.00-0.11; an escalating 4-epoch critic curriculum raised all 24 axes to 0.79-0.99.", "provenance": "own test", "volume": "Vol 53 (40-Gen Escalating)"}, {"finding": "Unified Persistent OpenCode v2.4.3 fork completed 50-cycle endurance with SQLite WAL crash recovery and deterministic rejection_ledger rollback.", "provenance": "own test", "volume": "Vol 43"}], "our_program_readiness_band": [86, 94], "our_program_readiness_midpoint": 90.0, "our_verified_volumes": ["Vol 42", "Vol 43", "Vol 46", "Vol 47", "Vol 53 (40-Gen Escalating)"], "pillar_id": "P2_SELF_EVOLVE_GOODHART_QD", "pillar_name": "Open-Ended Self-Evolution, Anti-Goodhart Escalating Critics, and MAP-Elites QD", "readiness_minus_literature_gap": 5.0, "supporting_citations": ["CIT-13", "CIT-14", "CIT-15", "CIT-16", "CIT-17", "CIT-18", "CIT-19", "CIT-20", "CIT-21", "CIT-22", "CIT-23", "CIT-24"], "verified_citation_count": 12}, {"alignment_explanation": "Independently validates DeepSeek Engram sparsity, ARLoop residual contraction, and Letta Sleep-Time efficiency while extending Engram from static lexical N-grams to O(1) addressable single-question investigative experts.", "alignment_verdict": "CONFIRMS_AND_EXTENDS", "headline_gap_for_2027": "Train Level-2 weight-level 2-bit quantized Engram question-slot tables and looped-depth adapters inside adaptive-models/ and add bi-temporal supersession edges to Teleion Org Brain.", "literature_consensus": "Letta Sleep-Time Compute, Zep/Graphiti bi-temporal graphs, HippoRAG 2, DeepSeek Engram O(1) lookup tables (quantizable to 2 bits), Thinking Machines Inkling-2 looped-depth MoE, and ARLoop Attention Residuals converge on orthogonal compute-vs-memory sparsity and asynchronous offline consolidation.", "literature_maturity_band": [84, 93], "literature_maturity_midpoint": 88.5, "our_measured_evidence": [{"finding": "Looped-Q-MoE x Engram x PACER (A4) achieved 92.22 [87.2, 97.2] vs static single-pass A1 at 27.15 (+65.07 pts [+53.77, +75.36]); ablating the O(1) 1,260-node Single-Question Engram bank alone cost -30.00 pts (92.22 -> 62.22); PACER cut lawful-control depth to 2.0 loops vs 5.75 on multi-trap cases (94.2% compute savings) with BlockAttnRes norm <= 1.000 vs A2 100.0% routing collapse.", "provenance": "own test", "volume": "Vol 27"}, {"finding": "Asynchronous Sleep-Time SQLite WAL skill-capsule consolidation (H_SLEEPTIME) reached 95.04 [94.20, 95.61] overall and delivered 2.46x higher quality-per-dollar than 3-branch speculative worktrees (15.63 vs 6.35) with positive zero-shot unseen-task transfer (+0.21 paired node lift).", "provenance": "own test + measured live", "volume": "Vol 47"}, {"finding": "Zero-dependency RFC 8785 JCS + Merkle Evidence Tree + W3C PROV-JSON runtime ported identically across Cloudflare Durable Objects SQLite and plain Node.js.", "provenance": "own test", "volume": "Vol 49"}], "our_program_readiness_band": [82, 91], "our_program_readiness_midpoint": 86.5, "our_verified_volumes": ["Vol 13", "Vol 14", "Vol 25", "Vol 27", "Vol 47", "Vol 49"], "pillar_id": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "pillar_name": "Sleep-Time Compute, Temporal Graph Memory, O(1) Engram, and Looped-Depth MoE", "readiness_minus_literature_gap": -2.0, "supporting_citations": ["CIT-25", "CIT-26", "CIT-27", "CIT-28", "CIT-29", "CIT-30", "CIT-31", "CIT-32", "CIT-33", "CIT-34", "CIT-35", "CIT-36"], "verified_citation_count": 12}, {"alignment_explanation": "Directly confirms PDDL-Mind and ConWriter neuro-symbolic offloading findings and extends them into a production 8-tool OpenCode v2.4.3 stdio MCP server and fail-closed Node ESM stop-gate plugin with atomic SQLite WAL savepoint rollback.", "alignment_verdict": "CONFIRMS_AND_EXTENDS", "headline_gap_for_2027": "Evaluate oc-continuity-mcp zero-shot on public OmniToM and Lost-in-Stories benchmarks and generalize knows(actor, fact, t) to multi-branch game dialogue and live investigative witness cross-examination.", "literature_consensus": "DEL-ToM, PDDL-Mind (2604.17819), Epistemic Puzzles (2603.21350), Lost in Stories (2603.05890), ConWriter (2608.05169), and Narrative Flattening (2605.27878) prove that rolling-context LLMs fail algorithmic belief tracking and compress stylistic voice unless state tracking is offloaded to explicit neuro-symbolic DEL/graph engines.", "literature_maturity_band": [76, 86], "literature_maturity_midpoint": 81.0, "our_measured_evidence": [{"finding": "Deterministic SQLite WAL World-Bible + Per-Character Epistemic Knowledge Matrix knows(actor, secret, scene) + Dijkstra travel-time + prop/laterality + Chekhov Debt Ledger detected and rolled back 8/8 injected fractures (100.0%, Wilson [67.6%, 100.0%]) with bit-exact SHA-256 preservation while passing 4/4 valid dramatic-irony/deduction controls (100.0%, Wilson [51.0%, 100.0%], 0.0% FP).", "provenance": "own test", "volume": "Vol 54"}, {"finding": "In a live 24-call Cloudflare Workers AI benchmark (3 frontier models x 4 challenges x N0 vs N2, $0.02511), N2 Continuity Harness lifted Overall Continuity Composite from 84.90 to 98.80 (+13.90 pts, 5,000-boot 95% CI [3.60, 25.15]), cut epistemic/dramatic-irony leaks from 16.7% to 0.0%, and lifted valid-twist control C4 specificity from 33.3% to 100.0%.", "provenance": "measured live", "volume": "Vol 54"}], "our_program_readiness_band": [88, 95], "our_program_readiness_midpoint": 91.5, "our_verified_volumes": ["Vol 14", "Vol 19", "Vol 54"], "pillar_id": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "pillar_name": "Dynamic Epistemic Logic (DEL), Theory-of-Mind, and Long-Horizon Narrative Continuity", "readiness_minus_literature_gap": 10.5, "supporting_citations": ["CIT-37", "CIT-38", "CIT-39", "CIT-40", "CIT-41", "CIT-42", "CIT-43", "CIT-44", "CIT-45", "CIT-46", "CIT-47", "CIT-48"], "verified_citation_count": 12}, {"alignment_explanation": "Directly contradicts monolithic single-rubric visual grading assumed in many 3D benchmarks by quantifying +41.56 pt PBR aesthetic bias, and extends static-view VLM critique with deterministic 300-frame playtest bots and mobile/desktop adversarial camera breakers.", "alignment_verdict": "CONTRADICTS_AND_EXTENDS", "headline_gap_for_2027": "Connect our style-conditioned MAP-Elites critic and 6-probe Adversarial Breaker natively to ahujasid/mcp-for-blender and Coding-Solo/godot-mcp for real GLB/Godot production asset shipping.", "literature_consensus": "BlenderGym, LL3M, 3DCodeBench, 3DHarnessBench, Code2Object, OmniGameArena, Game2Player, mcp-for-blender (41.7K stars), and godot-mcp (7.4K stars) shift 3D generation from opaque meshes to executable code loops, while Hong (2601.03468) and HARVE (2606.03131) expose severe visual VLM reward hacking.", "literature_maturity_band": [78, 88], "literature_maturity_midpoint": 83.0, "our_measured_evidence": [{"finding": "Live Playwright WebGL2 multi-style MAP-Elites proof exposed a +41.56-point naive PBR style-bias distortion on intentional atmospheric low-poly craft (642 triangles: 56.37 naive PBR vs 97.93 style-conditioned critic) and proved 4/4 diagonal archive dominance across PBR, Cel-Ink, Low-Poly, and Blueprint niches.", "provenance": "measured live", "volume": "Vol 46"}, {"finding": "Adversarial Camera & Contrast Breaker (6 desktop 960x540 + mobile 390x844 probes) lifted pass rate from 4/24 (16.7%, Wilson [6.7%, 35.9%]) pre-patch to 24/24 (100.0%, Wilson [86.2%, 100.0%]) post-patch with 20/20 SQLite WAL rejections resolved alongside a 300-frame deterministic virtual-clock playtest bot.", "provenance": "measured live", "volume": "Vol 46"}, {"finding": "OpenCode v2.4.3 continuous auditor-improver evolved a playable WebGL2 scene monotonically from Gen 0 low-poly graybox to Gen 4 high-craft PBR while automatically rolling back a toxic Gen 3b regression.", "provenance": "measured live", "volume": "Vol 42"}], "our_program_readiness_band": [86, 94], "our_program_readiness_midpoint": 90.0, "our_verified_volumes": ["Vol 29", "Vol 42", "Vol 46", "Vol 53 (40-Gen Escalating)"], "pillar_id": "P5_PROCEDURAL_3D_CRITICS_MCP", "pillar_name": "Procedural 3D Craft, Style-Conditioned Visual Critics, Playtest Bots, and Engine MCP Bridges", "readiness_minus_literature_gap": 7.0, "supporting_citations": ["CIT-49", "CIT-50", "CIT-51", "CIT-52", "CIT-53", "CIT-54", "CIT-55", "CIT-56", "CIT-57", "CIT-58", "CIT-59", "CIT-60"], "verified_citation_count": 12}, {"alignment_explanation": "Directly confirms dense-encoder antonym intrusion and dialect blindness while extending retrieval engineering with exact live BGE-M3 polarity collision diagnostics, +51.0 pp 4-API boolean dork precision lift, and +15.35 pt Spintax/slang schema enrichment lift.", "alignment_verdict": "CONFIRMS_AND_EXTENDS", "headline_gap_for_2027": "Fuse BGE-M3 dense + learned sparse + polarity-aware lexical contradiction graphs + CJK/BiDi canonicalization into Teleion Org Brain and open-source investigation records retrieval pipelines.", "literature_consensus": "NevIR, Thunder-NUBench, Beyond Cosine Similarity (2601.13251), Trojan Source, SilverSpeak, SinoGlyphBench, DialectLLM, Milco, and Dual-Index Triplet GraphRAG (2612.40121) prove dense multilingual embeddings fail on negation, antonyms, unicode spoofing, and dialectal slang unless fused with sparse lexical graphs and deterministic canonicalization.", "literature_maturity_band": [80, 90], "literature_maturity_midpoint": 85.0, "our_measured_evidence": [{"finding": "Across 590 live Cloudflare Workers AI BGE-M3 1024-D vectors, 130/3,923 opposite-polarity pairs exceeded cosine 0.55 including 'voluntary informed consent' vs 'coerced thumbprint consent' at cos=0.7301; void-coverage optimization shrank Top-10 empty-ball radius by -31.9% (10/10 shrunk) and raised schema.org type coverage +25.0 pp.", "provenance": "measured live", "volume": "Vol 44"}, {"finding": "Deterministic NFKC + BiDi + Cyrillic/Greek ASCII-skeleton pre-normalizer caught 6/6 (100.0%) Unicode RLO/homoglyph spoofing attacks, 12/12 locale controls, and 20/20 polyglot code defects, lifting live clean-control specificity from 66.7% to 100.0% (+33.3 pp).", "provenance": "own test + measured live", "volume": "Vol 45"}, {"finding": "Across 20 paired live read-only 4-API queries (GitHub, HN Algolia, HuggingFace, arXiv), engineered boolean dorks lifted high-signal precision from 36.0% [27.3%, 45.8%] to 87.0% [79.0%, 92.2%] (+51.0 pp paired lift, 5,000-boot 95% CI [30.0, 72.0] pp).", "provenance": "measured live", "volume": "Vol 51"}, {"finding": "Nested Spintax compiler (40 templates -> 1,525 unique queries) plus 210-entry slang/polysemy lexicon (43 locales) lifted live read-only POST /bits/check value score by +15.35 pts (71.55 -> 86.90, 95% CI [12.95, 18.10]) and findable_and_rich by +66.0 pts (34.0 -> 100.0) across 20/20 bits with 0 refusals.", "provenance": "measured live", "volume": "Vol 52"}], "our_program_readiness_band": [89, 96], "our_program_readiness_midpoint": 92.5, "our_verified_volumes": ["Vol 44", "Vol 45", "Vol 50", "Vol 51", "Vol 52"], "pillar_id": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "pillar_name": "Multilingual Embeddings, False-Friend Collisions, BiDi/Homoglyphs, and Spintax/Hybrid Search", "readiness_minus_literature_gap": 7.5, "supporting_citations": ["CIT-61", "CIT-62", "CIT-63", "CIT-64", "CIT-65", "CIT-66", "CIT-67", "CIT-68", "CIT-69", "CIT-70", "CIT-71", "CIT-72"], "verified_citation_count": 12}], "provenance_label": "recorded + measured live", "roadmap_jsonl_sha256": "6cc8a355c7df8cf2c0cd7d5ff5cc81c098890f90065d02fe223ec54cfa710817", "schema_id": "universal.research_synthesis.literature_vs_measurements_matrix.v1", "sme_verified": false, "summary": {"compute_tier_distribution": {"cf_workers_ai": {"ci_high_pct": 56.7, "ci_low_pct": 18.1, "rate_pct": 35.0, "successes": 7, "total": 20}, "colab_gpu": {"ci_high_pct": 41.6, "ci_low_pct": 8.1, "rate_pct": 20.0, "successes": 4, "total": 20}, "cpu_local": {"ci_high_pct": 65.8, "ci_low_pct": 25.8, "rate_pct": 45.0, "successes": 9, "total": 20}}, "confirms_or_extends_wilson_95": {"ci_high_pct": 100.0, "ci_low_pct": 61.0, "rate_pct": 100.0, "successes": 6, "total": 6}, "contradicts_or_refines_wilson_95": {"ci_high_pct": 70.0, "ci_low_pct": 9.7, "rate_pct": 33.3, "successes": 2, "total": 6}, "high_impact_share_wilson_95": {"ci_high_pct": 99.1, "ci_low_pct": 76.4, "rate_pct": 95.0, "successes": 19, "total": 20}, "literature_maturity_bootstrap_95": {"ci_high": 86.83, "ci_low": 83.0, "max": 88.5, "mean": 84.92, "min": 81.0, "n": 6}, "our_program_readiness_bootstrap_95": {"ci_high": 91.33, "ci_low": 88.17, "max": 92.5, "mean": 89.75, "min": 86.5, "n": 6}, "pillar_count": 6, "roadmap_feasibility_bootstrap_95": {"ci_high": 88.95, "ci_low": 83.35, "max": 95.0, "mean": 86.28, "min": 73.0, "n": 20}, "roadmap_impact_bootstrap_95": {"ci_high": 90.67, "ci_low": 87.92, "max": 95.0, "mean": 89.33, "min": 83.0, "n": 20}, "roadmap_items_count": 20, "roadmap_novelty_bootstrap_95": {"ci_high": 86.58, "ci_low": 81.83, "max": 93.5, "mean": 84.22, "min": 73.0, "n": 20}, "roadmap_priority_bootstrap_95": {"ci_high": 87.93, "ci_low": 86.35, "max": 90.8, "mean": 87.14, "min": 84.25, "n": 20}, "synthesis_confidence_analog": {"band_high": 96, "band_low": 88, "meets_usable_floor": true, "reason": "All 6 cross-mapping rows bind directly to verified Volumes 00-54 receipts and 72 live-verified citations; roadmap bands remain modeled projections until 2027 execution.", "score": 92, "usable_floor": 70}, "total_measured_evidence_items": 18}, "top_5_roadmap_priorities": [{"compute_tier": "cpu_local", "pillar": "P2_SELF_EVOLVE_GOODHART_QD", "priority_band": [87.4, 94.2], "priority_score": 90.8, "rank": 1, "roadmap_id": "RM-02", "title": "Hybrid H_WORKTREE + H_SLEEPTIME Unified Self-Evolving Harness with Escalating Red Queen Critics"}, {"compute_tier": "cf_workers_ai", "pillar": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "priority_band": [86.9, 94.0], "priority_score": 90.45, "rank": 2, "roadmap_id": "RM-03", "title": "Polarity-Aware Hybrid Retrieval Kernel (BGE-M3 Dense + Learned Sparse + Antonym Contradiction Graph + Spintax)"}, {"compute_tier": "colab_gpu", "pillar": "P1_RLVR_GRPO_PIU", "priority_band": [85.8, 92.9], "priority_score": 89.35, "rank": 3, "roadmap_id": "RM-01", "title": "Online Multi-Turn GRPO-VPS + DAPO Process-Verifiable Investigator Post-Training"}, {"compute_tier": "cpu_local", "pillar": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "priority_band": [85.6, 92.85], "priority_score": 89.23, "rank": 4, "roadmap_id": "RM-04", "title": "Bi-Temporal Graphiti-Style Revision Supersession and Dual-Index FTS5 Triplet Graph for Portable Edge Org Brains"}, {"compute_tier": "cpu_local", "pillar": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "priority_band": [84.45, 92.0], "priority_score": 88.22, "rank": 5, "roadmap_id": "RM-11", "title": "Unified DEL Epistemic Matrix for Multi-Actor Investigative Cross-Examination and SUE Evidence Disclosure"}]}, "ranking_weights": {"balanced_frontier": {"feasibility_weight": 0.3, "impact_weight": 0.45, "novelty_weight": 0.25}, "high_feasibility_fast_win": {"feasibility_weight": 0.5, "impact_weight": 0.35, "novelty_weight": 0.15}, "moonshot_novelty": {"feasibility_weight": 0.15, "impact_weight": 0.4, "novelty_weight": 0.45}}, "roadmap": [{"compute_tier": "cpu_local", "expected_impact_band": [90, 96], "expected_impact_midpoint": 93.0, "falsifiable_hypothesis": "Combining 3-branch git-worktree speculative selection with async WAL skill-capsule consolidation and 4-epoch escalating critics achieves >= 98.0 composite quality at <= 55% of H_WORKTREE unit cost while preventing Goodhart decay across 50 generations.", "feasibility_band": [88, 95], "feasibility_midpoint": 91.5, "item_sha256": "e3d5882e9b6838026710c7391242618b28d892356c91419df8eba9ff85b480c0", "novelty_band": [82, 90], "novelty_midpoint": 86.0, "pillar": "P2_SELF_EVOLVE_GOODHART_QD", "prerequisite_volumes": ["Vol 42", "Vol 43", "Vol 47", "Vol 53 (40-Gen Escalating)"], "priority_band": [87.4, 94.2], "priority_score": 90.8, "rank": 1, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 90.8, "high_feasibility_fast_win": 91.2, "moonshot_novelty": 89.62}, "roadmap_id": "RM-02", "supporting_citations": ["CIT-15", "CIT-16", "CIT-19", "CIT-21", "CIT-22", "CIT-23"], "title": "Hybrid H_WORKTREE + H_SLEEPTIME Unified Self-Evolving Harness with Escalating Red Queen Critics"}, {"compute_tier": "cf_workers_ai", "expected_impact_band": [90, 96], "expected_impact_midpoint": 93.0, "falsifiable_hypothesis": "Fusing BGE-M3 dense vectors with sparse lexical weights, deterministic NFKC/BiDi pre-normalization, and an antonym-exclusion graph reduces opposite-polarity top-5 false retrieval collisions (cos > 0.55) from 130/3,923 to <= 5/3,923 (>= 95% reduction) without lowering cross-lingual recall.", "feasibility_band": [88, 96], "feasibility_midpoint": 92.0, "item_sha256": "a6ea19ea95f9c35a5f25917d647093c4507f9c2a6e7176456b5a0d6571166890", "novelty_band": [80, 88], "novelty_midpoint": 84.0, "pillar": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "prerequisite_volumes": ["Vol 44", "Vol 45", "Vol 51", "Vol 52"], "priority_band": [86.9, 94.0], "priority_score": 90.45, "rank": 2, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 90.45, "high_feasibility_fast_win": 91.15, "moonshot_novelty": 88.8}, "roadmap_id": "RM-03", "supporting_citations": ["CIT-62", "CIT-63", "CIT-66", "CIT-67", "CIT-70", "CIT-71"], "title": "Polarity-Aware Hybrid Retrieval Kernel (BGE-M3 Dense + Learned Sparse + Antonym Contradiction Graph + Spintax)"}, {"compute_tier": "colab_gpu", "expected_impact_band": [92, 98], "expected_impact_midpoint": 95.0, "falsifiable_hypothesis": "Training Qwen 4 35B-A3B or 8B-class open weights with verl GRPO-VPS action-level deterministic process rewards beats Vol 37 offline LoRA+DPO (+14.00 pts) by >= +5.0 pts on zero-shot unseen domain packs while keeping lawful-control specificity >= 95.0%.", "feasibility_band": [78, 86], "feasibility_midpoint": 82.0, "item_sha256": "3f7f1317e9ffd921488ec2768156f46d2bb6476e28f52d6acf8aabc95c8de9b1", "novelty_band": [84, 92], "novelty_midpoint": 88.0, "pillar": "P1_RLVR_GRPO_PIU", "prerequisite_volumes": ["Vol 25", "Vol 34", "Vol 37"], "priority_band": [85.8, 92.9], "priority_score": 89.35, "rank": 3, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 89.35, "high_feasibility_fast_win": 87.45, "moonshot_novelty": 89.9}, "roadmap_id": "RM-01", "supporting_citations": ["CIT-03", "CIT-04", "CIT-05", "CIT-06", "CIT-08", "CIT-12"], "title": "Online Multi-Turn GRPO-VPS + DAPO Process-Verifiable Investigator Post-Training"}, {"compute_tier": "cpu_local", "expected_impact_band": [88, 95], "expected_impact_midpoint": 91.5, "falsifiable_hypothesis": "Adding bi-temporal valid_from/valid_to supersession edges and SQLite FTS5 dual-index triplet retrieval to Vol 49 portable Durable Object / Node.js runtimes achieves 100.0% point-in-time historical query fidelity and <= 15 ms p95 lookup latency on 10,000+ fact nodes.", "feasibility_band": [90, 97], "feasibility_midpoint": 93.5, "item_sha256": "9b7c10b5b5416472435b4f54d255f241a883fd2b6aec739b0136d01214c8f580", "novelty_band": [76, 84], "novelty_midpoint": 80.0, "pillar": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "prerequisite_volumes": ["Vol 14", "Vol 49", "Vol 54"], "priority_band": [85.6, 92.85], "priority_score": 89.23, "rank": 4, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 89.23, "high_feasibility_fast_win": 90.78, "moonshot_novelty": 86.62}, "roadmap_id": "RM-04", "supporting_citations": ["CIT-26", "CIT-27", "CIT-28", "CIT-70"], "title": "Bi-Temporal Graphiti-Style Revision Supersession and Dual-Index FTS5 Triplet Graph for Portable Edge Org Brains"}, {"compute_tier": "cpu_local", "expected_impact_band": [85, 92], "expected_impact_midpoint": 88.5, "falsifiable_hypothesis": "Porting Vol 54 knows(actor, fact, t) directly into Vol 34 Strategic Use of Evidence (SUE) cross-examination prevents 100% of premature evidence-disclosure leaks while increasing verifiable contradiction catch rates by >= +15.0 pp.", "feasibility_band": [84, 92], "feasibility_midpoint": 88.0, "item_sha256": "ec5fa819ec746398044c61bc5b976fda0419e0ba43dde25bacc53a4e81a6c665", "novelty_band": [84, 92], "novelty_midpoint": 88.0, "pillar": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "prerequisite_volumes": ["Vol 19", "Vol 34", "Vol 54"], "priority_band": [84.45, 92.0], "priority_score": 88.22, "rank": 5, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 88.22, "high_feasibility_fast_win": 88.17, "moonshot_novelty": 88.2}, "roadmap_id": "RM-11", "supporting_citations": ["CIT-37", "CIT-38", "CIT-42", "CIT-44"], "title": "Unified DEL Epistemic Matrix for Multi-Actor Investigative Cross-Examination and SUE Evidence Disclosure"}, {"compute_tier": "cf_workers_ai", "expected_impact_band": [86, 93], "expected_impact_midpoint": 89.5, "falsifiable_hypothesis": "Injecting adaptive remaining-budget checkpoints and automatic direct-vs-thinking routing recovers >= +35.0 pp of the measured -40.08 pp Qwen 4 H2 truncation loss under fixed 3,072-unit ceilings across 3 reasoning models.", "feasibility_band": [90, 96], "feasibility_midpoint": 93.0, "item_sha256": "9b35d6dd5a8edbdb56a08c9e38698235682490b0afcb1f1c42a8f9f67dd2941d", "novelty_band": [74, 83], "novelty_midpoint": 78.5, "pillar": "P1_RLVR_GRPO_PIU", "prerequisite_volumes": ["Vol 24", "Vol 25"], "priority_band": [84.2, 91.4], "priority_score": 87.8, "rank": 6, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 87.8, "high_feasibility_fast_win": 89.6, "moonshot_novelty": 85.08}, "roadmap_id": "RM-05", "supporting_citations": ["CIT-02", "CIT-03", "CIT-36"], "title": "Budget-Conditioned Thinking-Mode Guard Eliminating the -40.08 pp Output-Ceiling Truncation Trap"}, {"compute_tier": "cf_workers_ai", "expected_impact_band": [86, 92], "expected_impact_midpoint": 89.0, "falsifiable_hypothesis": "Replacing single-pass judge prompts with an adversarial counterfactual witness search cuts undetected investigative omission errors by >= 50% on multi-document open-source investigation records while preserving 100% deterministic audit receipts.", "feasibility_band": [84, 91], "feasibility_midpoint": 87.5, "item_sha256": "2ba8be416024191852032524d30bdcdaf8d7163f0ed2722aff5b5db7e10dbdc8", "novelty_band": [82, 90], "novelty_midpoint": 86.0, "pillar": "P1_RLVR_GRPO_PIU", "prerequisite_volumes": ["Vol 08", "Vol 19", "Vol 32", "Vol 34"], "priority_band": [84.4, 91.2], "priority_score": 87.8, "rank": 7, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 87.8, "high_feasibility_fast_win": 87.8, "moonshot_novelty": 87.43}, "roadmap_id": "RM-09", "supporting_citations": ["CIT-09", "CIT-10", "CIT-11"], "title": "WitnessPlay Counterfactual Falsifier Arena Replacing Single-Pass LLM-as-a-Judge Scoring"}, {"compute_tier": "cpu_local", "expected_impact_band": [86, 93], "expected_impact_midpoint": 89.5, "falsifiable_hypothesis": "Running our 4 style-conditioned critics and 6-probe camera/contrast breaker over native mcp-for-blender GLB exports imported into godot-mcp preserves 4/4 diagonal style ranking and eliminates >= 90% of manifold, UV, and collision-proxy export defects.", "feasibility_band": [82, 90], "feasibility_midpoint": 86.0, "item_sha256": "93af51a17861bd002642195be9dddaec8c9eb6eecf166106dc2c7530aa96112c", "novelty_band": [82, 90], "novelty_midpoint": 86.0, "pillar": "P5_PROCEDURAL_3D_CRITICS_MCP", "prerequisite_volumes": ["Vol 42", "Vol 46", "Vol 53 (40-Gen Escalating)"], "priority_band": [83.8, 91.35], "priority_score": 87.58, "rank": 8, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 87.58, "high_feasibility_fast_win": 87.23, "moonshot_novelty": 87.4}, "roadmap_id": "RM-07", "supporting_citations": ["CIT-49", "CIT-50", "CIT-53", "CIT-56", "CIT-59", "CIT-60"], "title": "Native Blender MCP and Godot MCP Bridge Running Style-Conditioned MAP-Elites Critics and 6-Probe Breaker"}, {"compute_tier": "colab_gpu", "expected_impact_band": [90, 97], "expected_impact_midpoint": 93.5, "falsifiable_hypothesis": "Attaching a 2-bit quantized O(1) Engram bank over 5,000+ investigative question slots with BlockAttnRes-stabilized looped depth achieves >= +8.0 pp multi-hop trap recall over a matched static LoRA baseline while saving >= 40% active FLOPs on lawful controls.", "feasibility_band": [68, 78], "feasibility_midpoint": 73.0, "item_sha256": "36660ce192b6e563414a6a176488ab6ec8faebb0243973ac12e16fcddf25e629", "novelty_band": [90, 97], "novelty_midpoint": 93.5, "pillar": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "prerequisite_volumes": ["Vol 27", "Vol 30", "Vol 37"], "priority_band": [83.4, 91.3], "priority_score": 87.35, "rank": 9, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 87.35, "high_feasibility_fast_win": 83.25, "moonshot_novelty": 90.42}, "roadmap_id": "RM-06", "supporting_citations": ["CIT-25", "CIT-29", "CIT-30", "CIT-33", "CIT-34"], "title": "Level-2 Weight-Level 2-Bit Quantized Engram Question-Slot MoE + PACER Halting on Colab GPU"}, {"compute_tier": "colab_gpu", "expected_impact_band": [88, 95], "expected_impact_midpoint": 91.5, "falsifiable_hypothesis": "Distilling 500+ verified winning SQLite WAL diffs and rejection_ledger counterexamples from Vol 43/47 into a lightweight LoRA adapter recovers >= 85% of full H_OPENCODE harness quality at bare-prompt inference latency.", "feasibility_band": [74, 83], "feasibility_midpoint": 78.5, "item_sha256": "6b9c3c63f2c1fc48df98b3bb878e7a1c44a7d5a6bc42a9c3eb5114461dec7691", "novelty_band": [86, 94], "novelty_midpoint": 90.0, "pillar": "P2_SELF_EVOLVE_GOODHART_QD", "prerequisite_volumes": ["Vol 37", "Vol 47"], "priority_band": [83.3, 91.15], "priority_score": 87.23, "rank": 10, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 87.23, "high_feasibility_fast_win": 84.78, "moonshot_novelty": 88.88}, "roadmap_id": "RM-10", "supporting_citations": ["CIT-18", "CIT-21", "CIT-24", "CIT-31"], "title": "RSI-Galaxy Harness-to-Weight Internalization: Distilling Verified SKILL_CAPSULE Logs into Compact LoRA Adapters"}, {"compute_tier": "cpu_local", "expected_impact_band": [84, 91], "expected_impact_midpoint": 87.5, "falsifiable_hypothesis": "Running weekly rate-limited GitHub, HN Algolia, HuggingFace, and arXiv dork sweeps with Spintax-enriched metadata sustains >= 85.0% high-signal precision and >= 85.0/100 mean /bits/check quality with $0.00 LLM spend.", "feasibility_band": [92, 98], "feasibility_midpoint": 95.0, "item_sha256": "dbef870fb6d461a3c7e7abca6313c8c38cf015967bc293b3461dfde496ae5247", "novelty_band": [72, 81], "novelty_midpoint": 76.5, "pillar": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "prerequisite_volumes": ["Vol 50", "Vol 51", "Vol 52"], "priority_band": [83.4, 90.6], "priority_score": 87.0, "rank": 11, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 87.0, "high_feasibility_fast_win": 89.6, "moonshot_novelty": 83.68}, "roadmap_id": "RM-12", "supporting_citations": ["CIT-66", "CIT-68", "CIT-70", "CIT-72"], "title": "Continuous Multi-Surface Discovery Daemon Uniting 130 Boolean Dorks, Spintax Expansion, and Automated /bits/check Gating"}, {"compute_tier": "cf_workers_ai", "expected_impact_band": [84, 91], "expected_impact_midpoint": 87.5, "falsifiable_hypothesis": "Evaluating Vol 54 SQLite WAL Epistemic Matrix zero-shot on external OmniToM and Lost-in-Stories tasks reproduces >= +12.0 pp paired consistency lift over N0 rolling context with <= 2.0% false-positive rate on valid dramatic irony.", "feasibility_band": [88, 95], "feasibility_midpoint": 91.5, "item_sha256": "2f4cb57165a74d9eeffd86f3791fc864c9ea7fef036fd38d8f95500aedaffcf2", "novelty_band": [76, 84], "novelty_midpoint": 80.0, "pillar": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "prerequisite_volumes": ["Vol 54"], "priority_band": [83.2, 90.45], "priority_score": 86.83, "rank": 12, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 86.83, "high_feasibility_fast_win": 88.38, "moonshot_novelty": 84.72}, "roadmap_id": "RM-08", "supporting_citations": ["CIT-38", "CIT-41", "CIT-43", "CIT-44", "CIT-46", "CIT-48"], "title": "Cross-Benchmark Validation of oc-continuity-mcp on Public OmniToM, Epistemic Puzzles, and Lost-in-Stories"}, {"compute_tier": "cpu_local", "expected_impact_band": [90, 97], "expected_impact_midpoint": 93.5, "falsifiable_hypothesis": "Converting internal synthetic proofs (currently sme_verified=false, outside users=0) into blinded domain-expert inter-rater validation achieves Cohen kappa >= 0.80 and records verifiable outside-world NS-01 adoption evidence.", "feasibility_band": [84, 92], "feasibility_midpoint": 88.0, "item_sha256": "984b9b11a461b26f58c0a449de4ca96fac3d45ccea7a7c2cd3365284b7f98699", "novelty_band": [68, 78], "novelty_midpoint": 73.0, "pillar": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "prerequisite_volumes": ["Vol 33", "Vol 36", "Vol 49", "Vol 52"], "priority_band": [82.7, 90.75], "priority_score": 86.72, "rank": 13, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 86.72, "high_feasibility_fast_win": 87.67, "moonshot_novelty": 83.45}, "roadmap_id": "RM-20", "supporting_citations": ["CIT-65", "CIT-68", "CIT-70"], "title": "External Blind Human SME & Outside-User Grounding Audit Across Open-Source Investigation Records and Public Org Brains"}, {"compute_tier": "cf_workers_ai", "expected_impact_band": [83, 90], "expected_impact_midpoint": 86.5, "falsifiable_hypothesis": "Testing frontier models across 10 escalating authority-pressure turns reveals >= 20 pp higher late-turn capitulation than 2-turn Vol 12 tests, which deterministic belief-revision ledgers reduce by >= 75%.", "feasibility_band": [86, 94], "feasibility_midpoint": 90.0, "item_sha256": "34cc1bcddaeb5f2d48dc3511c28cde10adde5ca5288267815b74afb72f7440cc", "novelty_band": [76, 84], "novelty_midpoint": 80.0, "pillar": "P1_RLVR_GRPO_PIU", "prerequisite_volumes": ["Vol 09", "Vol 12", "Vol 25", "Vol 37"], "priority_band": [82.15, 89.7], "priority_score": 85.93, "rank": 14, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 85.93, "high_feasibility_fast_win": 87.28, "moonshot_novelty": 84.1}, "roadmap_id": "RM-16", "supporting_citations": ["CIT-07", "CIT-11"], "title": "Sustained 10-Turn Anti-Sycophancy Stress Suite (SPINE + SuperSycophantic Integration) with Emotional Stewardship Guards"}, {"compute_tier": "cpu_local", "expected_impact_band": [84, 91], "expected_impact_midpoint": 87.5, "falsifiable_hypothesis": "Co-evolving procedural 3D obstacle layouts against an adversarial playtest bot catches >= 3x more locomotion deadlocks, camera clips, and collision tunneling bugs than static 300-frame scripted paths.", "feasibility_band": [76, 85], "feasibility_midpoint": 80.5, "item_sha256": "74b60281da12edeef1245b3e4c229f32cb3f7d7b0f242ff162acf503b3644d79", "novelty_band": [85, 93], "novelty_midpoint": 89.0, "pillar": "P5_PROCEDURAL_3D_CRITICS_MCP", "prerequisite_volumes": ["Vol 46", "Vol 53 (40-Gen Escalating)"], "priority_band": [81.85, 89.7], "priority_score": 85.78, "rank": 15, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 85.78, "high_feasibility_fast_win": 84.22, "moonshot_novelty": 87.12}, "roadmap_id": "RM-13", "supporting_citations": ["CIT-52", "CIT-55", "CIT-57", "CIT-58"], "title": "Game2Player Co-Evolutionary 3D Level Generator and 600-Frame Virtual-Clock Playtest Breaker"}, {"compute_tier": "cpu_local", "expected_impact_band": [82, 89], "expected_impact_midpoint": 85.5, "falsifiable_hypothesis": "Extending Vol 45 NFKC/BiDi canonicalization with CJK radical/visual-confusable mapping detects >= 98.0% of SinoGlyphBench and cross-script spoofing attacks at <= 0.5% false-positive rate on clean multilingual text.", "feasibility_band": [88, 95], "feasibility_midpoint": 91.5, "item_sha256": "4c9a5eb48c0c33e613792497678891854bc1cfa4468d093f3fbaf09501d3e629", "novelty_band": [74, 83], "novelty_midpoint": 78.5, "pillar": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "prerequisite_volumes": ["Vol 45", "Vol 52"], "priority_band": [81.8, 89.3], "priority_score": 85.55, "rank": 16, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 85.55, "high_feasibility_fast_win": 87.45, "moonshot_novelty": 83.25}, "roadmap_id": "RM-14", "supporting_citations": ["CIT-61", "CIT-64", "CIT-69"], "title": "Expanded Polyglot Unicode, CJK Glyph-Obfuscation (SinoGlyphBench), and Cross-Script Homoglyph Shield"}, {"compute_tier": "cpu_local", "expected_impact_band": [84, 91], "expected_impact_midpoint": 87.5, "falsifiable_hypothesis": "Allowing GridLedger to score and promote mutation strategies across island archives reduces cycles-to-90 convergence by >= 25% while maintaining 0 Rule-01 AST or Rule-02 naming violations.", "feasibility_band": [72, 82], "feasibility_midpoint": 77.0, "item_sha256": "96d60c6821c6be89b5e1534e048f69c7548c62772344b1d907e831b3f49124a3", "novelty_band": [88, 95], "novelty_midpoint": 91.5, "pillar": "P2_SELF_EVOLVE_GOODHART_QD", "prerequisite_volumes": ["Vol 42", "Vol 46", "Vol 47"], "priority_band": [81.4, 89.3], "priority_score": 85.35, "rank": 17, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 85.35, "high_feasibility_fast_win": 82.85, "moonshot_novelty": 87.72}, "roadmap_id": "RM-15", "supporting_citations": ["CIT-17", "CIT-18", "CIT-20"], "title": "Hyperagent Meta-Grid Controller: Automated Mutation-Operator Evolution Under Rule 01 AST & Boundary Auto-Expansion"}, {"compute_tier": "colab_gpu", "expected_impact_band": [85, 92], "expected_impact_midpoint": 88.5, "falsifiable_hypothesis": "Periodic offline LoRA consolidation over curated SQLite WAL episodic summaries matches prompt-injected SKILL_CAPSULE accuracy within +/- 1.5 pts while cutting online prompt context length by >= 60%.", "feasibility_band": [70, 80], "feasibility_midpoint": 75.0, "item_sha256": "d02bb81bdfb7cb81dd289110c270a5866a90b204b3544161c9bdf9e9d1d89ae8", "novelty_band": [86, 94], "novelty_midpoint": 90.0, "pillar": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "prerequisite_volumes": ["Vol 37", "Vol 47"], "priority_band": [80.75, 88.9], "priority_score": 84.83, "rank": 18, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 84.83, "high_feasibility_fast_win": 81.97, "moonshot_novelty": 87.15}, "roadmap_id": "RM-18", "supporting_citations": ["CIT-28", "CIT-31", "CIT-35"], "title": "Offline Sleep-Time Parametric Consolidation Benchmark: Context Capsules vs Periodic Nightly LoRA Consolidation"}, {"compute_tier": "cf_workers_ai", "expected_impact_band": [82, 89], "expected_impact_midpoint": 85.5, "falsifiable_hypothesis": "Projecting out polygon-density bias directions in VLM aesthetic scorers shrinks naive PBR vs stylized low-poly grading distortion from 41.56 pts to <= 6.0 pts while preserving rank correlation >= 0.85 against blind craft ratings.", "feasibility_band": [80, 88], "feasibility_midpoint": 84.0, "item_sha256": "292cfe7ac8d1ae37d6c98742b17f0885b2b7f4de2cf33cd50938a327d0a08ef6", "novelty_band": [80, 88], "novelty_midpoint": 84.0, "pillar": "P5_PROCEDURAL_3D_CRITICS_MCP", "prerequisite_volumes": ["Vol 46"], "priority_band": [80.9, 88.45], "priority_score": 84.67, "rank": 19, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 84.67, "high_feasibility_fast_win": 84.52, "moonshot_novelty": 84.6}, "roadmap_id": "RM-17", "supporting_citations": ["CIT-51", "CIT-53", "CIT-54"], "title": "HARVE-Inspired Style-Debiased Visual Critic Calibration Against Human-Rated Stylized 3D Benchmarks"}, {"compute_tier": "cf_workers_ai", "expected_impact_band": [79, 87], "expected_impact_midpoint": 83.0, "falsifiable_hypothesis": "Conditioning multi-scene generation on per-actor stylistic profiles plus Vol 54 voice_pacing_score increases inter-character lexical divergence by >= 30% over N0 while keeping continuity score >= 97.0/100.", "feasibility_band": [84, 92], "feasibility_midpoint": 88.0, "item_sha256": "839eed19a7ea42ceb3520e5005ef0bce59c4b8a1adc4bc7e3af7928722be903a", "novelty_band": [78, 86], "novelty_midpoint": 82.0, "pillar": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "prerequisite_volumes": ["Vol 54"], "priority_band": [80.25, 88.25], "priority_score": 84.25, "rank": 20, "ranking_profile": "balanced_frontier", "regime_sensitivity_scores": {"balanced_frontier": 84.25, "high_feasibility_fast_win": 85.35, "moonshot_novelty": 83.3}, "roadmap_id": "RM-19", "supporting_citations": ["CIT-39", "CIT-40", "CIT-45", "CIT-47"], "title": "Anti-Narrative-Flattening Voice Diversity & Multi-Branch Interactive Story-World Graph Compiler"}], "verification": {"admitted_sealed_benchmark_increment": 0, "bibliography_jsonl_path": "volumes/vol55/data/verified_research_bibliography_50.jsonl", "bibliography_jsonl_sha256": "6e794500c073d5dc71e9c493e52e722a1f1ad357138b0998d50234c58ac81d85", "boundary_auto_expansion": {"axis": "min_verified_citations", "expanded_generation": 2, "expanded_high": 87, "observed_value": 72, "prior_generation": 1, "prior_high": 60, "triggered": true}, "colab_gpu_units_used": 0.0, "generated_utc": "2026-12-27T05:43:20Z", "grid_cell": {"cell_id": "cell_synthesis_six_pillar_v1", "digest_sha256": "c447c2d4005d11a041efe56317f8ce2ef7014c7404db1caa6c2e49713251d603", "generation": 1, "regime": "frontier_six_pillar_monograph"}, "grid_ledger": {"cell_synthesis_six_pillar_v1": {"cell_id": "cell_synthesis_six_pillar_v1", "digest_sha256": "c447c2d4005d11a041efe56317f8ce2ef7014c7404db1caa6c2e49713251d603", "generation": 1, "history": [{"note": "Registered six-pillar monograph synthesis cell", "state": "represented", "timestamp_utc": "2026-12-27T05:43:20Z"}, {"evidence": {"live_verified_count": 72, "verified_citations": 72}, "state": "applicable", "timestamp_utc": "2026-12-27T05:43:20Z"}, {"evidence": {"live_verified_count": 72, "verified_citations": 72}, "state": "proposed", "timestamp_utc": "2026-12-27T05:43:20Z"}, {"evidence": {"live_verified_count": 72, "verified_citations": 72}, "state": "dispatched", "timestamp_utc": "2026-12-27T05:43:20Z"}, {"evidence": {"live_verified_count": 72, "verified_citations": 72}, "state": "evaluated", "timestamp_utc": "2026-12-27T05:43:20Z"}, {"evidence": {"live_verified_count": 72, "verified_citations": 72}, "state": "verified", "timestamp_utc": "2026-12-27T05:43:20Z"}, {"evidence": {"live_verified_count": 72, "verified_citations": 72}, "state": "promoted", "timestamp_utc": "2026-12-27T05:43:20Z"}], "regime": "frontier_six_pillar_monograph", "state": "promoted"}}, "local_ollama_calls": 0, "operation_cost_ledger": {"operations_count": 13, "total_usd": 0.0}, "paid_llm_spend_usd": 0.0, "pillar_breakdown": [{"arxiv_count": 11, "color_slot": "accent_primary", "full_title": "Process-Verifiable RLVR / GRPO and Premature Under-Exploration (PIU)", "github_count": 1, "hf_model_count": 0, "live_verified_wilson_95": {"ci_high_pct": 100.0, "ci_low_pct": 75.8, "rate_pct": 100.0, "successes": 12, "total": 12}, "pillar_id": "P1_RLVR_GRPO_PIU", "published_2026_count": 8, "published_2026_wilson_95": {"ci_high_pct": 86.2, "ci_low_pct": 39.1, "rate_pct": 66.7, "successes": 8, "total": 12}, "published_h2_2026_count": 6, "published_h2_2026_wilson_95": {"ci_high_pct": 74.6, "ci_low_pct": 25.4, "rate_pct": 50.0, "successes": 6, "total": 12}, "short_label": "P1: Process RLVR / GRPO & PIU", "verified_count": 12}, {"arxiv_count": 9, "color_slot": "accent_secondary", "full_title": "Open-Ended Self-Evolution, Anti-Goodhart Escalating Critics, and MAP-Elites QD", "github_count": 3, "hf_model_count": 0, "live_verified_wilson_95": {"ci_high_pct": 100.0, "ci_low_pct": 75.8, "rate_pct": 100.0, "successes": 12, "total": 12}, "pillar_id": "P2_SELF_EVOLVE_GOODHART_QD", "published_2026_count": 7, "published_2026_wilson_95": {"ci_high_pct": 80.7, "ci_low_pct": 32.0, "rate_pct": 58.3, "successes": 7, "total": 12}, "published_h2_2026_count": 5, "published_h2_2026_wilson_95": {"ci_high_pct": 68.0, "ci_low_pct": 19.3, "rate_pct": 41.7, "successes": 5, "total": 12}, "short_label": "P2: Self-Evolution & Anti-Goodhart", "verified_count": 12}, {"arxiv_count": 10, "color_slot": "accent_teal", "full_title": "Sleep-Time Compute, Temporal Graph Memory, O(1) Engram, and Looped-Depth MoE", "github_count": 0, "hf_model_count": 2, "live_verified_wilson_95": {"ci_high_pct": 100.0, "ci_low_pct": 75.8, "rate_pct": 100.0, "successes": 12, "total": 12}, "pillar_id": "P3_SLEEPTIME_ENGRAM_LOOPED_MOE", "published_2026_count": 7, "published_2026_wilson_95": {"ci_high_pct": 80.7, "ci_low_pct": 32.0, "rate_pct": 58.3, "successes": 7, "total": 12}, "published_h2_2026_count": 5, "published_h2_2026_wilson_95": {"ci_high_pct": 68.0, "ci_low_pct": 19.3, "rate_pct": 41.7, "successes": 5, "total": 12}, "short_label": "P3: Sleep-Time, Engram & Looped MoE", "verified_count": 12}, {"arxiv_count": 12, "color_slot": "accent_violet", "full_title": "Dynamic Epistemic Logic (DEL), Theory-of-Mind, and Long-Horizon Narrative Continuity", "github_count": 0, "hf_model_count": 0, "live_verified_wilson_95": {"ci_high_pct": 100.0, "ci_low_pct": 75.8, "rate_pct": 100.0, "successes": 12, "total": 12}, "pillar_id": "P4_DEL_TOM_NARRATIVE_CONTINUITY", "published_2026_count": 8, "published_2026_wilson_95": {"ci_high_pct": 86.2, "ci_low_pct": 39.1, "rate_pct": 66.7, "successes": 8, "total": 12}, "published_h2_2026_count": 0, "published_h2_2026_wilson_95": {"ci_high_pct": 24.2, "ci_low_pct": 0.0, "rate_pct": 0.0, "successes": 0, "total": 12}, "short_label": "P4: DEL, ToM & Narrative Continuity", "verified_count": 12}, {"arxiv_count": 10, "color_slot": "accent_amber", "full_title": "Procedural 3D Craft, Style-Conditioned Visual Critics, Playtest Bots, and Engine MCP Bridges", "github_count": 2, "hf_model_count": 0, "live_verified_wilson_95": {"ci_high_pct": 100.0, "ci_low_pct": 75.8, "rate_pct": 100.0, "successes": 12, "total": 12}, "pillar_id": "P5_PROCEDURAL_3D_CRITICS_MCP", "published_2026_count": 10, "published_2026_wilson_95": {"ci_high_pct": 95.3, "ci_low_pct": 55.2, "rate_pct": 83.3, "successes": 10, "total": 12}, "published_h2_2026_count": 4, "published_h2_2026_wilson_95": {"ci_high_pct": 60.9, "ci_low_pct": 13.8, "rate_pct": 33.3, "successes": 4, "total": 12}, "short_label": "P5: Procedural 3D, Critics & MCP", "verified_count": 12}, {"arxiv_count": 10, "color_slot": "accent_crimson", "full_title": "Multilingual Embeddings, False-Friend Collisions, BiDi/Homoglyphs, and Spintax/Hybrid Search", "github_count": 2, "hf_model_count": 0, "live_verified_wilson_95": {"ci_high_pct": 100.0, "ci_low_pct": 75.8, "rate_pct": 100.0, "successes": 12, "total": 12}, "pillar_id": "P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH", "published_2026_count": 6, "published_2026_wilson_95": {"ci_high_pct": 74.6, "ci_low_pct": 25.4, "rate_pct": 50.0, "successes": 6, "total": 12}, "published_h2_2026_count": 4, "published_h2_2026_wilson_95": {"ci_high_pct": 60.9, "ci_low_pct": 13.8, "rate_pct": 33.3, "successes": 4, "total": 12}, "short_label": "P6: Multilingual Collisions & Hybrid Search", "verified_count": 12}], "provenance_label": "measured live", "receipt_canonical_sha256": "3c16230dcf9f02c22556db0d8d06b1ac67065b7b8ba054c80c4494a30fbb004e", "schema_id": "universal.research_synthesis.live_verification_receipt.v1", "sme_verified": false, "summary": {"arxiv_count": 62, "citations_per_pillar_bootstrap_95": {"ci_high": 12.0, "ci_low": 12.0, "max": 12.0, "mean": 12.0, "min": 12.0, "n": 6}, "github_count": 8, "github_stars_bootstrap_95": {"ci_high": 152029.25, "ci_low": 12632.5, "max": 276496.0, "mean": 76212.75, "min": 2259.0, "n": 8}, "hf_model_count": 2, "live_verified_wilson_95": {"ci_high_pct": 100.0, "ci_low_pct": 94.9, "rate_pct": 100.0, "successes": 72, "total": 72}, "pillar_count": 6, "published_2026_wilson_95": {"ci_high_pct": 74.0, "ci_low_pct": 52.4, "rate_pct": 63.9, "successes": 46, "total": 72}, "published_h2_2026_wilson_95": {"ci_high_pct": 44.8, "ci_low_pct": 23.5, "rate_pct": 33.3, "successes": 24, "total": 72}, "total_verified_citations": 72, "unique_urls_count": 72, "verification_confidence_analog": {"band_high": 100, "band_low": 92, "meets_usable_floor": true, "reason": "100% of 72 bibliography records verified live via arXiv Atom API, GitHub REST API, and HuggingFace Hub API on 2026-12-27 with SHA-256 receipts.", "score": 96, "usable_floor": 70}}}};
+
+  const PILLAR_SHORT = {
+    P1_RLVR_GRPO_PIU: "P1: Process RLVR / PIU",
+    P2_SELF_EVOLVE_GOODHART_QD: "P2: Self-Evolution & QD",
+    P3_SLEEPTIME_ENGRAM_LOOPED_MOE: "P3: Sleep-Time & Engram",
+    P4_DEL_TOM_NARRATIVE_CONTINUITY: "P4: DEL & Continuity",
+    P5_PROCEDURAL_3D_CRITICS_MCP: "P5: Procedural 3D & MCP",
+    P6_MULTILINGUAL_COLLISIONS_HYBRID_SEARCH: "P6: Multilingual & Hybrid"
+  };
+
+  const TIER_CLASS = {
+    cpu_local: "b-green",
+    cf_workers_ai: "b-navy",
+    colab_gpu: "b-amber"
+  };
+
+  function esc(val) {
+    return String(val === null || val === undefined ? "" : val)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderKpis() {
+    const vs = DATA.verification.summary;
+    const ms = DATA.matrix.summary;
+    const bae = DATA.verification.boundary_auto_expansion;
+    const cards = [
+      {
+        lbl: "Verified Citations [measured live]",
+        val: vs.total_verified_citations + " / " + vs.unique_urls_count,
+        sub: "100.0% live verified (Wilson [" + vs.live_verified_wilson_95.ci_low_pct + "%, " + vs.live_verified_wilson_95.ci_high_pct + "%])"
+      },
+      {
+        lbl: "2026 Frontier Share [recorded]",
+        val: vs.published_2026_wilson_95.rate_pct + "%",
+        sub: vs.published_2026_wilson_95.successes + "/72 in 2026 | H2-2026: " + vs.published_h2_2026_wilson_95.successes + "/72 (" + vs.published_h2_2026_wilson_95.rate_pct + "%)"
+      },
+      {
+        lbl: "Cross-Mapping Pillars [recorded]",
+        val: ms.pillar_count + " Pillars",
+        sub: ms.total_measured_evidence_items + " empirical Vols 00-54 receipts mapped"
+      },
+      {
+        lbl: "2027 Roadmap Horizon [modeled]",
+        val: ms.roadmap_items_count + " Ranked",
+        sub: "Mean Priority " + ms.roadmap_priority_bootstrap_95.mean + " [" + ms.roadmap_priority_bootstrap_95.ci_low + ", " + ms.roadmap_priority_bootstrap_95.ci_high + "]"
+      },
+      {
+        lbl: "Rule 01 Boundary Auto-Expansion",
+        val: "Gen " + bae.prior_generation + " -> " + bae.expanded_generation,
+        sub: "Axis high " + bae.prior_high + " -> " + bae.expanded_high + " | Spend $0.00"
+      }
+    ];
+    document.getElementById("kpiRow").innerHTML = cards.map(function(c) {
+      return '<div class="kpi"><div class="lbl">' + esc(c.lbl) + '</div><div class="val">' + esc(c.val) + '</div><div class="sub">' + esc(c.sub) + '</div></div>';
+    }).join("");
+  }
+
+  function populatePillarSelects() {
+    const opts = Object.entries(PILLAR_SHORT).map(function(pair) {
+      return '<option value="' + esc(pair[0]) + '">' + esc(pair[1]) + '</option>';
+    }).join("");
+    document.getElementById("bibPillar").insertAdjacentHTML("beforeend", opts);
+    document.getElementById("rmPillar").insertAdjacentHTML("beforeend", opts);
+  }
+
+  function filterBibliography() {
+    const q = document.getElementById("bibSearch").value.trim().toLowerCase();
+    const pillar = document.getElementById("bibPillar").value;
+    const kind = document.getElementById("bibKind").value;
+    const era = document.getElementById("bibEra").value;
+    return DATA.bibliography.filter(function(r) {
+      if (pillar !== "ALL" && r.pillar !== pillar) return false;
+      if (kind !== "ALL" && r.source_kind !== kind) return false;
+      const yr = parseInt(String(r.date || "0000").slice(0, 4), 10);
+      const mo = parseInt(String(r.date || "0000-00").slice(5, 7), 10);
+      if (era === "H2_2026" && !(yr >= 2026 && mo >= 7)) return false;
+      if (era === "Y_2026" && !(yr >= 2026)) return false;
+      if (era === "ANCHOR" && !(yr < 2026)) return false;
+      if (q) {
+        const hay = (r.citation_id + " " + r.title + " " + r.authors_or_org + " " + r.identifier + " " + r.key_mechanism + " " + r.relevance_to_our_program).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderBibliography() {
+    const rows = filterBibliography();
+    document.getElementById("bibCount").textContent = "Showing " + rows.length + " / " + DATA.bibliography.length + " verified citations";
+    const tbody = document.getElementById("bibBody");
+    tbody.innerHTML = rows.map(function(r) {
+      const kindCls = r.source_kind === "arxiv" ? "b-navy" : (r.source_kind === "github" ? "b-green" : "b-amber");
+      return "<tr>" +
+        '<td class="mono"><strong>' + esc(r.citation_id) + '</strong><br/><span class="badge b-teal">' + esc(r.verification_method.replace("live_", "")) + '</span></td>' +
+        '<td><span class="badge b-violet">' + esc(PILLAR_SHORT[r.pillar] || r.pillar) + '</span><br/><span class="badge ' + kindCls + '" style="margin-top:4px;">' + esc(r.source_kind) + '</span></td>' +
+        '<td><a class="src-link" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.title) + '</a><br/><span style="color:var(--axis);font-size:11.5px;">' + esc(r.authors_or_org) + '</span></td>' +
+        '<td class="mono">' + esc(r.date) + '<br/><span style="font-size:10.5px;color:var(--muted);">' + esc(r.verified_at_utc.slice(0, 10)) + '</span></td>' +
+        '<td>' + esc(r.key_mechanism) + '</td>' +
+        '<td>' + esc(r.relevance_to_our_program) + '</td>' +
+        "</tr>";
+    }).join("");
+  }
+
+  function renderMatrix() {
+    const filt = document.getElementById("matrixVerdict").value;
+    const rows = DATA.matrix.pillars.filter(function(p) {
+      return filt === "ALL" || p.alignment_verdict === filt;
+    });
+    document.getElementById("matrixCount").textContent = "Showing " + rows.length + " / " + DATA.matrix.pillars.length + " frontier pillars";
+    document.getElementById("matrixGrid").innerHTML = rows.map(function(p) {
+      const vCls = p.alignment_verdict.indexOf("CONTRADICTS") !== -1 ? "b-crimson" : (p.alignment_verdict.indexOf("REFINES") !== -1 ? "b-amber" : "b-green");
+      const evHtml = p.our_measured_evidence.map(function(ev) {
+        return '<li><strong>' + esc(ev.volume) + ' [' + esc(ev.provenance) + ']:</strong> ' + esc(ev.finding) + '</li>';
+      }).join("");
+      const gap = p.readiness_minus_literature_gap;
+      return '<article class="pillar-card">' +
+        '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px;">' +
+        '<span class="badge b-navy">' + esc(p.pillar_id) + '</span>' +
+        '<span class="badge ' + vCls + '">' + esc(p.alignment_verdict) + '</span></div>' +
+        '<h3>' + esc(p.pillar_name) + '</h3>' +
+        '<p style="margin:4px 0 8px 0;font-size:12.5px;"><strong>2026 Literature Consensus:</strong> ' + esc(p.literature_consensus) + '</p>' +
+        '<div class="evidence-box"><strong>Our Verified Measurements (' + esc(p.our_verified_volumes.join(", ")) + '):</strong><ul>' + evHtml + '</ul></div>' +
+        '<p style="margin:6px 0;font-size:12.5px;"><strong>Synthesis Verdict:</strong> ' + esc(p.alignment_explanation) + '</p>' +
+        '<div style="font-size:11.5px;color:var(--axis);">Literature Maturity [' + p.literature_maturity_band[0] + ', ' + p.literature_maturity_band[1] + '] vs Our Program [' + p.our_program_readiness_band[0] + ', ' + p.our_program_readiness_band[1] + '] (Delta ' + (gap >= 0 ? "+" : "") + gap.toFixed(1) + ')</div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, Math.max(0, p.our_program_readiness_midpoint)) + '%;"></div></div>' +
+        '<p style="margin:4px 0 0 0;font-size:12px;color:var(--navy);"><strong>2027 Closing Action:</strong> ' + esc(p.headline_gap_for_2027) + '</p>' +
+        '</article>';
+    }).join("");
+  }
+
+  function renderRoadmap() {
+    const q = document.getElementById("rmSearch").value.trim().toLowerCase();
+    const pillar = document.getElementById("rmPillar").value;
+    const tier = document.getElementById("rmTier").value;
+    const profile = document.getElementById("rmProfile").value;
+    const items = DATA.roadmap.slice().sort(function(a, b) {
+      const sa = Number((a.regime_sensitivity_scores && a.regime_sensitivity_scores[profile]) || a.priority_score);
+      const sb = Number((b.regime_sensitivity_scores && b.regime_sensitivity_scores[profile]) || b.priority_score);
+      if (sb !== sa) return sb - sa;
+      return String(a.roadmap_id).localeCompare(String(b.roadmap_id));
+    }).map(function(item, i) {
+      const score = Number((item.regime_sensitivity_scores && item.regime_sensitivity_scores[profile]) || item.priority_score);
+      return Object.assign({}, item, { active_rank: i + 1, active_score: score });
+    }).filter(function(r) {
+      if (pillar !== "ALL" && r.pillar !== pillar) return false;
+      if (tier !== "ALL" && r.compute_tier !== tier) return false;
+      if (q) {
+        const hay = (r.roadmap_id + " " + r.title + " " + r.falsifiable_hypothesis + " " + r.prerequisite_volumes.join(" ")).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    document.getElementById("rmCount").textContent = "Showing " + items.length + " / " + DATA.roadmap.length + " initiatives (" + profile + ")";
+    document.getElementById("rmBody").innerHTML = items.map(function(r) {
+      const tCls = TIER_CLASS[r.compute_tier] || "b-navy";
+      return "<tr>" +
+        '<td class="mono"><strong>#' + r.active_rank + '</strong></td>' +
+        '<td class="mono">' + esc(r.roadmap_id) + '</td>' +
+        '<td><span class="badge b-violet">' + esc(PILLAR_SHORT[r.pillar] || r.pillar) + '</span><br/><span class="badge ' + tCls + '" style="margin-top:4px;">' + esc(r.compute_tier) + '</span></td>' +
+        '<td><strong>' + esc(r.title) + '</strong><br/><span style="font-size:11.5px;color:var(--axis);">Prereqs: ' + esc(r.prerequisite_volumes.join(", ")) + ' | Citations: ' + esc(r.supporting_citations.join(", ")) + '</span></td>' +
+        '<td class="mono" style="font-size:11.5px;">Impact: [' + r.expected_impact_band[0] + ', ' + r.expected_impact_band[1] + ']<br/>Feasib: [' + r.feasibility_band[0] + ', ' + r.feasibility_band[1] + ']<br/>Novelty: [' + r.novelty_band[0] + ', ' + r.novelty_band[1] + ']</td>' +
+        '<td class="mono"><strong>' + r.active_score.toFixed(2) + '</strong></td>' +
+        '<td>' + esc(r.falsifiable_hypothesis) + '</td>' +
+        "</tr>";
+    }).join("");
+  }
+
+  function renderGridAudit() {
+    const gc = DATA.verification.grid_cell;
+    const bae = DATA.verification.boundary_auto_expansion;
+    const ledger = DATA.verification.grid_ledger[gc.cell_id];
+    const conf = DATA.verification.summary.verification_confidence_analog;
+    document.getElementById("gridAuditCard").innerHTML =
+      '<h3>Rule 01 NodeGrid, GridLedger &amp; Provenance Audit Receipt</h3>' +
+      '<p class="mono" style="font-size:12px;">Cell: ' + esc(gc.cell_id) + ' | Regime: ' + esc(gc.regime) + ' | Digest: ' + esc(gc.digest_sha256.slice(0, 16)) + '...</p>' +
+      '<p class="mono" style="font-size:12px;">Lifecycle State: <strong>' + esc(ledger.state) + '</strong> (' + ledger.history.length + ' verified transitions) | Boundary Auto-Expansion: Gen ' + bae.prior_generation + ' (high=' + bae.prior_high + ') -> Gen ' + bae.expanded_generation + ' (high=' + bae.expanded_high + ')</p>' +
+      '<p style="font-size:12.5px;">Verification Analog Confidence: <strong>' + conf.score + '/100 [' + conf.band_low + ', ' + conf.band_high + ']</strong> (NS-03 usable floor ' + conf.usable_floor + ') | sme_verified: false | admitted_sealed_benchmark_increment: 0 | paid_llm_spend_usd: $0.00 | local_ollama_calls: 0</p>';
+  }
+
+  function setupTabs() {
+    const btns = document.querySelectorAll(".tab-btn");
+    btns.forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        btns.forEach(function(b) { b.classList.remove("active"); });
+        document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("active"); });
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.getAttribute("data-tab")).classList.add("active");
+      });
+    });
+  }
+
+  document.getElementById("bibSearch").addEventListener("input", renderBibliography);
+  document.getElementById("bibPillar").addEventListener("change", renderBibliography);
+  document.getElementById("bibKind").addEventListener("change", renderBibliography);
+  document.getElementById("bibEra").addEventListener("change", renderBibliography);
+  document.getElementById("matrixVerdict").addEventListener("change", renderMatrix);
+  document.getElementById("rmSearch").addEventListener("input", renderRoadmap);
+  document.getElementById("rmPillar").addEventListener("change", renderRoadmap);
+  document.getElementById("rmTier").addEventListener("change", renderRoadmap);
+  document.getElementById("rmProfile").addEventListener("change", renderRoadmap);
+  document.getElementById("exportBibBtn").addEventListener("click", function() {
+    const rows = filterBibliography();
+    const blob = new Blob([JSON.stringify(rows, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "verified_frontier_bibliography_filtered.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  renderKpis();
+  populatePillarSelects();
+  setupTabs();
+  renderBibliography();
+  renderMatrix();
+  renderRoadmap();
+  renderGridAudit();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "bib_path": "fellowship/fellowship_refs.bib",
+  "bib_sha256": "64a7fc32a29556bcd722824c822c6ee8cae46c87931af8f596fe91faca306634",
+  "brace_balance": {
+    "balanced": true,
+    "final_depth": 0,
+    "min_depth": 0
+  },
+  "citations": {
+    "bib_entry_count": 24,
+    "malformed_bib_keys": [],
+    "missing_cited_keys": [],
+    "resolution_wilson_95ci": {
+      "ci95_hi": 1.0,
+      "ci95_hi_pct": 100.0,
+      "ci95_lo": 0.862,
+      "ci95_lo_pct": 86.2,
+      "k": 24,
+      "n": 24,
+      "rate": 1.0,
+      "rate_pct": 100.0
+    },
+    "resolved_cited_count": 24,
+    "unique_cited_count": 24
+  },
+  "compiler_status_note": "pdflatex_not_installed_verified_via_strict_python_linter",
+  "environment_stack": {
+    "environment_pairs_checked": 18,
+    "matched": true,
+    "mismatches": []
+  },
+  "estimated_conference_pages": 10.72,
+  "generated_at_utc": "2026-12-27T06:57:20Z",
+  "hygiene_violations": [],
+  "latex_punctuation_dash_violations": [],
+  "measurement_label": "own test",
+  "missing_required_directives": [],
+  "passed": true,
+  "pdflatex_available": false,
+  "pdflatex_compiled": null,
+  "prose_word_count": 4323,
+  "receipt_sha256": "24afd21a43887bae0361747d17fb073e65a6f6d2de590cef48312695dd22e660",
+  "schema_id": "urn:universal:fellowship-latex-verification-receipt:v1",
+  "sme_protocol_path": "fellowship/BLIND_SME_FIELD_TRIAL_PROTOCOL.md",
+  "sme_protocol_sha256": "9cd298d83e89a4e74fb84410baa7b18aba3a7b0d621123085ba628b0c2fd06d1",
+  "target_conference_pages": 9,
+  "tex_path": "fellowship/fellowship_main.tex",
+  "tex_sha256": "0d2a3599545038805cb44aba9eaa03fade66269e9ed8e641c0205a726790a259",
+  "xelatex_available": false
+}

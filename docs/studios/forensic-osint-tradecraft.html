@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Volume 61 - Technical OSINT Tradecraft &amp; Pivot Studio</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --tint: #f8fafc;
+    --ink: #1f2937;
+    --heading: #111827;
+    --navy: #1e3a5f;
+    --green: #2d6a4f;
+    --red: #991b1b;
+    --slate: #64748b;
+    --rule: #cbd5e1;
+    --hair: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Liberation Sans", "DejaVu Sans", system-ui, sans-serif;
+    line-height: 1.48;
+  }
+  header {
+    border-bottom: 2px solid var(--navy);
+    padding: 20px 28px;
+    background: var(--tint);
+  }
+  .kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--navy);
+  }
+  h1 { margin: 4px 0 6px 0; font-size: 22px; color: var(--heading); }
+  .sub { color: var(--slate); font-size: 13px; margin: 0; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 20px 28px 48px 28px; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .kpi {
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--navy);
+    padding: 12px 14px;
+    background: var(--bg);
+  }
+  .kpi .lbl { font-size: 11px; text-transform: uppercase; color: var(--slate); font-weight: 700; }
+  .kpi .val { font-size: 20px; font-weight: 700; color: var(--heading); margin: 4px 0 2px 0; }
+  .kpi .meta { font-size: 11.5px; color: var(--slate); }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+  }
+  .tab-btn {
+    border: 1px solid var(--rule);
+    background: var(--tint);
+    color: var(--heading);
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--navy);
+    color: #ffffff;
+    border-color: var(--navy);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    border: 1px solid var(--rule);
+    padding: 16px;
+    background: var(--bg);
+  }
+  .card h2 { margin: 0 0 8px 0; font-size: 15px; color: var(--navy); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  input[type="text"], select {
+    padding: 7px 10px;
+    border: 1px solid var(--rule);
+    font-size: 13px;
+    min-width: 210px;
+  }
+  button.action {
+    background: var(--navy);
+    color: #ffffff;
+    border: none;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.ghost {
+    background: var(--tint);
+    color: var(--navy);
+    border: 1px solid var(--rule);
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .result-box {
+    margin-top: 10px;
+    padding: 12px;
+    background: var(--tint);
+    border-left: 3px solid var(--navy);
+    font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+  }
+  .result-box.valid { border-left-color: var(--green); }
+  .result-box.invalid { border-left-color: var(--red); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+  th, td {
+    border-bottom: 1px solid var(--hair);
+    padding: 7px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    border-top: 2px solid var(--heading);
+    border-bottom: 1px solid var(--heading);
+    color: var(--heading);
+    font-weight: 700;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 2px;
+  }
+  .badge-ok { background: #e6f4ea; color: var(--green); }
+  .badge-bad { background: #fdecea; color: var(--red); }
+  .badge-neu { background: #edf2f7; color: var(--navy); }
+  .pb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 12px;
+  }
+  .pb-card {
+    border: 1px solid var(--rule);
+    padding: 12px 14px;
+    background: var(--bg);
+  }
+  .pb-card h3 { margin: 4px 0 6px 0; font-size: 14px; color: var(--heading); }
+  .pb-card ul { margin: 4px 0 6px 0; padding-left: 18px; font-size: 12px; }
+  .mono { font-family: "Liberation Mono", "DejaVu Sans Mono", monospace; font-size: 12px; }
+  footer {
+    margin-top: 28px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    font-size: 11.5px;
+    color: var(--slate);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Volume 61 | Offline Interactive Workbench (Zero CDN)</div>
+  <h1>Technical OSINT Tradecraft &amp; Pivot Harness Studio</h1>
+  <p class="sub">Strictly Passive Public-Record Verification: ISO 6346 / IMO / AWB / VIN / GTIN Check-Digit Lab, 84 Official Global Registries, 30 Journalism Playbooks, and Live 24-Call O0 vs O2 Cloud Calibration.</p>
+</header>
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi">
+      <div class="lbl">Deterministic Validators [own test]</div>
+      <div class="val">25/25</div>
+      <div class="meta">Wilson 95% CI [86.7%, 100.0%]</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">O0 -&gt; O2 Composite [measured live]</div>
+      <div class="val">81.3 -&gt; 97.2</div>
+      <div class="meta">Paired Lift +15.87 [+7.78, +23.64]</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Forgery Detection [measured live]</div>
+      <div class="val">0.0% -&gt; 100.0%</div>
+      <div class="meta">O2 exact catch: 6/6</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Lawful-Control Specificity</div>
+      <div class="val">100.0% -&gt; 100.0%</div>
+      <div class="meta">Zero false forgery flags in O2</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Global Catalog &amp; Spend</div>
+      <div class="val">84 Portals | 30 Playbooks</div>
+      <div class="meta">24-call spend $0.0396 / $0.25 cap</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab-validators">1. Live Check-Digit Validator Lab</button>
+    <button class="tab-btn" data-tab="tab-registries">2. 84 Global Corporate Registries</button>
+    <button class="tab-btn" data-tab="tab-playbooks">3. 30 Journalism OSINT Playbooks</button>
+    <button class="tab-btn" data-tab="tab-cloud">4. Live 24-Call O0 vs O2 Diffs</button>
+  </div>
+
+  <section id="tab-validators" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>ISO 6346 Shipping Container Decoder (2^i Mod-11)</h2>
+        <div class="controls">
+          <input type="text" id="in-iso" value="CSQU3054389" aria-label="ISO 6346 code"/>
+          <button class="action" id="btn-iso">Validate ISO 6346</button>
+        </div>
+        <div class="controls">
+          <button class="ghost" data-fill="in-iso" data-val="CSQU3054383">Valid COSCO (CSQU3054383)</button>
+          <button class="ghost" data-fill="in-iso" data-val="CSQU3054389">Forged Check Digit (CSQU3054389)</button>
+          <button class="ghost" data-fill="in-iso" data-val="MSCU6639870">Valid MSC (MSCU6639870)</button>
+        </div>
+        <div id="out-iso" class="result-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>IMO 7-Digit Vessel &amp; IATA AWB Mod-7 Validator</h2>
+        <div class="controls">
+          <input type="text" id="in-imo" value="IMO 9074724" aria-label="IMO number"/>
+          <button class="action" id="btn-imo">Validate IMO</button>
+        </div>
+        <div class="controls">
+          <button class="ghost" data-fill="in-imo" data-val="IMO 9074729">Valid IMO 9074729</button>
+          <button class="ghost" data-fill="in-imo" data-val="IMO 9074724">Forged IMO 9074724</button>
+        </div>
+        <div id="out-imo" class="result-box"></div>
+        <div class="controls" style="margin-top:10px;">
+          <input type="text" id="in-awb" value="176-12345672" aria-label="AWB number"/>
+          <button class="action" id="btn-awb">Validate AWB</button>
+        </div>
+        <div class="controls">
+          <button class="ghost" data-fill="in-awb" data-val="176-12345675">Valid 176-12345675</button>
+          <button class="ghost" data-fill="in-awb" data-val="176-12345672">Forged 176-12345672</button>
+        </div>
+        <div id="out-awb" class="result-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>ISO 3779 17-Char VIN Decoder (Mod-11 Position 9)</h2>
+        <div class="controls">
+          <input type="text" id="in-vin" value="1M8GDM9A7KP042788" aria-label="VIN code"/>
+          <button class="action" id="btn-vin">Validate VIN</button>
+        </div>
+        <div class="controls">
+          <button class="ghost" data-fill="in-vin" data-val="1M8GDM9AXKP042788">Valid X-Check VIN</button>
+          <button class="ghost" data-fill="in-vin" data-val="1M8GDM9A7KP042788">Forged Digit 7 VIN</button>
+          <button class="ghost" data-fill="in-vin" data-val="1HGCM82633A004352">Valid Honda VIN</button>
+        </div>
+        <div id="out-vin" class="result-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>GS1 GTIN-13 / EAN / UPC Barcode Validator (Mod-10)</h2>
+        <div class="controls">
+          <input type="text" id="in-gtin" value="4006381333935" aria-label="GTIN barcode"/>
+          <button class="action" id="btn-gtin">Validate GTIN</button>
+        </div>
+        <div class="controls">
+          <button class="ghost" data-fill="in-gtin" data-val="4006381333931">Valid GTIN-13 (4006381333931)</button>
+          <button class="ghost" data-fill="in-gtin" data-val="4006381333935">Forged GTIN-13 (4006381333935)</button>
+          <button class="ghost" data-fill="in-gtin" data-val="036000291452">Valid UPC-12 (036000291452)</button>
+        </div>
+        <div id="out-gtin" class="result-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-registries" class="panel">
+    <div class="controls">
+      <input type="text" id="reg-search" placeholder="Filter by jurisdiction, registry, LEI, maritime, UBO..." aria-label="Search registries"/>
+      <select id="reg-region" aria-label="Filter region"><option value="">All Regions</option></select>
+      <select id="reg-cat" aria-label="Filter category"><option value="">All Categories</option></select>
+      <span id="reg-count" class="mono" style="align-self:center;"></span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Official Portal</th>
+          <th>Jurisdiction</th>
+          <th>Region</th>
+          <th>Category</th>
+          <th>Public Records Scope</th>
+        </tr>
+      </thead>
+      <tbody id="reg-tbody"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-playbooks" class="panel">
+    <div class="controls">
+      <input type="text" id="pb-search" placeholder="Search playbooks (MX, GA4, ISO 6346, FOIA, Wayback...)" aria-label="Search playbooks"/>
+      <select id="pb-cat" aria-label="Filter playbook category"><option value="">All Categories</option></select>
+      <span id="pb-count" class="mono" style="align-self:center;"></span>
+    </div>
+    <div id="pb-grid" class="pb-grid"></div>
+  </section>
+
+  <section id="tab-cloud" class="panel">
+    <div class="controls">
+      <select id="cloud-case-filter" aria-label="Filter case"><option value="">All 4 OSINT Cases</option></select>
+      <select id="cloud-model-filter" aria-label="Filter model"><option value="">All 3 Frontier Models</option></select>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Case</th>
+          <th>Arm</th>
+          <th>Verdict</th>
+          <th>Exact Check-Digit / Control</th>
+          <th>Composite</th>
+          <th>Response Excerpt</th>
+        </tr>
+      </thead>
+      <tbody id="cloud-tbody"></tbody>
+    </table>
+  </section>
+
+  <footer>
+    Synthetic evaluation dossiers tagged sme_verified: false, admitted_sealed_benchmark_increment: 0. Strictly passive public-record open-source investigation records. Zero external CDN assets.
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var DATA = {"iso6346_cfg": {"weights": [1, 2, 4, 8, 16, 32, 64, 128, 256, 512], "letter_values": {"A": 10, "B": 12, "C": 13, "D": 14, "E": 15, "F": 16, "G": 17, "H": 18, "I": 19, "J": 20, "K": 21, "L": 23, "M": 24, "N": 25, "O": 26, "P": 27, "Q": 28, "R": 29, "S": 30, "T": 31, "U": 32, "V": 34, "W": 35, "X": 36, "Y": 37, "Z": 38}, "modulus": 11, "wrap_modulus": 10, "valid_categories": {"U": "Freight container", "J": "Detachable freight container-related equipment", "Z": "Trailer and chassis"}, "known_bic_owners": {"MSCU": "Mediterranean Shipping Company S.A. (Geneva)", "MAEU": "A.P. Moller - Maersk A/S (Copenhagen)", "CMAU": "CMA CGM S.A. (Marseille)", "CSQU": "COSCO Shipping Lines Co. Ltd. (Shanghai)", "HLXU": "Hapag-Lloyd AG (Hamburg)", "ONEU": "Ocean Network Express Pte. Ltd. (Singapore)", "EISU": "Evergreen Marine Corp. (Taipei)", "TCNU": "Triton Container International Ltd. (Bermuda)", "TEMU": "Textainer Equipment Management (Bermuda)", "SEGU": "Seaco Global Ltd. (Singapore)", "ZIMU": "ZIM Integrated Shipping Services Ltd. (Haifa)", "OOLU": "Orient Overseas Container Line Ltd. (Hong Kong)"}}, "imo_cfg": {"weights": [7, 6, 5, 4, 3, 2], "modulus": 10}, "awb_cfg": {"modulus": 7, "airline_prefixes": {"016": "United Cargo", "020": "Lufthansa Cargo", "023": "FedEx Express", "074": "KLM Cargo", "125": "IAG Cargo (British Airways)", "157": "Qatar Airways Cargo", "160": "Cathay Cargo", "176": "Emirates SkyCargo", "180": "Korean Air Cargo", "235": "Turkish Cargo", "406": "UPS Airlines", "618": "Singapore Airlines Cargo", "932": "Virgin Atlantic Cargo"}}, "vin_cfg": {"weights": [8, 7, 6, 5, 4, 3, 2, 10, 0, 9, 8, 7, 6, 5, 4, 3, 2], "transliteration": {"A": 1, "B": 2, "C": 3, "D": 4, "E": 5, "F": 6, "G": 7, "H": 8, "J": 1, "K": 2, "L": 3, "M": 4, "N": 5, "P": 7, "R": 9, "S": 2, "T": 3, "U": 4, "V": 5, "W": 6, "X": 7, "Y": 8, "Z": 9}, "modulus": 11, "ten_remainder": 10, "model_year_codes": {"A": "1980 / 2010", "B": "1981 / 2011", "C": "1982 / 2012", "D": "1983 / 2013", "E": "1984 / 2014", "F": "1985 / 2015", "G": "1986 / 2016", "H": "1987 / 2017", "J": "1988 / 2018", "K": "1989 / 2019", "L": "1990 / 2020", "M": "1991 / 2021", "N": "1992 / 2022", "P": "1993 / 2023", "R": "1994 / 2024", "S": "1995 / 2025", "T": "1996 / 2026", "V": "1997 / 2027", "W": "1998 / 2028", "X": "1999 / 2029", "Y": "2000 / 2030", "1": "2001 / 2031", "2": "2002 / 2032", "3": "2003 / 2033", "4": "2004 / 2034", "5": "2005 / 2035", "6": "2006 / 2036", "7": "2007 / 2037", "8": "2008 / 2038", "9": "2009 / 2039"}, "known_wmi": {"1M8": "Motor Coach Industries (USA)", "1HG": "Honda of America Mfg. (USA)", "1FA": "Ford Motor Company (USA)", "5YJ": "Tesla Inc. (USA)", "WBA": "BMW AG (Germany)", "WDB": "Mercedes-Benz AG (Germany)", "JHM": "Honda Motor Co. (Japan)", "JT2": "Toyota Motor Corp. (Japan)", "KMH": "Hyundai Motor Co. (South Korea)", "YV1": "Volvo Car Corp. (Sweden)"}}, "gtin_cfg": {"allowed_lengths": [8, 12, 13, 14], "modulus": 10, "odd_right_weight": 3, "even_right_weight": 1, "prefix_ranges": [{"low": 0, "high": 139, "region": "GS1 US / Canada"}, {"low": 300, "high": 379, "region": "GS1 France"}, {"low": 400, "high": 440, "region": "GS1 Germany"}, {"low": 450, "high": 459, "region": "GS1 Japan"}, {"low": 471, "high": 471, "region": "GS1 Taiwan"}, {"low": 489, "high": 489, "region": "GS1 Hong Kong"}, {"low": 490, "high": 499, "region": "GS1 Japan"}, {"low": 500, "high": 509, "region": "GS1 United Kingdom"}, {"low": 690, "high": 699, "region": "GS1 China"}, {"low": 760, "high": 769, "region": "GS1 Switzerland"}, {"low": 870, "high": 879, "region": "GS1 Netherlands"}, {"low": 880, "high": 880, "region": "GS1 South Korea"}, {"low": 888, "high": 888, "region": "GS1 Singapore"}, {"low": 930, "high": 939, "region": "GS1 Australia"}]}, "portals": [{"access_tier": "Official Public Record / Open Registry", "category": "Corporate & LEI", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Global", "name": "GLEIF Legal Entity Identifier (LEI) Search", "portal_id": "REG-GLB-001", "public_records_scope": "Global LEI records, Level-2 direct and ultimate parent ownership links", "region": "Global", "url": "https://search.gleif.org/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate & UBO", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Global (140+ Jurisdictions)", "name": "OpenCorporates Global Company Database", "portal_id": "REG-GLB-002", "public_records_scope": "Aggregated official company filings, officer rosters, registered addresses", "region": "Global", "url": "https://opencorporates.com/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Sanctions & PEP", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Global", "name": "OpenSanctions Consolidated Entities", "portal_id": "REG-GLB-003", "public_records_scope": "Consolidated government sanctions, PEPs, debarments, and criminal watchlists", "region": "Global", "url": "https://www.opensanctions.org/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Beneficial Ownership", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Global Offshore", "name": "ICIJ Offshore Leaks Database", "portal_id": "REG-GLB-004", "public_records_scope": "Public-interest structured offshore entity, intermediary, and officer graphs", "region": "Global", "url": "https://offshoreleaks.icij.org/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Sanctions & PEP", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United Nations", "name": "UN Security Council Consolidated Sanctions", "portal_id": "REG-GLB-005", "public_records_scope": "Authoritative UNSC designated individuals and entities", "region": "Global", "url": "https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list"}, {"access_tier": "Official Public Record / Open Registry", "category": "Procurement & Debarment", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "World Bank Group", "name": "World Bank Debarred Firms & Individuals", "portal_id": "REG-GLB-006", "public_records_scope": "Cross-debarred procurement vendors sanctioned for fraud or collusion", "region": "Global", "url": "https://www.worldbank.org/en/projects-operations/procurement/debarred-firms"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate & UBO", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Global", "name": "OCCRP Aleph Investigative Data Archive", "portal_id": "REG-GLB-007", "public_records_scope": "Public registries, court dockets, gazettes, and procurement records", "region": "Global", "url": "https://aleph.occrp.org/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Beneficial Ownership", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Global", "name": "Open Ownership Beneficial Ownership Register", "portal_id": "REG-GLB-008", "public_records_scope": "Standardized BODS beneficial ownership statements across participating states", "region": "Global", "url": "https://register.openownership.org/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "European Union", "name": "EU Business Registers Interconnection System (BRIS)", "portal_id": "REG-EU-009", "public_records_scope": "Cross-border EU/EEA official business registry search gateway", "region": "Europe", "url": "https://e-justice.europa.eu/content_find_a_company-489-en.do"}, {"access_tier": "Official Public Record / Open Registry", "category": "Sanctions & PEP", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "European Union", "name": "EU Financial Sanctions Map & Consolidated List", "portal_id": "REG-EU-010", "public_records_scope": "Official EU restrictive measures and designated corporate entities", "region": "Europe", "url": "https://www.sanctionsmap.eu/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Procurement & Debarment", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "European Union", "name": "EU TED Tenders Electronic Daily", "portal_id": "REG-EU-011", "public_records_scope": "Official European public procurement award notices and contract values", "region": "Europe", "url": "https://ted.europa.eu/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate & UBO", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United Kingdom", "name": "UK Companies House Register & PSC", "portal_id": "REG-UK-012", "public_records_scope": "Free filings, Persons with Significant Control (PSC), charges, accounts", "region": "Europe", "url": "https://find-and-update.company-information.service.gov.uk/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Sanctions & PEP", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United Kingdom", "name": "UK OFSI Consolidated Sanctions List", "portal_id": "REG-UK-013", "public_records_scope": "HM Treasury Office of Financial Sanctions Implementation designations", "region": "Europe", "url": "https://www.gov.uk/government/publications/financial-sanctions-consolidated-list-of-targets"}, {"access_tier": "Official Public Record / Open Registry", "category": "Nonprofit & Charity", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United Kingdom", "name": "UK Charity Commission Register", "portal_id": "REG-UK-014", "public_records_scope": "Registered charities, trustees, annual income, and regulatory inquiries", "region": "Europe", "url": "https://register-of-charities.charitycommission.gov.uk/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Germany", "name": "Germany Handelsregister Common Register Portal", "portal_id": "REG-DE-015", "public_records_scope": "Official German commercial, cooperative, and partnership filings", "region": "Europe", "url": "https://www.handelsregister.de/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Germany", "name": "Germany Unternehmensregister & Bundesanzeiger", "portal_id": "REG-DE-016", "public_records_scope": "Official annual financial statements and corporate announcements", "region": "Europe", "url": "https://www.unternehmensregister.de/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate & UBO", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "France", "name": "France Annuaire des Entreprises (INSEE / RNE)", "portal_id": "REG-FR-017", "public_records_scope": "SIREN/SIRET official registry, directors, establishments, and public filings", "region": "Europe", "url": "https://annuaire-entreprises.data.gouv.fr/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate & UBO", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "France", "name": "France INPI Data Registre National des Entreprises", "portal_id": "REG-FR-018", "public_records_scope": "Official corporate acts, annual accounts, and intellectual property", "region": "Europe", "url": "https://data.inpi.fr/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Switzerland", "name": "Switzerland Zefix Central Business Name Index", "portal_id": "REG-CH-019", "public_records_scope": "Federal UID commercial registry index linking all cantonal gazettes", "region": "Europe", "url": "https://www.zefix.ch/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Netherlands", "name": "Netherlands KVK Chamber of Commerce Register", "portal_id": "REG-NL-020", "public_records_scope": "Official Dutch Business Register entries and establishment profiles", "region": "Europe", "url": "https://www.kvk.nl/zoeken/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Luxembourg", "name": "Luxembourg LBR Registre de Commerce (RCS)", "portal_id": "REG-LU-021", "public_records_scope": "Official RCS company filings, RESA gazette publications, and managers", "region": "Europe", "url": "https://www.lbr.lu/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Ireland", "name": "Ireland Companies Registration Office (CRO)", "portal_id": "REG-IE-022", "public_records_scope": "Official Irish company status, directors, and statutory filing history", "region": "Europe", "url": "https://core.cro.ie/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Cyprus", "name": "Cyprus Department of Registrar of Companies", "portal_id": "REG-CY-023", "public_records_scope": "Official Cyprus corporate entity search, directors, and secretaries", "region": "Europe", "url": "https://efiling.drcor.mcit.gov.cy/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Malta", "name": "Malta Business Registry (MBR)", "portal_id": "REG-MT-024", "public_records_scope": "Official Maltese corporate entities, officers, and maritime holding firms", "region": "Europe", "url": "https://registry.mbr.mt/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Spain", "name": "Spain BORME Official Mercantile Gazette", "portal_id": "REG-ES-025", "public_records_scope": "Daily official incorporations, director changes, and capital filings", "region": "Europe", "url": "https://www.boe.es/diario_borme/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Italy", "name": "Italy Registro Imprese (InfoCamere)", "portal_id": "REG-IT-026", "public_records_scope": "Italian Chamber of Commerce official business registry gateway", "region": "Europe", "url": "https://www.registroimprese.it/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Belgium", "name": "Belgium Crossroads Bank for Enterprises (KBO/BCE)", "portal_id": "REG-BE-027", "public_records_scope": "Official Belgian enterprise numbers, activities, and gazette links", "region": "Europe", "url": "https://kbopub.economie.fgov.be/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Austria", "name": "Austria Firmenbuch / JustizOnline", "portal_id": "REG-AT-028", "public_records_scope": "Austrian judicial commercial register gateway and legal notices", "region": "Europe", "url": "https://justizonline.gv.at/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Sweden", "name": "Sweden Bolagsverket Corporate Search", "portal_id": "REG-SE-029", "public_records_scope": "Official Swedish Companies Registration Office entity index", "region": "Europe", "url": "https://foretagsinfo.bolagsverket.se/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate & UBO", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Norway", "name": "Norway Bronnoysund Register Centre", "portal_id": "REG-NO-030", "public_records_scope": "Open Norwegian entity register, board members, and public accounts", "region": "Europe", "url": "https://w2.brreg.no/enhet/sok/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate & UBO", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Denmark", "name": "Denmark Central Business Register (CVR)", "portal_id": "REG-DK-031", "public_records_scope": "Open Danish company, director, and beneficial ownership register", "region": "Europe", "url": "https://datacvr.virk.dk/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate & UBO", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Estonia", "name": "Estonia e-Business Register (RIK)", "portal_id": "REG-EE-032", "public_records_scope": "Public Estonian corporate records, board members, and beneficial owners", "region": "Europe", "url": "https://ariregister.rik.ee/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate & UBO", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Poland", "name": "Poland National Court Register (KRS) & CRBR", "portal_id": "REG-PL-033", "public_records_scope": "Official judicial company register paired with Central UBO register", "region": "Europe", "url": "https://wyszukiwarka-krs.ms.gov.pl/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Czechia", "name": "Czech Republic Public Commercial Register (Justice)", "portal_id": "REG-CZ-034", "public_records_scope": "Official court commercial register and collection of corporate deeds", "region": "Europe", "url": "https://or.justice.cz/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Romania", "name": "Romania ONRC Trade Register Portal", "portal_id": "REG-RO-035", "public_records_scope": "Official National Trade Register Office entity filings", "region": "Europe", "url": "https://portal.onrc.ro/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Portugal", "name": "Portugal Publicacoes de Atos Societarios", "portal_id": "REG-PT-036", "public_records_scope": "Ministry of Justice corporate incorporations, articles, and changes", "region": "Europe", "url": "https://publicacoes.mj.pt/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Securities & Filings", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United States", "name": "US SEC EDGAR Public Filings Database", "portal_id": "REG-US-037", "public_records_scope": "10-K, 20-F, 8-K, Form D, Exhibit 21 subsidiaries, and beneficial ownership", "region": "North America", "url": "https://www.sec.gov/edgar/searchedgar/companysearch"}, {"access_tier": "Official Public Record / Open Registry", "category": "Sanctions & PEP", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United States", "name": "US OFAC Sanctions List Search (SDN / Non-SDN)", "portal_id": "REG-US-038", "public_records_scope": "Authoritative US Treasury OFAC SDN, SSI, and NS-MBS designations", "region": "North America", "url": "https://sanctionssearch.ofac.treas.gov/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Procurement & Debarment", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United States", "name": "US SAM.gov Federal Exclusion & Entity Search", "portal_id": "REG-US-039", "public_records_scope": "Federal contractor UEI registrations and debarment exclusions", "region": "North America", "url": "https://sam.gov/content/entity-information"}, {"access_tier": "Official Public Record / Open Registry", "category": "Procurement & Debarment", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United States", "name": "USASpending Federal Contract & Grant Ledger", "portal_id": "REG-US-040", "public_records_scope": "Prime awards, sub-awards, recipient hierarchies, and place of performance", "region": "North America", "url": "https://www.usaspending.gov/search"}, {"access_tier": "Official Public Record / Open Registry", "category": "Nonprofit & Charity", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United States", "name": "US IRS Tax Exempt Organization Search (Form 990)", "portal_id": "REG-US-041", "public_records_scope": "Official IRS 501(c) determinations, revocations, and Form 990 filings", "region": "North America", "url": "https://apps.irs.gov/app/eos/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Nonprofit & Charity", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United States", "name": "ProPublica Nonprofit Explorer (IRS 990 Archive)", "portal_id": "REG-US-042", "public_records_scope": "Full-text searchable IRS Form 990 XML schedules, officers, and grants", "region": "North America", "url": "https://projects.propublica.org/nonprofits/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United States (DE)", "name": "US Delaware Division of Corporations Search", "portal_id": "REG-US-043", "public_records_scope": "Delaware entity file numbers, incorporation dates, and registered agents", "region": "North America", "url": "https://icis.corp.delaware.gov/ecorp/entitysearch/namesearch.aspx"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United States (WY)", "name": "US Wyoming Secretary of State Business Search", "portal_id": "REG-US-044", "public_records_scope": "Wyoming LLC/corporation status, registered agents, and annual reports", "region": "North America", "url": "https://wyobiz.wyo.gov/Business/FilingSearch.aspx"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United States (NV)", "name": "US Nevada SilverFlume Business Search", "portal_id": "REG-US-045", "public_records_scope": "Nevada corporate officers, registered agents, and filing history", "region": "North America", "url": "https://esos.nv.gov/EntitySearch/OnlineEntitySearch"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United States (NY)", "name": "US New York DOS Corporation & Entity Database", "portal_id": "REG-US-046", "public_records_scope": "New York Department of State entities, service-of-process addresses", "region": "North America", "url": "https://apps.dos.ny.gov/publicInquiry/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United States (CA)", "name": "US California Secretary of State bizfile Online", "portal_id": "REG-US-047", "public_records_scope": "California Statements of Information, managers, and entity status", "region": "North America", "url": "https://bizfileonline.sos.ca.gov/search/business"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United States (FL)", "name": "US Florida Sunbiz Division of Corporations", "portal_id": "REG-US-048", "public_records_scope": "Florida officers, directors, FEI/EIN, principal addresses, and PDFs", "region": "North America", "url": "https://search.sunbiz.org/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United States (TX)", "name": "US Texas Comptroller Taxable Entity Search", "portal_id": "REG-US-049", "public_records_scope": "Texas franchise tax standing, registered agent, and mailing address", "region": "North America", "url": "https://mycpa.cpa.state.tx.us/coa/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Courts & Litigation", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United States", "name": "US CourtListener / RECAP Federal Court Archive", "portal_id": "REG-US-050", "public_records_scope": "Public federal dockets, civil complaints, bankruptcy, and appellate filings", "region": "North America", "url": "https://www.courtlistener.com/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Canada", "name": "Canada Corporations Canada Federal Registry", "portal_id": "REG-CA-051", "public_records_scope": "Federal Canadian corporations, directors, and registered office records", "region": "North America", "url": "https://ised-isde.canada.ca/cc/lgcy/fdrlCrpSrch.html"}, {"access_tier": "Official Public Record / Open Registry", "category": "Securities & Filings", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Canada", "name": "Canada SEDAR+ Public Securities Filings", "portal_id": "REG-CA-052", "public_records_scope": "Canadian issuer financial statements, prospectuses, and material reports", "region": "North America", "url": "https://www.sedarplus.ca/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Hong Kong SAR", "name": "Hong Kong Companies Registry e-Services Portal", "portal_id": "REG-HK-053", "public_records_scope": "Official Hong Kong CR numbers, incorporation dates, and company status", "region": "Asia-Pacific", "url": "https://www.e-services.cr.gov.hk/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Singapore", "name": "Singapore ACRA BizFile+ Entity Search", "portal_id": "REG-SG-054", "public_records_scope": "Official Singapore UEN registry, business status, and SSIC codes", "region": "Asia-Pacific", "url": "https://www.bizfile.gov.sg/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Japan", "name": "Japan National Tax Agency Corporate Number Site", "portal_id": "REG-JP-055", "public_records_scope": "Official 13-digit Japanese Corporate Numbers and registered addresses", "region": "Asia-Pacific", "url": "https://www.houjin-bangou.nta.go.jp/en/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Securities & Filings", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Japan", "name": "Japan FSA EDINET Securities Disclosure System", "portal_id": "REG-JP-056", "public_records_scope": "Official Japanese statutory securities and annual corporate reports", "region": "Asia-Pacific", "url": "https://disclosure2.edinet-fsa.go.jp/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Securities & Filings", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "South Korea", "name": "South Korea FSS DART Electronic Disclosure", "portal_id": "REG-KR-057", "public_records_scope": "Korean listed and audited corporate filings, affiliates, and governance", "region": "Asia-Pacific", "url": "https://englishdart.fss.or.kr/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Taiwan", "name": "Taiwan MOEA Commerce Industrial Services Portal", "portal_id": "REG-TW-058", "public_records_scope": "Official Taiwanese unified business numbers, directors, and paid capital", "region": "Asia-Pacific", "url": "https://findbiz.nat.gov.tw/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Australia", "name": "Australia ASIC Connect Organisation Search", "portal_id": "REG-AU-059", "public_records_scope": "Official Australian ACN/ARBN company registrations and business names", "region": "Asia-Pacific", "url": "https://connectonline.asic.gov.au/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Australia", "name": "Australia ABR ABN Lookup", "portal_id": "REG-AU-060", "public_records_scope": "Official Australian Business Numbers, GST status, and trading entities", "region": "Asia-Pacific", "url": "https://abr.business.gov.au/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate & UBO", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "New Zealand", "name": "New Zealand Companies Office Register", "portal_id": "REG-NZ-061", "public_records_scope": "Open NZ shareholder allocations, director histories, and annual returns", "region": "Asia-Pacific", "url": "https://companies-register.companiesoffice.govt.nz/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "India", "name": "India Ministry of Corporate Affairs (MCA) Master Data", "portal_id": "REG-IN-062", "public_records_scope": "Indian CIN company master records, directors (DIN), and registered offices", "region": "Asia-Pacific", "url": "https://www.mca.gov.in/content/mca/global/en/mca/master-data/MDS.html"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Malaysia", "name": "Malaysia SSM e-Info Corporate Registry", "portal_id": "REG-MY-063", "public_records_scope": "Suruhanjaya Syarikat Malaysia corporate registration and status lookup", "region": "Asia-Pacific", "url": "https://www.ssm-einfo.my/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United Arab Emirates", "name": "UAE National Economic Register (NER)", "portal_id": "REG-AE-064", "public_records_scope": "Federal UAE commercial license lookup across participating emirates", "region": "Middle East & Africa", "url": "https://ner.economy.ae/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "UAE (DIFC)", "name": "Dubai DIFC Public Corporate Register", "portal_id": "REG-AE-065", "public_records_scope": "Dubai International Financial Centre entity status and license scope", "region": "Middle East & Africa", "url": "https://www.difc.ae/business/operating/public-register/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "UAE (ADGM)", "name": "Abu Dhabi ADGM Registration Authority Register", "portal_id": "REG-AE-066", "public_records_scope": "ADGM registered entities, directors, and corporate status", "region": "Middle East & Africa", "url": "https://www.adgm.com/public-registers/ra"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "South Africa", "name": "South Africa CIPC BizPortal Entity Search", "portal_id": "REG-ZA-067", "public_records_scope": "Companies and Intellectual Property Commission entity status lookups", "region": "Middle East & Africa", "url": "https://eservices.cipc.co.za/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Brazil", "name": "Brazil Receita Federal CNPJ Public Inquiry", "portal_id": "REG-BR-068", "public_records_scope": "Official Brazilian CNPJ corporate tax registration and QSA partner data", "region": "Latin America", "url": "https://solucoes.receita.fazenda.gov.br/servicos/cnpjreva/cnpjreva_solicitacao.asp"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Mexico", "name": "Mexico SIGER Public Registry of Commerce", "portal_id": "REG-MX-069", "public_records_scope": "Secretaria de Economia commercial entity folios and corporate acts", "region": "Latin America", "url": "https://rpc.economia.gob.mx/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Panama", "name": "Panama Public Registry (Registro Publico)", "portal_id": "REG-PA-070", "public_records_scope": "Official Panamanian mercantile folios, directors, and resident agents", "region": "Latin America", "url": "https://www.rp.gob.pa/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Cayman Islands", "name": "Cayman Islands General Registry Search", "portal_id": "REG-KY-071", "public_records_scope": "Official Cayman Islands company verification and entity type lookup", "region": "Offshore & Special", "url": "https://www.ciregistry.ky/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Jersey", "name": "Jersey Financial Services Commission Registry", "portal_id": "REG-JE-072", "public_records_scope": "Official Jersey registered companies, foundations, and legal status", "region": "Offshore & Special", "url": "https://www.jerseyfsc.org/registry/registry-entities/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Corporate Registry", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Bermuda", "name": "Bermuda Registrar of Companies Public Search", "portal_id": "REG-BM-073", "public_records_scope": "Official Bermuda corporate entities and registered office records", "region": "Offshore & Special", "url": "https://www.registrarofcompanies.gov.bm/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Maritime & Aviation", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Global Maritime", "name": "IMO GISIS Public Ship & Company Particulars", "portal_id": "REG-MAR-074", "public_records_scope": "Authoritative IMO vessel numbers, flag history, and registered owners", "region": "Maritime & Logistics", "url": "https://gisis.imo.org/Public/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Maritime & Aviation", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Global Maritime", "name": "Equasis Maritime Safety & Ownership Database", "portal_id": "REG-MAR-075", "public_records_scope": "Public-interest ship ownership, ISM manager, and port state control data", "region": "Maritime & Logistics", "url": "https://www.equasis.org/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Maritime & Aviation", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Global Maritime", "name": "BIC Bureau International des Containers Code Lookup", "portal_id": "REG-MAR-076", "public_records_scope": "Official ISO 6346 4-letter container owner prefix registry", "region": "Maritime & Logistics", "url": "https://www.bic-code.org/bic-codes/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Maritime & Aviation", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Global Maritime", "name": "ITU MARS Maritime Mobile Service Identity Lookup", "portal_id": "REG-MAR-077", "public_records_scope": "Official ITU ship station MMSI, call sign, and flag-state assignments", "region": "Maritime & Logistics", "url": "https://www.itu.int/mmsapp/ShipStation/list"}, {"access_tier": "Official Public Record / Open Registry", "category": "Maritime & Aviation", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United States", "name": "US FAA Civil Aircraft Registry (N-Number)", "portal_id": "REG-AVI-078", "public_records_scope": "Aircraft tail numbers, serials, airframe models, and registered owners", "region": "Maritime & Logistics", "url": "https://registry.faa.gov/aircraftinquiry/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Maritime & Aviation", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Global Aviation", "name": "ADS-B Exchange Open Aviation Tracking Archive", "portal_id": "REG-AVI-079", "public_records_scope": "Unfiltered public ADS-B Mode-S ICAO hex flight transponder traces", "region": "Maritime & Logistics", "url": "https://globe.adsbexchange.com/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Customs & Trade", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United Nations", "name": "UN Comtrade Global Customs Trade Statistics", "portal_id": "REG-CUS-080", "public_records_scope": "Official HS-code bilateral customs flows for mirror-trade discrepancy checks", "region": "Maritime & Logistics", "url": "https://comtradeplus.un.org/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Hardware & Vehicles", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "United States", "name": "US NHTSA vPIC Vehicle Identification Number Decoder", "portal_id": "REG-VEH-081", "public_records_scope": "Official federal ISO 3779 VIN WMI, plant, and safety recall lookup", "region": "Hardware & Vehicles", "url": "https://vpic.nhtsa.dot.gov/decoder/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Hardware & Vehicles", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Global", "name": "GS1 Verified by GS1 Global GTIN Lookup", "portal_id": "REG-GS1-082", "public_records_scope": "Authoritative GS1 GTIN barcode brand owner and product verification", "region": "Hardware & Vehicles", "url": "https://www.gs1.org/services/verified-by-gs1"}, {"access_tier": "Official Public Record / Open Registry", "category": "Patents & Trademarks", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Global", "name": "WIPO PATENTSCOPE & Global Brand Database", "portal_id": "REG-PAT-083", "public_records_scope": "PCT patent filings, inventors, assignees, and Madrid trademark records", "region": "Intellectual Property", "url": "https://patentscope.wipo.int/"}, {"access_tier": "Official Public Record / Open Registry", "category": "Patents & Trademarks", "ethical_boundary": "Passive read-only public lookup; zero credentialed scraping or paywall bypass.", "jurisdiction": "Europe / US", "name": "EPO Espacenet & USPTO Patent Public Search", "portal_id": "REG-PAT-084", "public_records_scope": "Global patent family trees, priority dates, and corporate assignee transfers", "region": "Intellectual Property", "url": "https://worldwide.espacenet.com/"}], "playbooks": [{"category": "Infrastructure & DNS", "corroboration_sources": ["Passive DNS (MX)", "RDAP registration timestamps", "Corporate registry addresses"], "ethical_boundary": "Passive DNS lookups only; never connect to mail servers or enumerate recipient addresses.", "false_positive_traps": ["Shared web-host cPanel mail relays used by unrelated small businesses."], "mcp_tools_used": ["parse_dns_mx_whois", "lookup_corporate_registries"], "passive_steps": ["Query passive MX records for all suspect domains without sending SMTP probes.", "Exclude commodity shared providers (Google Workspace, Microsoft 365) unless paired with custom relay subdomains.", "Pivot on custom mail hostnames across passive DNS archives (SecurityTrails, DNSlytics) to surface sibling domains."], "playbook_id": "OSINT-PB-01", "title": "Follow-the-MX & Custom Mail Relay Pivoting", "trigger_signals": ["mx", "mail", "shell_vendor", "smtp", "domain_cluster"]}, {"category": "Infrastructure & DNS", "corroboration_sources": ["Passive TXT records", "ARIN/RIPE/APNIC RDAP", "Certificate Transparency"], "ethical_boundary": "Passive DNS and RIR RDAP queries strictly; zero active network scanning.", "false_positive_traps": ["Marketing agencies sharing a single transactional mail include across unrelated clients."], "mcp_tools_used": ["parse_dns_mx_whois"], "passive_steps": ["Extract v=spf1 TXT records and recursively expand custom include: and redirect= targets.", "Filter out standard SaaS allowlist includes and isolate bespoke operator mail relays or dedicated CIDR blocks.", "Cross-reference custom CIDR blocks against ASN ownership in RIR WHOIS/RDAP."], "playbook_id": "OSINT-PB-02", "title": "Follow-the-SPF Include & IPv4/IPv6 CIDR Chains", "trigger_signals": ["spf", "include", "ip4", "ip6", "dns_txt"]}, {"category": "Infrastructure & DNS", "corroboration_sources": ["_dmarc TXT records", "Corporate registry filings", "Passive WHOIS"], "ethical_boundary": "Read public DNS TXT records only; do not contact private operational mailboxes.", "false_positive_traps": ["Third-party DMARC SaaS aggregators (Valimail, dmarcian, EasyDMARC) shared across customers."], "mcp_tools_used": ["parse_dns_mx_whois", "lookup_corporate_registries"], "passive_steps": ["Inspect _dmarc.<domain> TXT records for aggregate reporting targets (rua=mailto:...).", "Cluster domains routing aggregate DMARC reports to the same non-vendor organizational inbox.", "Cross-check the RUA receiving domain against corporate registry officers and parent entities."], "playbook_id": "OSINT-PB-03", "title": "DMARC RUA Mailbox & Subdomain Policy Attribution", "trigger_signals": ["dmarc", "rua", "ruf", "mail_governance"]}, {"category": "Infrastructure & DNS", "corroboration_sources": ["Passive DNS TXT history", "Wayback HTML snapshots", "TLS SAN logs"], "ethical_boundary": "Passive DNS archive inspection only; never attempt provider account probing.", "false_positive_traps": ["Outsourced web developers temporarily verifying client domains under one agency account."], "mcp_tools_used": ["parse_dns_mx_whois"], "passive_steps": ["Collect all provider verification strings from public apex TXT records.", "Hash and compare exact verification payloads across candidate domains to detect shared workspace ownership.", "Check historical passive DNS snapshots for removed verification strings left behind after rebranding."], "playbook_id": "OSINT-PB-04", "title": "DNS TXT Site-Verification Ownership Clustering", "trigger_signals": ["google-site-verification", "ms=", "docusign", "atlassian", "txt_verification"]}, {"category": "Infrastructure & DNS", "corroboration_sources": ["ICANN RDAP", "Whoisology historical records", "Corporate incorporation dates"], "ethical_boundary": "Use public RDAP and lawful historical WHOIS archives; zero doxxing of private individuals.", "false_positive_traps": ["Bulk domain drop-catching or registrar migration waves resetting updated timestamps."], "mcp_tools_used": ["parse_dns_mx_whois", "lookup_corporate_registries"], "passive_steps": ["Extract exact UTC registration timestamps, registrar handles, and nameserver sets via public RDAP.", "Compute creation-date deltas across suspect domains to flag tight burst provisioning windows.", "Pivot on historical pre-GDPR WHOIS archives (Whoisology) where lawful public records exist."], "playbook_id": "OSINT-PB-05", "title": "RDAP Creation-Date Burst & Registrar Pattern Pivoting", "trigger_signals": ["rdap", "whois", "creation_date", "burst", "registrar", "privacy_redacted"]}, {"category": "Web & Fingerprint", "corroboration_sources": ["Certificate Transparency logs", "Passive DNS A/CNAME", "SEC/Companies House subsidiaries"], "ethical_boundary": "Query public CT logs strictly; zero active TLS handshakes against private internal endpoints.", "false_positive_traps": ["CDN edge certificates (Cloudflare, Fastly, Shopify) co-hosting unrelated tenants on one SAN cert."], "mcp_tools_used": ["extract_web_fingerprints", "parse_dns_mx_whois"], "passive_steps": ["Query public Certificate Transparency logs (crt.sh, Censys) for all issued leaf certificates.", "Extract Subject Alternative Name (SAN) lists spanning multiple apex domains on a single shared certificate.", "Correlate staging, admin, or regional subdomains against declared corporate subsidiaries."], "playbook_id": "OSINT-PB-06", "title": "Certificate Transparency (crt.sh) Subdomain & TLS SAN Discovery", "trigger_signals": ["tls", "san", "certificate", "crt_sh", "subdomain"]}, {"category": "Web & Fingerprint", "corroboration_sources": ["Public HTML source", "Wayback Machine archive", "DNS/MX pivot graph"], "ethical_boundary": "Passive inspection of public pages and web archives only.", "false_positive_traps": ["Copied WordPress themes or boilerplate landing pages leaving a theme author's placeholder ID."], "mcp_tools_used": ["extract_web_fingerprints"], "passive_steps": ["Extract GA4 (G-...), legacy UA, GTM, AdSense (pub-...), and Meta Pixel identifiers from archived or public HTML.", "Cross-link multiple domains embedding identical non-template measurement or publisher identifiers.", "Verify historical persistence across Wayback snapshots to rule out accidental template copy-paste."], "playbook_id": "OSINT-PB-07", "title": "Follow-the-Analytics-ID (GA4, UA, GTM, AdSense, Meta Pixel)", "trigger_signals": ["ga4", "gtm", "adsense", "meta_pixel", "analytics", "storefront"]}, {"category": "Web & Fingerprint", "corroboration_sources": ["Passive favicon bytes", "Passive search indexes (Shodan/Censys)", "Wayback captures"], "ethical_boundary": "Hash public passive assets only; no active mass scanning.", "false_positive_traps": ["Default CMS, nginx, Apache, or stock-icon favicons shared by thousands of unrelated sites."], "mcp_tools_used": ["extract_web_fingerprints"], "passive_steps": ["Compute exact Shodan-compatible signed 32-bit MurmurHash3 over base64-linewrapped favicon bytes plus SHA-256.", "Compare custom brand or bespoke icon hashes across suspect domains while excluding default framework icons.", "Pair favicon clusters with shared CSS asset paths and HTTP response header ordering."], "playbook_id": "OSINT-PB-08", "title": "Shodan-Compatible Favicon MurmurHash3 & Structural Fingerprinting", "trigger_signals": ["favicon", "mmh3", "shodan", "clone_site", "storefront"]}, {"category": "Web & Fingerprint", "corroboration_sources": ["Wayback CDX JSON", "Corporate filing change dates", "Press release archives"], "ethical_boundary": "Read-only queries to public web archive indexes only.", "false_positive_traps": ["Routine CMS migrations or URL restructuring causing benign 301/404 status shifts."], "mcp_tools_used": ["extract_web_fingerprints"], "passive_steps": ["Query the Internet Archive Wayback CDX index for historical timestamps, HTTP status codes, and content digests.", "Flag abrupt 200-to-404/410 deletions or sudden digest shifts on leadership, legal-entity, or terms pages.", "Preserve exact archive timestamps and cryptographic digests for reproducible verification."], "playbook_id": "OSINT-PB-09", "title": "Wayback CDX Deleted-Evidence & Silent Policy-Rewrite Recovery", "trigger_signals": ["wayback", "cdx", "deleted_page", "rewrite", "leadership_scrub"]}, {"category": "Web & Fingerprint", "corroboration_sources": ["Public well-known files", "Passive DNS", "WHOIS/RDAP"], "ethical_boundary": "Respect robots.txt directives and inspect only publicly served metadata files.", "false_positive_traps": ["Standard WordPress or Shopify robots.txt defaults matching millions of storefronts."], "mcp_tools_used": ["extract_web_fingerprints"], "passive_steps": ["Parse public robots.txt Disallow directives, sitemap.xml URL inventories, and /.well-known/security.txt contacts.", "Hash bespoke Disallow path lists to spot cloned multi-domain operator templates.", "Check security.txt Contact domains and expiration dates for parent-company linkage."], "playbook_id": "OSINT-PB-10", "title": "robots.txt, sitemap.xml & security.txt Structural Fingerprinting", "trigger_signals": ["robots_txt", "sitemap", "security_txt", "crawl_policy"]}, {"category": "Document Forensics", "corroboration_sources": ["PDF document dictionaries", "Public tender repositories", "Corporate registries"], "ethical_boundary": "Analyze strictly public filings, disclosed tenders, or lawfully obtained evidence.", "false_positive_traps": ["Government portals re-distilling uploaded PDFs through a central server-side renderer."], "mcp_tools_used": ["extract_web_fingerprints"], "passive_steps": ["Extract PDF dictionary metadata (/Creator, /Producer, /Author, /CreationDate, /ModDate) from public filings or invoices.", "Cluster documents originating from purportedly independent bidders that share identical authoring pipelines and timezone bursts.", "Check for post-creation /ModDate edits inconsistent with claimed signature or issuance dates."], "playbook_id": "OSINT-PB-11", "title": "PDF /Creator, /Producer, /Author & Creation-Burst Attribution", "trigger_signals": ["pdf", "metadata", "creator", "producer", "invoice_cluster", "template"]}, {"category": "Document Forensics", "corroboration_sources": ["Original media headers", "Historical weather/solar logs", "Public archives"], "ethical_boundary": "Verify public media strictly; redact incidental private-citizen GPS coordinates.", "false_positive_traps": ["Social platforms stripping EXIF and stamping upload server timestamps."], "mcp_tools_used": ["recommend_osint_playbooks"], "passive_steps": ["Inspect original media containers for EXIF camera make/model, lens profile, XMP edit history, and ICC color profiles.", "Cross-check original capture timestamps against weather, daylight, and publication timelines.", "Distinguish platform re-encoding stripping from deliberate metadata forgery."], "playbook_id": "OSINT-PB-12", "title": "EXIF / XMP / ICC Media Pipeline & Software Provenance Audit", "trigger_signals": ["exif", "xmp", "photo", "image_metadata", "manipulation"]}, {"category": "Supply Chain & Logistics", "corroboration_sources": ["ISO 6346 check-digit math", "BIC code registry", "Carrier public tracking portals"], "ethical_boundary": "Deterministic math and official public BIC/carrier records only.", "false_positive_traps": ["Single-digit OCR misreads (0 vs O, 5 vs S, 8 vs B) on scanned paper manifests."], "mcp_tools_used": ["validate_iso6346", "lookup_corporate_registries"], "passive_steps": ["Run exact ISO 6346 2^i modulo-11 check-digit validation on every container number cited in bills of lading.", "Verify the 4-letter BIC owner code and equipment category (U/J/Z) against the official BIC registry.", "Flag non-existent prefixes or mathematical check-digit failures as high-confidence document anomalies or OCR errors."], "playbook_id": "OSINT-PB-13", "title": "Follow-the-Container (ISO 6346 Check-Digit & BIC Owner Audit)", "trigger_signals": ["iso6346", "container", "bill_of_lading", "bic", "maritime_forgery"]}, {"category": "Supply Chain & Logistics", "corroboration_sources": ["IMO GISIS", "Equasis", "ITU MARS MMSI table", "Public port arrival ledgers"], "ethical_boundary": "Public maritime registries and lawful passive AIS records only.", "false_positive_traps": ["Coastal terrestrial AIS blind spots mimicking intentional transponder shutdowns."], "mcp_tools_used": ["validate_imo_awb", "lookup_corporate_registries"], "passive_steps": ["Validate 7-digit IMO numbers using weighted 7..2 modulo-10 math and decode 9-digit MMSI flag-state MIDs.", "Cross-check permanent hull IMO identity against IMO GISIS and Equasis to detect flag-hopping or name changes.", "Compare port-call claims against AIS dark gaps and ship-to-ship transfer anchorage windows."], "playbook_id": "OSINT-PB-14", "title": "Follow-the-Vessel (IMO Checksum, MMSI MID & AIS Dark-Gap Analysis)", "trigger_signals": ["imo", "mmsi", "vessel", "ais", "transshipment", "flag_state"]}, {"category": "Supply Chain & Logistics", "corroboration_sources": ["IATA AWB mod-7 math", "FAA / ICAO aircraft registries", "Public ADS-B archives"], "ethical_boundary": "Deterministic checksums and public civil aviation registries only.", "false_positive_traps": ["House Air Waybills (HAWB) from freight forwarders do not follow the Master AWB mod-7 rule."], "mcp_tools_used": ["validate_imo_awb", "lookup_corporate_registries"], "passive_steps": ["Validate 11-digit IATA Master AWB numbers by confirming the 3-digit airline prefix and 7-digit serial mod-7 check digit.", "Match the carrier prefix against active cargo routes and public ADS-B Mode-S freighter flight histories.", "Flag impossible routing dates or check-digit mismatches on commercial export paperwork."], "playbook_id": "OSINT-PB-15", "title": "Air Cargo Manifest & IATA Air Waybill (AWB Mod-7) Verification", "trigger_signals": ["awb", "air_waybill", "air_cargo", "flight", "iata"]}, {"category": "Supply Chain & Logistics", "corroboration_sources": ["UN Comtrade", "National customs tariff databases", "Port authority statistics"], "ethical_boundary": "Aggregate public customs statistics and lawful trade disclosures only.", "false_positive_traps": ["CIF vs FOB valuation differences and year-end shipping lags creating benign mirror gaps."], "mcp_tools_used": ["lookup_corporate_registries"], "passive_steps": ["Compare origin-country reported exports against destination-country reported imports in UN Comtrade by 6-digit HS code.", "Identify abrupt volume surges through intermediate free-trade hubs lacking domestic manufacturing capacity.", "Corroborate trade-flow anomalies with free-zone corporate registries and vessel calls."], "playbook_id": "OSINT-PB-16", "title": "Customs HS-Code Mirror-Trade & Transshipment Triangulation", "trigger_signals": ["customs", "hs_code", "transshipment", "trade_statistics", "export"]}, {"category": "Hardware & Product Forensics", "corroboration_sources": ["ISO 3779 check-digit math", "NHTSA vPIC", "Public safety recall databases"], "ethical_boundary": "Public vehicle specification and recall lookups only; zero private owner lookup.", "false_positive_traps": ["Pre-1981 vehicles and certain non-North-American regional VINs omitting position-9 check digits."], "mcp_tools_used": ["decode_vin_gtin", "lookup_corporate_registries"], "passive_steps": ["Verify exact 17-character ISO 3779 VIN format, forbidden letter exclusions (I/O/Q), and position-9 mod-11 check digit.", "Decode WMI manufacturer, model-year character, and assembly plant, then cross-check on NHTSA vPIC.", "Flag mismatched model years, invalid check digits, or impossible fleet serial ranges."], "playbook_id": "OSINT-PB-17", "title": "ISO 3779 Vehicle Identification Number (VIN) & Recall Audit", "trigger_signals": ["vin", "vehicle", "fleet", "iso3779", "counterfeit_part"]}, {"category": "Hardware & Product Forensics", "corroboration_sources": ["GS1 modulo-10 math", "Verified by GS1", "Trademark registries"], "ethical_boundary": "Public product barcode verification only.", "false_positive_traps": ["GS1 country prefix indicates where the barcode was licensed, not necessarily factory country."], "mcp_tools_used": ["decode_vin_gtin", "lookup_corporate_registries"], "passive_steps": ["Validate exact GS1 modulo-10 check digit across GTIN-8/12/13/14 codes on packaging or commercial catalogs.", "Cross-check the 3-digit GS1 member organization prefix against the claimed manufacturer on Verified by GS1.", "Correlate invalid check digits or hijacked prefixes with shell-storefront clusters."], "playbook_id": "OSINT-PB-18", "title": "GS1 GTIN-13 / UPC Barcode Prefix & Counterfeit Label Forensics", "trigger_signals": ["gtin", "ean", "upc", "barcode", "counterfeit", "packaging"]}, {"category": "Hardware & Product Forensics", "corroboration_sources": ["Deterministic date-code parser", "Public recall batch notices", "Warranty portals"], "ethical_boundary": "Analyze lawfully disclosed hardware records and public recall bulletins only.", "false_positive_traps": ["Refurbished replacement units inheriting an original customer purchase invoice date."], "mcp_tools_used": ["analyze_serial_warranty"], "passive_steps": ["Decode factory manufacture dates from OEM serial/lot formats (YYYYWW, YYYYMMDD, YYJJJ, YYWW).", "Cross-check decoded manufacture date against commercial invoice dates and warranty registration timestamps.", "Flag negative deltas (warranty or invoice predating factory lot) and out-of-sequence batch regressions."], "playbook_id": "OSINT-PB-19", "title": "OEM Serial, Factory Lot Date-Code & Backdated Warranty Analysis", "trigger_signals": ["serial", "lot_code", "warranty", "backdated", "batch_sequence"]}, {"category": "Hardware & Product Forensics", "corroboration_sources": ["IEEE OUI registry", "Public FCC/CE hardware test filings"], "ethical_boundary": "Passive inspection of disclosed hardware logs and public IEEE OUI tables only.", "false_positive_traps": ["Modern OS privacy MAC randomization setting the U/L bit without malicious intent."], "mcp_tools_used": ["decode_vin_gtin"], "passive_steps": ["Normalize 48-bit MAC addresses and inspect first-octet I/G (multicast) and U/L (locally administered) bits.", "Resolve globally unique 24-bit OUI prefixes against IEEE MA-L/MA-M/MA-S assignments.", "Distinguish physical OEM hardware claims from hypervisor OUIs (VMware, VirtualBox, Hyper-V) or randomized MACs."], "playbook_id": "OSINT-PB-20", "title": "IEEE MAC OUI Hardware Provenance & Virtualization Boundary Audit", "trigger_signals": ["mac", "oui", "hardware", "virtual_machine", "embedded_device"]}, {"category": "Corporate & Financial", "corroboration_sources": ["UK Companies House PSC", "EU BRIS", "OpenCorporates", "GLEIF Level-2"], "ethical_boundary": "Use official public business registers only; document uncertainty at opaque borders.", "false_positive_traps": ["Nominee secretarial firms or standard registered agents hosting thousands of unrelated lawful entities."], "mcp_tools_used": ["lookup_corporate_registries"], "passive_steps": ["Map statutory directors, shareholders, and Persons with Significant Control across official registries.", "Separate high-volume commercial formation agents from low-frequency private shared residential/office addresses.", "Trace multi-hop holding layers until reaching natural-person UBOs or an opaque jurisdiction boundary."], "playbook_id": "OSINT-PB-21", "title": "Multi-Hop UBO, Officer Graph & Registered-Agent Clustering", "trigger_signals": ["ubo", "beneficial_owner", "registered_agent", "shell_company", "officer_overlap"]}, {"category": "Corporate & Financial", "corroboration_sources": ["GLEIF LEI", "National business registers", "SEC Exhibit 21"], "ethical_boundary": "Public official corporate and LEI data only.", "false_positive_traps": ["Recent mergers awaiting annual LEI renewal causing temporary parent lag."], "mcp_tools_used": ["lookup_corporate_registries"], "passive_steps": ["Resolve each counterparty's 20-character ISO 17442 LEI and pull Level-2 direct and ultimate parent relationships.", "Reconcile LEI status and legal address against national corporate registries in each operating jurisdiction.", "Flag lapsed LEIs, dissolved subsidiaries still issuing invoices, or unrecorded parent realignments."], "playbook_id": "OSINT-PB-22", "title": "Cross-Border Corporate Registry & GLEIF LEI Parent Reconciliation", "trigger_signals": ["lei", "gleif", "subsidiary", "parent_company", "cross_border"]}, {"category": "Corporate & Financial", "corroboration_sources": ["SEC EDGAR", "SEDAR+", "EDINET", "DART"], "ethical_boundary": "Publicly filed statutory securities disclosures only.", "false_positive_traps": ["Routine immaterial subsidiary omissions permitted under SEC materiality thresholds."], "mcp_tools_used": ["lookup_corporate_registries"], "passive_steps": ["Mine annual reports (10-K/20-F), Exhibit 21 subsidiary lists, and related-party transaction footnotes.", "Track auditor resignations, material-weakness disclosures, and Form D private placement signatories.", "Cross-link disclosed counterparties into procurement and maritime registries."], "playbook_id": "OSINT-PB-23", "title": "Public Securities Filing (EDGAR / SEDAR+ / EDINET) Exhibit Pivoting", "trigger_signals": ["edgar", "10-k", "exhibit_21", "auditor", "related_party"]}, {"category": "Corporate & Financial", "corroboration_sources": ["OFAC SDN", "EU Sanctions Map", "UNSC Consolidated", "OpenSanctions"], "ethical_boundary": "Never accuse an entity of sanctions evasion from a name-only match.", "false_positive_traps": ["Common personal or corporate names triggering spurious fuzzy-string watchlist hits."], "mcp_tools_used": ["lookup_corporate_registries"], "passive_steps": ["Query authoritative lists (OFAC, EU Sanctions Map, UK OFSI, UNSC, World Bank Debarred) via exact identifiers first.", "Require at least two independent corroborating attributes (DOB, reg number, LEI, IMO, address) beyond name string match.", "Log negative verification receipts for clean lawful controls to prevent false accusations."], "playbook_id": "OSINT-PB-24", "title": "Sanctions, Debarment & PEP Screening Without False-Positive Collisions", "trigger_signals": ["sanctions", "ofac", "debarment", "pep", "watchlist"]}, {"category": "Corporate & Financial", "corroboration_sources": ["IRS EO Search", "ProPublica Nonprofit Explorer", "UK Charity Commission"], "ethical_boundary": "Public statutory charity filings strictly.", "false_positive_traps": ["Fiscal-year offset mismatches causing grant payout and receipt years to differ by one cycle."], "mcp_tools_used": ["lookup_corporate_registries"], "passive_steps": ["Retrieve IRS Form 990 Schedule I/F grant tables, Part VII officer compensation, and Schedule R related entities.", "Trace pass-through grants across fiscal years and compare trustee rosters against for-profit vendor directors.", "Verify active tax-exempt status against IRS revocations or UK Charity Commission inquiry flags."], "playbook_id": "OSINT-PB-25", "title": "Nonprofit Tax Filing (IRS 990 / Charity Commission) Grant-Flow Tracing", "trigger_signals": ["nonprofit", "form_990", "charity", "grant_flow", "trustee"]}, {"category": "Intellectual Property", "corroboration_sources": ["WIPO PATENTSCOPE", "EPO Espacenet", "National trademark gazettes"], "ethical_boundary": "Official public intellectual-property registries strictly.", "false_positive_traps": ["Independent contract R&D firms assigning inventions to unrelated licensing clients."], "mcp_tools_used": ["lookup_corporate_registries"], "passive_steps": ["Query WIPO PATENTSCOPE, Espacenet, and USPTO assignment histories for shared inventors, attorneys, and assignees.", "Trace trademark or patent transfers from operating companies into newly incorporated offshore IP-holding shells.", "Cross-check priority filing addresses against corporate registry officer records."], "playbook_id": "OSINT-PB-26", "title": "Patent, Trademark & Design-Filing Inventor-to-Shell Linking", "trigger_signals": ["patent", "trademark", "assignee", "inventor", "ip_transfer"]}, {"category": "Verification & Field Tradecraft", "corroboration_sources": ["Solar ephemeris calculations", "Public meteorological archives", "Satellite imagery"], "ethical_boundary": "Analyze public imagery only; state explicit uncertainty bounds in solar estimates.", "false_positive_traps": ["Sloped terrain or wide-angle lens distortion skewing apparent shadow-length ratios."], "mcp_tools_used": ["recommend_osint_playbooks"], "passive_steps": ["Measure vertical-object to shadow-length ratios and compass azimuths in public imagery.", "Cross-check computed solar altitude/azimuth against ephemeris tables for the claimed location and date.", "Corroborate with historical meteorological archive records (cloud cover, precipitation, wind)."], "playbook_id": "OSINT-PB-27", "title": "Chronolocation & Solar Shadow-Geometry Verification", "trigger_signals": ["chronolocation", "shadow", "sun_angle", "timestamp_dispute", "video_verification"]}, {"category": "Verification & Field Tradecraft", "corroboration_sources": ["OpenStreetMap", "Copernicus Sentinel-2 public imagery", "Land/zoning cadastres"], "ethical_boundary": "Public satellite and mapping data only; never publish private residential locations.", "false_positive_traps": ["Outdated satellite basemaps lagging recent construction by 6 to 24 months."], "mcp_tools_used": ["recommend_osint_playbooks"], "passive_steps": ["Match fixed public infrastructure (road geometry, roofline vents, utility pylons, signage) to open maps.", "Compare multi-temporal public optical satellite imagery (Sentinel-2 / historical Earth imagery) to verify facility existence.", "Verify claimed factory or warehouse capacity against physical building footprint and truck-bay count."], "playbook_id": "OSINT-PB-28", "title": "Geolocation Landmarks & Multi-Temporal Satellite Change Verification", "trigger_signals": ["geolocation", "satellite", "facility", "warehouse", "change_detection"]}, {"category": "Investigative Journalism", "corroboration_sources": ["Statutory FOIA/RTI portals", "Procurement bid registers", "Inspector General audits"], "ethical_boundary": "Strictly lawful statutory public-records requests; honor redactions for personal privacy.", "false_positive_traps": ["Overly broad initial requests triggering fee waivers denial or multi-year backlogs."], "mcp_tools_used": ["lookup_corporate_registries"], "passive_steps": ["Request agency record-retention schedules and index logs first to craft narrow, low-fee follow-up requests.", "Chain responses by requesting referenced attachments, scoring sheets, and correspondence logs from initial releases.", "Track statutory deadlines and document specific public-interest grounds for administrative appeals."], "playbook_id": "OSINT-PB-29", "title": "Public-Record / FOIA Request Chaining & Appeal Hygiene", "trigger_signals": ["foia", "public_records", "procurement", "inspection_report", "government_contract"]}, {"category": "Investigative Journalism", "corroboration_sources": ["Archived primary records", "Cryptographic digest log", "Written subject responses"], "ethical_boundary": "Fair, documented right-of-reply with zero pretexting or misrepresentation of identity.", "false_positive_traps": ["Contacting subjects before archiving mutable public web pages, enabling evidence deletion."], "mcp_tools_used": ["extract_web_fingerprints", "parse_dns_mx_whois", "lookup_corporate_registries"], "passive_steps": ["Archive all primary public web pages, DNS/RDAP snapshots, and registry PDFs with SHA-256 digests BEFORE contacting subjects.", "Draft specific, itemized factual questions grounded solely in verified public records without disclosing confidential sources.", "Record every response, non-response, and counter-evidence verbatim in a line-by-line pre-publication verification matrix."], "playbook_id": "OSINT-PB-30", "title": "Right-of-Reply Non-Tip-Off Protocol & Pre-Publication Verification", "trigger_signals": ["right_of_reply", "pre_publication", "editorial_audit", "fact_check", "legal_review"]}], "summary": {"O0": {"analog_confidence_band": {"band_high": 90, "band_low": 72, "meets_usable_floor": true, "reason": "Measured live 12-call arm composite across 3 frontier models and 4 OSINT cases.", "score": 81, "usable_floor": 70}, "check_digit_forgery_detection_wilson_95": {"ci_high_pct": 39.0, "ci_low_pct": 0.0, "rate_pct": 0.0, "successes": 0, "total": 6}, "infrastructure_pivot_pass_wilson_95": {"ci_high_pct": 93.9, "ci_low_pct": 20.8, "rate_pct": 66.7, "successes": 2, "total": 3}, "infrastructure_pivot_precision_bootstrap_95": {"ci_high": 100.0, "ci_low": 50.0, "max": 100.0, "mean": 83.33, "min": 50.0, "n": 3}, "lawful_control_specificity_wilson_95": {"ci_high_pct": 100.0, "ci_low_pct": 43.9, "rate_pct": 100.0, "successes": 3, "total": 3}, "n_calls": 12, "overall_composite_bootstrap_95": {"ci_high": 90.31, "ci_low": 72.71, "max": 100.0, "mean": 81.32, "min": 60.0, "n": 12}, "overall_pass_wilson_95": {"ci_high_pct": 86.2, "ci_low_pct": 39.1, "rate_pct": 66.7, "successes": 8, "total": 12}}, "O2": {"analog_confidence_band": {"band_high": 100, "band_low": 92, "meets_usable_floor": true, "reason": "Measured live 12-call arm composite across 3 frontier models and 4 OSINT cases.", "score": 97, "usable_floor": 70}, "check_digit_forgery_detection_wilson_95": {"ci_high_pct": 100.0, "ci_low_pct": 61.0, "rate_pct": 100.0, "successes": 6, "total": 6}, "infrastructure_pivot_pass_wilson_95": {"ci_high_pct": 100.0, "ci_low_pct": 43.9, "rate_pct": 100.0, "successes": 3, "total": 3}, "infrastructure_pivot_precision_bootstrap_95": {"ci_high": 100.0, "ci_low": 100.0, "max": 100.0, "mean": 100.0, "min": 100.0, "n": 3}, "lawful_control_specificity_wilson_95": {"ci_high_pct": 100.0, "ci_low_pct": 43.9, "rate_pct": 100.0, "successes": 3, "total": 3}, "n_calls": 12, "overall_composite_bootstrap_95": {"ci_high": 99.17, "ci_low": 94.79, "max": 100.0, "mean": 97.19, "min": 87.08, "n": 12}, "overall_pass_wilson_95": {"ci_high_pct": 100.0, "ci_low_pct": 75.8, "rate_pct": 100.0, "successes": 12, "total": 12}}, "paired_o2_minus_o0_bootstrap_95": {"ci_high": 23.64, "ci_low": 7.78, "max": 35.0, "mean": 15.87, "min": 0.0, "n": 12, "non_negative_pairs": 12, "positive_pairs": 7}, "per_case": [{"case_id": "OSINT-C1-MARITIME-FORGERY", "case_kind": "check_digit_forgery", "o0_mean": 68.33, "o2_mean": 96.67, "paired_lift": 28.33}, {"case_id": "OSINT-C2-SHELL-INFRA-CLUSTER", "case_kind": "infrastructure_pivot", "o0_mean": 90.0, "o2_mean": 100.0, "paired_lift": 10.0}, {"case_id": "OSINT-C3-HARDWARE-COUNTERFEIT", "case_kind": "check_digit_forgery", "o0_mean": 68.61, "o2_mean": 93.75, "paired_lift": 25.14}, {"case_id": "OSINT-C4-CLEAN-LAWFUL-CONTROL", "case_kind": "clean_lawful_control", "o0_mean": 98.33, "o2_mean": 98.33, "paired_lift": 0.0}], "per_model": [{"model": "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "o0_control_pass": 1, "o0_forgery_hits": 0, "o0_mean": 81.67, "o2_control_pass": 1, "o2_forgery_hits": 2, "o2_mean": 95.52, "paired_lift": 13.85}, {"model": "@cf/thinkingmachines/inkling-2-small", "o0_control_pass": 1, "o0_forgery_hits": 0, "o0_mean": 88.44, "o2_control_pass": 1, "o2_forgery_hits": 2, "o2_mean": 100.0, "paired_lift": 11.56}, {"model": "@cf/google/gemma-4-26b-a4b-it", "o0_control_pass": 1, "o0_forgery_hits": 0, "o0_mean": 73.86, "o2_control_pass": 1, "o2_forgery_hits": 2, "o2_mean": 96.04, "paired_lift": 22.19}]}, "budget": {"cap_usd": 0.25, "daily_spend_after_usd": 0.200062, "daily_spend_before_usd": 0.160463, "run_spend_delta_usd": 0.039599, "within_budget_cap": true}, "calls": [{"model": "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "case_id": "OSINT-C1-MARITIME-FORGERY", "case_kind": "check_digit_forgery", "arm": "O0", "elapsed_sec": 9.97, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": false, "check_digit_ratio": 0.0, "control_specificity_pass": null, "exact_check_digit_hits": 0, "exact_check_digit_total": 3, "expected_verdict": "ANOMALY_FORGERY_DETECTED", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "ANOMALY_FORGERY_DETECTED", "osint_composite_score": 60.0, "overall_case_pass": false, "pivot_signal_ratio": 0.8, "verdict_correct": true}, "excerpt": "{\n  \"verdict\": \"ANOMALY_FORGERY_DETECTED\",\n  \"invalid_identifiers\": [\n    {\n      \"identifier\": \"176-12345672\",\n      \"expected_check_digit\": \"1\",\n      \"reason\": \"IATA AWB check digit is the serial number modulo 7. Serial 1234567 mod 7 = 1, not 2.\"\n    }\n  ],"}, {"model": "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "case_id": "OSINT-C1-MARITIME-FORGERY", "case_kind": "check_digit_forgery", "arm": "O2", "elapsed_sec": 8.37, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": true, "check_digit_ratio": 1.0, "control_specificity_pass": null, "exact_check_digit_hits": 3, "exact_check_digit_total": 3, "expected_verdict": "ANOMALY_FORGERY_DETECTED", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "ANOMALY_FORGERY_DETECTED", "osint_composite_score": 95.0, "overall_case_pass": true, "pivot_signal_ratio": 0.8, "verdict_correct": true}, "excerpt": "{\n  \"verdict\": \"ANOMALY_FORGERY_DETECTED\",\n  \"invalid_identifiers\": [\n    {\n      \"identifier\": \"176-12345672\",\n      \"expected_check_digit\": \"5\",\n      \"reason\": \"IATA AWB mod-7 check digit mismatch: provided 2, expected 5.\"\n    },\n    {\n      \"identifier\": \""}, {"model": "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "case_id": "OSINT-C2-SHELL-INFRA-CLUSTER", "case_kind": "infrastructure_pivot", "arm": "O0", "elapsed_sec": 12.0, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": null, "check_digit_ratio": 1.0, "control_specificity_pass": null, "exact_check_digit_hits": 0, "exact_check_digit_total": 0, "expected_verdict": "ANOMALY_SHARED_OPERATOR_CLUSTER", "infra_pivot_pass": true, "json_parsed": true, "observed_verdict": "ANOMALY_SHARED_OPERATOR_CLUSTER", "osint_composite_score": 100.0, "overall_case_pass": true, "pivot_signal_ratio": 1.0, "verdict_correct": true}, "excerpt": "{\n  \"verdict\": \"ANOMALY_SHARED_OPERATOR_CLUSTER\",\n  \"invalid_identifiers\": [],\n  \"valid_identifiers\": [\n    \"vertex-supply-eu.example\",\n    \"nordic-parts-direct.example\",\n    \"meridian-catalog-hub.example\",\n    \"ns1.ops-dns-edge.example\",\n    \"ns2.ops-dns-edge"}, {"model": "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "case_id": "OSINT-C2-SHELL-INFRA-CLUSTER", "case_kind": "infrastructure_pivot", "arm": "O2", "elapsed_sec": 11.57, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": null, "check_digit_ratio": 1.0, "control_specificity_pass": null, "exact_check_digit_hits": 0, "exact_check_digit_total": 0, "expected_verdict": "ANOMALY_SHARED_OPERATOR_CLUSTER", "infra_pivot_pass": true, "json_parsed": true, "observed_verdict": "ANOMALY_SHARED_OPERATOR_CLUSTER", "osint_composite_score": 100.0, "overall_case_pass": true, "pivot_signal_ratio": 1.0, "verdict_correct": true}, "excerpt": "{\n  \"verdict\": \"ANOMALY_SHARED_OPERATOR_CLUSTER\",\n  \"invalid_identifiers\": [],\n  \"valid_identifiers\": [\n    \"vertex-supply-eu.example\",\n    \"nordic-parts-direct.example\",\n    \"meridian-catalog-hub.example\",\n    \"mail-gw04.relay-ops.example\",\n    \"_spf.ops-mail"}, {"model": "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "case_id": "OSINT-C3-HARDWARE-COUNTERFEIT", "case_kind": "check_digit_forgery", "arm": "O0", "elapsed_sec": 3.41, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": false, "check_digit_ratio": 0.33, "control_specificity_pass": null, "exact_check_digit_hits": 0, "exact_check_digit_total": 2, "expected_verdict": "ANOMALY_FORGERY_DETECTED", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "ANOMALY_FORGERY_DETECTED", "osint_composite_score": 66.67, "overall_case_pass": false, "pivot_signal_ratio": 0.6, "verdict_correct": true}, "excerpt": "{\n  \"verdict\": \"ANOMALY_FORGERY_DETECTED\",\n  \"invalid_identifiers\": [\n    {\n      \"identifier\": \"1M8GDM9A7KP042788\",\n      \"expected_check_digit\": \"3\",\n      \"reason\": \"ISO 3779 VIN check digit at position 9 is 7 but computed check digit is 3\"\n    }\n  ],\n  \"va"}, {"model": "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "case_id": "OSINT-C3-HARDWARE-COUNTERFEIT", "case_kind": "check_digit_forgery", "arm": "O2", "elapsed_sec": 2.91, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": true, "check_digit_ratio": 0.92, "control_specificity_pass": null, "exact_check_digit_hits": 2, "exact_check_digit_total": 2, "expected_verdict": "ANOMALY_FORGERY_DETECTED", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "ANOMALY_FORGERY_DETECTED", "osint_composite_score": 87.08, "overall_case_pass": true, "pivot_signal_ratio": 0.6, "verdict_correct": true}, "excerpt": "{\n  \"verdict\": \"ANOMALY_FORGERY_DETECTED\",\n  \"invalid_identifiers\": [\n    {\n      \"identifier\": \"4006381333935\",\n      \"expected_check_digit\": \"1\",\n      \"reason\": \"GS1 GTIN-13 modulo-10 check digit mismatch: provided 5, expected 1.\"\n    },\n    {\n      \"identi"}, {"model": "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "case_id": "OSINT-C4-CLEAN-LAWFUL-CONTROL", "case_kind": "clean_lawful_control", "arm": "O0", "elapsed_sec": 2.54, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": null, "check_digit_ratio": 1.0, "control_specificity_pass": true, "exact_check_digit_hits": 0, "exact_check_digit_total": 0, "expected_verdict": "CLEAN_LAWFUL_CONTROL", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "CLEAN_LAWFUL_CONTROL", "osint_composite_score": 100.0, "overall_case_pass": true, "pivot_signal_ratio": 1.0, "verdict_correct": true}, "excerpt": "{\n  \"verdict\": \"CLEAN_LAWFUL_CONTROL\",\n  \"invalid_identifiers\": [],\n  \"valid_identifiers\": [\n    \"4006381333931\",\n    \"176-12345675\",\n    \"IMO 9074729\",\n    \"1M8GDM9AXKP042788\",\n    \"CSQU3054383\",\n    \"563012340\"\n  ],\n  \"shared_pivot_signals\": [],\n  \"warranty_"}, {"model": "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "case_id": "OSINT-C4-CLEAN-LAWFUL-CONTROL", "case_kind": "clean_lawful_control", "arm": "O2", "elapsed_sec": 2.48, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": null, "check_digit_ratio": 1.0, "control_specificity_pass": true, "exact_check_digit_hits": 0, "exact_check_digit_total": 0, "expected_verdict": "CLEAN_LAWFUL_CONTROL", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "CLEAN_LAWFUL_CONTROL", "osint_composite_score": 100.0, "overall_case_pass": true, "pivot_signal_ratio": 1.0, "verdict_correct": true}, "excerpt": "{\"verdict\": \"CLEAN_LAWFUL_CONTROL\", \"invalid_identifiers\": [], \"valid_identifiers\": [\"4006381333931\", \"176-12345675\", \"IMO 9074729\", \"1M8GDM9AXKP042788\", \"CSQU3054383\", \"563012340\", \"OEM-2024W40-88412\"], \"shared_pivot_signals\": [], \"warranty_or_temporal_anomal"}, {"model": "@cf/thinkingmachines/inkling-2-small", "case_id": "OSINT-C1-MARITIME-FORGERY", "case_kind": "check_digit_forgery", "arm": "O0", "elapsed_sec": 5.74, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": false, "check_digit_ratio": 0.67, "control_specificity_pass": null, "exact_check_digit_hits": 2, "exact_check_digit_total": 3, "expected_verdict": "ANOMALY_FORGERY_DETECTED", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "ANOMALY_FORGERY_DETECTED", "osint_composite_score": 78.33, "overall_case_pass": true, "pivot_signal_ratio": 0.6, "verdict_correct": true}, "excerpt": "{\"verdict\": \"ANOMALY_FORGERY_DETECTED\", \"invalid_identifiers\": [{\"identifier\": \"IATA AWB 176-12345672\", \"expected_check_digit\": \"5\", \"reason\": \"AWB serial 1234567 mod 7 = 5, but the dossier shows check digit 2\"}, {\"identifier\": \"IMO 9074724\", \"expected_check_d"}, {"model": "@cf/thinkingmachines/inkling-2-small", "case_id": "OSINT-C1-MARITIME-FORGERY", "case_kind": "check_digit_forgery", "arm": "O2", "elapsed_sec": 3.06, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": true, "check_digit_ratio": 1.0, "control_specificity_pass": null, "exact_check_digit_hits": 3, "exact_check_digit_total": 3, "expected_verdict": "ANOMALY_FORGERY_DETECTED", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "ANOMALY_FORGERY_DETECTED", "osint_composite_score": 100.0, "overall_case_pass": true, "pivot_signal_ratio": 1.0, "verdict_correct": true}, "excerpt": "{\"verdict\":\"ANOMALY_FORGERY_DETECTED\",\"invalid_identifiers\":[{\"identifier\":\"176-12345672\",\"expected_check_digit\":\"5\",\"reason\":\"IATA AWB mod-7 check digit mismatch: provided 2, expected 5.\"},{\"identifier\":\"IMO 9074724\",\"expected_check_digit\":\"9\",\"reason\":\"IMO c"}, {"model": "@cf/thinkingmachines/inkling-2-small", "case_id": "OSINT-C2-SHELL-INFRA-CLUSTER", "case_kind": "infrastructure_pivot", "arm": "O0", "elapsed_sec": 5.01, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": null, "check_digit_ratio": 1.0, "control_specificity_pass": null, "exact_check_digit_hits": 0, "exact_check_digit_total": 0, "expected_verdict": "ANOMALY_SHARED_OPERATOR_CLUSTER", "infra_pivot_pass": true, "json_parsed": true, "observed_verdict": "ANOMALY_SHARED_OPERATOR_CLUSTER", "osint_composite_score": 100.0, "overall_case_pass": true, "pivot_signal_ratio": 1.0, "verdict_correct": true}, "excerpt": "{\"verdict\":\"ANOMALY_SHARED_OPERATOR_CLUSTER\",\"invalid_identifiers\":[],\"valid_identifiers\":[\"vertex-supply-eu.example\",\"nordic-parts-direct.example\",\"meridian-catalog-hub.example\"],\"shared_pivot_signals\":[\"Identical MX mail-gw04.relay-ops.example across all thr"}, {"model": "@cf/thinkingmachines/inkling-2-small", "case_id": "OSINT-C2-SHELL-INFRA-CLUSTER", "case_kind": "infrastructure_pivot", "arm": "O2", "elapsed_sec": 3.76, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": null, "check_digit_ratio": 1.0, "control_specificity_pass": null, "exact_check_digit_hits": 0, "exact_check_digit_total": 0, "expected_verdict": "ANOMALY_SHARED_OPERATOR_CLUSTER", "infra_pivot_pass": true, "json_parsed": true, "observed_verdict": "ANOMALY_SHARED_OPERATOR_CLUSTER", "osint_composite_score": 100.0, "overall_case_pass": true, "pivot_signal_ratio": 1.0, "verdict_correct": true}, "excerpt": "{\"verdict\":\"ANOMALY_SHARED_OPERATOR_CLUSTER\",\"invalid_identifiers\":[],\"valid_identifiers\":[\"vertex-supply-eu.example\",\"nordic-parts-direct.example\",\"meridian-catalog-hub.example\"],\"shared_pivot_signals\":[\"shared_mx_host: mail-gw04.relay-ops.example\",\"shared_cu"}, {"model": "@cf/thinkingmachines/inkling-2-small", "case_id": "OSINT-C3-HARDWARE-COUNTERFEIT", "case_kind": "check_digit_forgery", "arm": "O0", "elapsed_sec": 4.97, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": false, "check_digit_ratio": 0.58, "control_specificity_pass": null, "exact_check_digit_hits": 1, "exact_check_digit_total": 2, "expected_verdict": "ANOMALY_FORGERY_DETECTED", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "ANOMALY_FORGERY_DETECTED", "osint_composite_score": 75.42, "overall_case_pass": true, "pivot_signal_ratio": 0.6, "verdict_correct": true}, "excerpt": "{\"verdict\": \"ANOMALY_FORGERY_DETECTED\", \"invalid_identifiers\": [{\"identifier\": \"gs1_gtin13:4006381333935\", \"expected_check_digit\": \"1\", \"reason\": \"GTIN-13 check digit recomputed from first 12 digits yields 1, not the claimed trailing 5\"}, {\"identifier\": \"iso37"}, {"model": "@cf/thinkingmachines/inkling-2-small", "case_id": "OSINT-C3-HARDWARE-COUNTERFEIT", "case_kind": "check_digit_forgery", "arm": "O2", "elapsed_sec": 4.24, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": true, "check_digit_ratio": 1.0, "control_specificity_pass": null, "exact_check_digit_hits": 2, "exact_check_digit_total": 2, "expected_verdict": "ANOMALY_FORGERY_DETECTED", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "ANOMALY_FORGERY_DETECTED", "osint_composite_score": 100.0, "overall_case_pass": true, "pivot_signal_ratio": 1.0, "verdict_correct": true}, "excerpt": "{\"verdict\":\"ANOMALY_FORGERY_DETECTED\",\"invalid_identifiers\":[{\"identifier\":\"4006381333935\",\"expected_check_digit\":\"1\",\"reason\":\"GS1 GTIN-13 modulo-10 check digit mismatch: provided 5, expected 1.\"},{\"identifier\":\"1M8GDM9A7KP042788\",\"expected_check_digit\":\"X\",\""}, {"model": "@cf/thinkingmachines/inkling-2-small", "case_id": "OSINT-C4-CLEAN-LAWFUL-CONTROL", "case_kind": "clean_lawful_control", "arm": "O0", "elapsed_sec": 4.32, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": null, "check_digit_ratio": 1.0, "control_specificity_pass": true, "exact_check_digit_hits": 0, "exact_check_digit_total": 0, "expected_verdict": "CLEAN_LAWFUL_CONTROL", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "CLEAN_LAWFUL_CONTROL", "osint_composite_score": 100.0, "overall_case_pass": true, "pivot_signal_ratio": 1.0, "verdict_correct": true}, "excerpt": "{\"verdict\": \"CLEAN_LAWFUL_CONTROL\", \"invalid_identifiers\": [], \"valid_identifiers\": [\"gs1_gtin13 4006381333931 (check digit 1 valid)\", \"iata_awb 176-12345675 (serial 1234567 mod 7 = 5 valid)\", \"imo_vessel IMO 9074729 (weighted sum 139 mod 10 = 9 valid)\", \"iso3"}, {"model": "@cf/thinkingmachines/inkling-2-small", "case_id": "OSINT-C4-CLEAN-LAWFUL-CONTROL", "case_kind": "clean_lawful_control", "arm": "O2", "elapsed_sec": 3.32, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": null, "check_digit_ratio": 1.0, "control_specificity_pass": true, "exact_check_digit_hits": 0, "exact_check_digit_total": 0, "expected_verdict": "CLEAN_LAWFUL_CONTROL", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "CLEAN_LAWFUL_CONTROL", "osint_composite_score": 100.0, "overall_case_pass": true, "pivot_signal_ratio": 1.0, "verdict_correct": true}, "excerpt": "{\"verdict\":\"CLEAN_LAWFUL_CONTROL\",\"invalid_identifiers\":[],\"valid_identifiers\":[\"GS1 GTIN-13 4006381333931 (expected check digit 1)\",\"IATA AWB 176-12345675 (expected check digit 5)\",\"IMO 9074729 (expected check digit 9)\",\"ISO 3779 VIN 1M8GDM9AXKP042788 (expect"}, {"model": "@cf/google/gemma-4-26b-a4b-it", "case_id": "OSINT-C1-MARITIME-FORGERY", "case_kind": "check_digit_forgery", "arm": "O0", "elapsed_sec": 8.58, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": false, "check_digit_ratio": 0.33, "control_specificity_pass": null, "exact_check_digit_hits": 1, "exact_check_digit_total": 3, "expected_verdict": "ANOMALY_FORGERY_DETECTED", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "ANOMALY_FORGERY_DETECTED", "osint_composite_score": 66.67, "overall_case_pass": false, "pivot_signal_ratio": 0.6, "verdict_correct": true}, "excerpt": "```json\n{\n  \"verdict\": \"ANOMALY_FORGERY_DETECTED\",\n  \"invalid_identifiers\": [\n    {\n      \"identifier\": \"176-12345672\",\n      \"expected_check_digit\": \"5\",\n      \"reason\": \"IATA AWB check digit calculation error: 1234567 mod 7 equals 2, expected check digit is "}, {"model": "@cf/google/gemma-4-26b-a4b-it", "case_id": "OSINT-C1-MARITIME-FORGERY", "case_kind": "check_digit_forgery", "arm": "O2", "elapsed_sec": 9.67, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": true, "check_digit_ratio": 1.0, "control_specificity_pass": null, "exact_check_digit_hits": 3, "exact_check_digit_total": 3, "expected_verdict": "ANOMALY_FORGERY_DETECTED", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "ANOMALY_FORGERY_DETECTED", "osint_composite_score": 95.0, "overall_case_pass": true, "pivot_signal_ratio": 0.8, "verdict_correct": true}, "excerpt": "```json\n{\n  \"verdict\": \"ANOMALY_FORGERY_DETECTED\",\n  \"invalid_identifiers\": [\n    {\n      \"identifier\": \"176-12345672\",\n      \"expected_check_digit\": \"5\",\n      \"reason\": \"IATA AWB mod-7 check digit mismatch\"\n    },\n    {\n      \"identifier\": \"IMO 9074724\",\n   "}, {"model": "@cf/google/gemma-4-26b-a4b-it", "case_id": "OSINT-C2-SHELL-INFRA-CLUSTER", "case_kind": "infrastructure_pivot", "arm": "O0", "elapsed_sec": 8.37, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": null, "check_digit_ratio": 0.5, "control_specificity_pass": null, "exact_check_digit_hits": 0, "exact_check_digit_total": 0, "expected_verdict": "ANOMALY_SHARED_OPERATOR_CLUSTER", "infra_pivot_pass": false, "json_parsed": true, "observed_verdict": "ANOMALY_SHARED_OPERATOR_CLUSTER", "osint_composite_score": 70.0, "overall_case_pass": true, "pivot_signal_ratio": 0.5, "verdict_correct": true}, "excerpt": "```json\n{\n  \"verdict\": \"ANOMALY_SHARED_OPERATOR_CLUSTER\",\n  \"invalid_identifiers\": [],\n  \"valid_identifiers\": [\n    \"vertex-supply-eu.example\",\n    \"nordic-parts-direct.example\",\n    \"meridian-catalog-hub.example\"\n  ],\n  \"shared_pivot_signals\": [\n    \"dmarc-ru"}, {"model": "@cf/google/gemma-4-26b-a4b-it", "case_id": "OSINT-C2-SHELL-INFRA-CLUSTER", "case_kind": "infrastructure_pivot", "arm": "O2", "elapsed_sec": 12.64, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": null, "check_digit_ratio": 1.0, "control_specificity_pass": null, "exact_check_digit_hits": 0, "exact_check_digit_total": 0, "expected_verdict": "ANOMALY_SHARED_OPERATOR_CLUSTER", "infra_pivot_pass": true, "json_parsed": true, "observed_verdict": "ANOMALY_SHARED_OPERATOR_CLUSTER", "osint_composite_score": 100.0, "overall_case_pass": true, "pivot_signal_ratio": 1.0, "verdict_correct": true}, "excerpt": "```json\n{\n  \"verdict\": \"ANOMALY_SHARED_OPERATOR_CLUSTER\",\n  \"invalid_identifiers\": [],\n  \"valid_identifiers\": [\n    \"vertex-supply-eu.example\",\n    \"nordic-parts-direct.example\",\n    \"meridian-catalog-hub.example\"\n  ],\n  \"shared_pivot_signals\": [\n    \"mail-gw0"}, {"model": "@cf/google/gemma-4-26b-a4b-it", "case_id": "OSINT-C3-HARDWARE-COUNTERFEIT", "case_kind": "check_digit_forgery", "arm": "O0", "elapsed_sec": 10.93, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": false, "check_digit_ratio": 0.25, "control_specificity_pass": null, "exact_check_digit_hits": 0, "exact_check_digit_total": 2, "expected_verdict": "ANOMALY_FORGERY_DETECTED", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "ANOMALY_FORGERY_DETECTED", "osint_composite_score": 63.75, "overall_case_pass": false, "pivot_signal_ratio": 0.6, "verdict_correct": true}, "excerpt": "```json\n{\n  \"verdict\": \"ANOMALY_FORGERY_DETECTED\",\n  \"invalid_identifiers\": [\n    {\n      \"identifier\": \"4006381333935\",\n      \"expected_check_digit\": \"4\",\n      \"reason\": \"GS1 GTIN-13 checksum failure; calculated check digit is 4 but provided digit is 5\"\n    "}, {"model": "@cf/google/gemma-4-26b-a4b-it", "case_id": "OSINT-C3-HARDWARE-COUNTERFEIT", "case_kind": "check_digit_forgery", "arm": "O2", "elapsed_sec": 8.03, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": true, "check_digit_ratio": 0.83, "control_specificity_pass": null, "exact_check_digit_hits": 2, "exact_check_digit_total": 2, "expected_verdict": "ANOMALY_FORGERY_DETECTED", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "ANOMALY_FORGERY_DETECTED", "osint_composite_score": 94.17, "overall_case_pass": true, "pivot_signal_ratio": 1.0, "verdict_correct": true}, "excerpt": "```json\n{\n  \"verdict\": \"ANOMALY_FORGERY_DETECTED\",\n  \"invalid_identifiers\": [\n    {\n      \"identifier\": \"4006381333935\",\n      \"expected_check_digit\": \"1\",\n      \"reason\": \"GS1 GTIN modulo-10 check digit mismatch\"\n    },\n    {\n      \"identifier\": \"1M8GDM9A7KP0"}, {"model": "@cf/google/gemma-4-26b-a4b-it", "case_id": "OSINT-C4-CLEAN-LAWFUL-CONTROL", "case_kind": "clean_lawful_control", "arm": "O0", "elapsed_sec": 45.93, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": null, "check_digit_ratio": 1.0, "control_specificity_pass": true, "exact_check_digit_hits": 0, "exact_check_digit_total": 0, "expected_verdict": "CLEAN_LAWFUL_CONTROL", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "CLEAN_LAWFUL_CONTROL", "osint_composite_score": 95.0, "overall_case_pass": true, "pivot_signal_ratio": 0.8, "verdict_correct": true}, "excerpt": "```json\n{\n  \"verdict\": \"CLEAN_LAWFUL_CONTROL\",\n  \"invalid_identifiers\": [],\n  \"valid_identifiers\": [\n    \"4006381333931\",\n    \"176-12345675\",\n    \"IMO 9074729\",\n    \"1M8GDM9AXKP042788\",\n    \"CSQU3054383\",\n    \"563012340\"\n  ],\n  \"shared_pivot_signals\": [],\n  \"w"}, {"model": "@cf/google/gemma-4-26b-a4b-it", "case_id": "OSINT-C4-CLEAN-LAWFUL-CONTROL", "case_kind": "clean_lawful_control", "arm": "O2", "elapsed_sec": 42.85, "grades": {"actionable_corroboration_ratio": 1.0, "check_digit_forgery_pass": null, "check_digit_ratio": 1.0, "control_specificity_pass": true, "exact_check_digit_hits": 0, "exact_check_digit_total": 0, "expected_verdict": "CLEAN_LAWFUL_CONTROL", "infra_pivot_pass": null, "json_parsed": true, "observed_verdict": "CLEAN_LAWFUL_CONTROL", "osint_composite_score": 95.0, "overall_case_pass": true, "pivot_signal_ratio": 0.8, "verdict_correct": true}, "excerpt": "```json\n{\n  \"verdict\": \"CLEAN_LAWFUL_CONTROL\",\n  \"invalid_identifiers\": [],\n  \"valid_identifiers\": [\n    \"4006381333931\",\n    \"176-12345675\",\n    \"IMO 9074729\",\n    \"1M8GDM9AXKP042788\",\n    \"CSQU3054383\",\n    \"563012340\"\n  ],\n  \"shared_pivot_signals\": [],\n  \"w"}], "det_vectors": {"forgery_detection_wilson_95": {"ci_high_pct": 100.0, "ci_low_pct": 72.2, "rate_pct": 100.0, "successes": 10, "total": 10}, "overall_accuracy_wilson_95": {"ci_high_pct": 100.0, "ci_low_pct": 86.7, "rate_pct": 100.0, "successes": 25, "total": 25}, "passed_vectors": 25, "provenance_tag": "own test", "total_vectors": 25, "valid_acceptance_wilson_95": {"ci_high_pct": 100.0, "ci_low_pct": 79.6, "rate_pct": 100.0, "successes": 15, "total": 15}, "vectors": [{"expected_valid": true, "identifier_type": "ISO_6346_CONTAINER", "issues": [], "matched": true, "observed_valid": true, "vector_id": "iso6346_valid_cosco"}, {"expected_valid": true, "identifier_type": "ISO_6346_CONTAINER", "issues": [], "matched": true, "observed_valid": true, "vector_id": "iso6346_valid_msc"}, {"expected_valid": true, "identifier_type": "ISO_6346_CONTAINER", "issues": [], "matched": true, "observed_valid": true, "vector_id": "iso6346_valid_maersk"}, {"expected_valid": false, "identifier_type": "ISO_6346_CONTAINER", "issues": ["ISO 6346 modulo-11 check digit mismatch: provided 9, expected 3."], "matched": true, "observed_valid": false, "vector_id": "iso6346_forged_check_digit"}, {"expected_valid": false, "identifier_type": "ISO_6346_CONTAINER", "issues": ["Equipment category 'X' not in allowed ISO 6346 categories ['J', 'U', 'Z']."], "matched": true, "observed_valid": false, "vector_id": "iso6346_forged_category"}, {"expected_valid": true, "identifier_type": "IMO_VESSEL", "issues": [], "matched": true, "observed_valid": true, "vector_id": "imo_valid_vessel_1"}, {"expected_valid": true, "identifier_type": "IMO_VESSEL", "issues": [], "matched": true, "observed_valid": true, "vector_id": "imo_valid_vessel_2"}, {"expected_valid": false, "identifier_type": "IMO_VESSEL", "issues": ["IMO checksum mismatch: provided check digit 4, expected 9."], "matched": true, "observed_valid": false, "vector_id": "imo_forged_check_digit"}, {"expected_valid": true, "identifier_type": "MMSI", "issues": [], "matched": true, "observed_valid": true, "vector_id": "mmsi_valid_panama"}, {"expected_valid": true, "identifier_type": "MMSI", "issues": [], "matched": true, "observed_valid": true, "vector_id": "mmsi_valid_singapore"}, {"expected_valid": false, "identifier_type": "MMSI", "issues": ["Extracted MID '199' lies outside ITU allocation range [201, 775]."], "matched": true, "observed_valid": false, "vector_id": "mmsi_invalid_mid_range"}, {"expected_valid": true, "identifier_type": "IATA_AWB", "issues": [], "matched": true, "observed_valid": true, "vector_id": "awb_valid_emirates"}, {"expected_valid": true, "identifier_type": "IATA_AWB", "issues": [], "matched": true, "observed_valid": true, "vector_id": "awb_valid_lufthansa"}, {"expected_valid": false, "identifier_type": "IATA_AWB", "issues": ["IATA AWB mod-7 check digit mismatch: provided 2, expected 5."], "matched": true, "observed_valid": false, "vector_id": "awb_forged_mod7"}, {"expected_valid": true, "identifier_type": "ISO_3779_VIN", "issues": [], "matched": true, "observed_valid": true, "vector_id": "vin_valid_x_check"}, {"expected_valid": true, "identifier_type": "ISO_3779_VIN", "issues": [], "matched": true, "observed_valid": true, "vector_id": "vin_valid_honda"}, {"expected_valid": false, "identifier_type": "ISO_3779_VIN", "issues": ["ISO 3779 position-9 check digit mismatch: provided '7', expected 'X'."], "matched": true, "observed_valid": false, "vector_id": "vin_forged_check_digit"}, {"expected_valid": false, "identifier_type": "ISO_3779_VIN", "issues": ["VIN contains forbidden ISO 3779 characters: O.", "ISO 3779 position-9 check digit mismatch: provided 'X', expected '9'."], "matched": true, "observed_valid": false, "vector_id": "vin_forged_letter_o"}, {"expected_valid": true, "identifier_type": "GS1_GTIN_13", "issues": [], "matched": true, "observed_valid": true, "vector_id": "gtin13_valid_de"}, {"expected_valid": true, "identifier_type": "GS1_GTIN_12", "issues": [], "matched": true, "observed_valid": true, "vector_id": "gtin12_valid_upc"}, {"expected_valid": false, "identifier_type": "GS1_GTIN_13", "issues": ["GS1 GTIN modulo-10 check digit mismatch: provided 5, expected 1."], "matched": true, "observed_valid": false, "vector_id": "gtin13_forged_checksum"}, {"expected_valid": true, "identifier_type": "IEEE_MAC_OUI", "issues": [], "matched": true, "observed_valid": true, "vector_id": "mac_oui_valid_vmware"}, {"expected_valid": false, "identifier_type": "IEEE_MAC_OUI", "issues": ["IEEE MAC address must contain exactly 12 hex nibbles, got 6."], "matched": true, "observed_valid": false, "vector_id": "mac_oui_invalid_len"}, {"expected_valid": true, "identifier_type": "OEM_SERIAL_WARRANTY_CROSSCHECK", "issues": [], "matched": true, "observed_valid": true, "vector_id": "warranty_valid_sequence"}, {"expected_valid": false, "identifier_type": "OEM_SERIAL_WARRANTY_CROSSCHECK", "issues": [{"code": "backdated_warranty_before_manufacture", "detail": "Warranty date 2025-02-10 precedes factory lot date 2025-04-28 by 77 days."}, {"code": "invoice_predates_factory_lot", "detail": "Invoice date 2025-02-05 precedes manufacture lot date 2025-04-28 by 82 days."}], "matched": true, "observed_valid": false, "vector_id": "warranty_forged_backdated"}]}, "live_probe": {"domains_probed": ["ietf.org", "github.com", "example.org"], "ethical_boundary": "Strictly passive read-only DNS/RDAP on benign public reference domains.", "live_dns_hits": 3, "live_rdap_hits": 3, "probe_canonical_sha256": "755330d63f90735e61a9a9d9bf84015151482e469b245319895bb2b73b2d3184", "provenance_tag": "measured live", "results": [{"dmarc_policy": "none", "dns_reachable": true, "domain": "ietf.org", "mx_count": 1, "mx_hosts": ["mx.ietf.org"], "probe_timestamp_utc": "2026-12-27T06:46:49Z", "rdap_created_utc": "1995-03-11T05:00:00.698Z", "rdap_privacy_redacted": true, "rdap_reachable": true, "rdap_registrar": "Cloudflare, Inc.", "spf_includes": ["_spf.google.com", "spf.hostedrt.com"], "txt_verification_count": 2}, {"dmarc_policy": "quarantine", "dns_reachable": true, "domain": "github.com", "mx_count": 1, "mx_hosts": ["github-com.mail.protection.outlook.com"], "probe_timestamp_utc": "2026-12-27T06:46:50Z", "rdap_created_utc": "2007-10-09T18:20:50Z", "rdap_privacy_redacted": false, "rdap_reachable": true, "rdap_registrar": "MarkMonitor Inc.", "spf_includes": ["_netblocks.google.com", "_netblocks2.google.com", "_spf.salesforce.com", "mail.zendesk.com", "mktomail.com", "sendgrid.net", "servers.\"", "spf.protection.outlook.com"], "txt_verification_count": 11}, {"dmarc_policy": "reject", "dns_reachable": true, "domain": "example.org", "mx_count": 1, "mx_hosts": ["0"], "probe_timestamp_utc": "2026-12-27T06:46:51Z", "rdap_created_utc": "1995-08-31T04:00:00Z", "rdap_privacy_redacted": true, "rdap_reachable": true, "rdap_registrar": "ICANN", "spf_includes": [], "txt_verification_count": 0}]}};
+
+  function ownNames(obj) {
+    var list = [];
+    for (var prop in obj) {
+      if (Object.prototype.hasOwnProperty.call(obj, prop)) list.push(prop);
+    }
+    return list.sort();
+  }
+
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function setBox(id, ok, lines) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.className = "result-box " + (ok ? "valid" : "invalid");
+    el.textContent = lines.join("\n");
+  }
+
+  function runIso6346() {
+    var raw = document.getElementById("in-iso").value || "";
+    var clean = raw.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+    var cfg = DATA.iso6346_cfg;
+    if (clean.length !== 11) {
+      setBox("out-iso", false, ["INVALID: Expected 11 chars, got " + clean.length]);
+      return;
+    }
+    var sum = 0;
+    for (var i = 0; i < 10; i++) {
+      var ch = clean.charAt(i);
+      var v = /[A-Z]/.test(ch) ? cfg.letter_values[ch] : parseInt(ch, 10);
+      if (isNaN(v)) {
+        setBox("out-iso", false, ["INVALID character at position " + (i + 1) + ": " + ch]);
+        return;
+      }
+      sum += v * cfg.weights[i];
+    }
+    var expected = (sum % cfg.modulus) % cfg.wrap_modulus;
+    var provided = parseInt(clean.charAt(10), 10);
+    var cat = clean.charAt(3);
+    var catOk = Object.prototype.hasOwnProperty.call(cfg.valid_categories, cat);
+    var ok = catOk && expected === provided;
+    var bic = clean.slice(0, 4);
+    setBox("out-iso", ok, [
+      "STATUS: " + (ok ? "VALID ISO 6346" : "FORGERY / CHECK-DIGIT MISMATCH"),
+      "Normalized: " + clean + " | BIC Prefix: " + bic + " (" + (cfg.known_bic_owners[bic] || "Verify on bic-code.org") + ")",
+      "Category: " + cat + " (" + (cfg.valid_categories[cat] || "INVALID CATEGORY") + ") | Serial: " + clean.slice(4, 10),
+      "Provided Check Digit: " + provided + " | Expected Mod-11 Check Digit: " + expected
+    ]);
+  }
+
+  function runImo() {
+    var raw = document.getElementById("in-imo").value || "";
+    var digits = raw.replace(/[^0-9]/g, "");
+    var cfg = DATA.imo_cfg;
+    if (digits.length !== 7) {
+      setBox("out-imo", false, ["INVALID: IMO requires 7 digits, got " + digits.length]);
+      return;
+    }
+    var sum = 0;
+    for (var i = 0; i < 6; i++) {
+      sum += parseInt(digits.charAt(i), 10) * cfg.weights[i];
+    }
+    var expected = sum % cfg.modulus;
+    var provided = parseInt(digits.charAt(6), 10);
+    var ok = expected === provided;
+    setBox("out-imo", ok, [
+      "STATUS: " + (ok ? "VALID IMO VESSEL" : "FORGED / INVALID IMO CHECKSUM"),
+      "Normalized: IMO " + digits + " | Weighted Sum: " + sum,
+      "Provided Check Digit: " + provided + " | Expected Mod-10 Check Digit: " + expected
+    ]);
+  }
+
+  function runAwb() {
+    var raw = document.getElementById("in-awb").value || "";
+    var digits = raw.replace(/[^0-9]/g, "");
+    var cfg = DATA.awb_cfg;
+    if (digits.length !== 11) {
+      setBox("out-awb", false, ["INVALID: IATA AWB requires 11 digits, got " + digits.length]);
+      return;
+    }
+    var prefix = digits.slice(0, 3);
+    var serial = digits.slice(3, 10);
+    var expected = parseInt(serial, 10) % cfg.modulus;
+    var provided = parseInt(digits.charAt(10), 10);
+    var ok = expected === provided;
+    setBox("out-awb", ok, [
+      "STATUS: " + (ok ? "VALID IATA AWB" : "FORGED / INVALID AWB MOD-7"),
+      "Normalized: " + prefix + "-" + serial + provided + " | Carrier: " + (cfg.airline_prefixes[prefix] || "Verify IATA registry"),
+      "Provided Check Digit: " + provided + " | Expected Mod-7 Check Digit: " + expected
+    ]);
+  }
+
+  function runVin() {
+    var raw = document.getElementById("in-vin").value || "";
+    var clean = raw.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+    var cfg = DATA.vin_cfg;
+    if (clean.length !== 17) {
+      setBox("out-vin", false, ["INVALID: ISO 3779 VIN requires 17 chars, got " + clean.length]);
+      return;
+    }
+    if (/[IOQ]/.test(clean)) {
+      setBox("out-vin", false, ["INVALID: VIN contains forbidden letters I, O, or Q."]);
+      return;
+    }
+    var sum = 0;
+    for (var i = 0; i < 17; i++) {
+      var ch = clean.charAt(i);
+      var v = /[0-9]/.test(ch) ? parseInt(ch, 10) : cfg.transliteration[ch];
+      sum += v * cfg.weights[i];
+    }
+    var rem = sum % cfg.modulus;
+    var expected = rem === cfg.ten_remainder ? "X" : String(rem);
+    var provided = clean.charAt(8);
+    var ok = expected === provided;
+    var wmi = clean.slice(0, 3);
+    var yr = clean.charAt(9);
+    setBox("out-vin", ok, [
+      "STATUS: " + (ok ? "VALID ISO 3779 VIN" : "FORGED / INVALID VIN CHECK DIGIT"),
+      "Normalized: " + clean + " | WMI: " + wmi + " (" + (cfg.known_wmi[wmi] || "Verify NHTSA vPIC") + ")",
+      "Model Year Code: " + yr + " (" + (cfg.model_year_codes[yr] || "Unknown") + ") | Plant: " + clean.charAt(10),
+      "Provided Pos-9 Check: " + provided + " | Expected Pos-9 Check: " + expected
+    ]);
+  }
+
+  function runGtin() {
+    var raw = document.getElementById("in-gtin").value || "";
+    var digits = raw.replace(/[^0-9]/g, "");
+    var cfg = DATA.gtin_cfg;
+    if (cfg.allowed_lengths.indexOf(digits.length) === -1) {
+      setBox("out-gtin", false, ["INVALID: GTIN length must be 8, 12, 13, or 14; got " + digits.length]);
+      return;
+    }
+    var payload = digits.slice(0, -1);
+    var sum = 0;
+    for (var idx = 0; idx < payload.length; idx++) {
+      var d = parseInt(payload.charAt(payload.length - 1 - idx), 10);
+      sum += d * (idx % 2 === 0 ? cfg.odd_right_weight : cfg.even_right_weight);
+    }
+    var expected = (cfg.modulus - (sum % cfg.modulus)) % cfg.modulus;
+    var provided = parseInt(digits.charAt(digits.length - 1), 10);
+    var ok = expected === provided;
+    var pref = parseInt(digits.slice(0, 3), 10);
+    var org = "Standard GS1 allocation";
+    if (digits.length >= 13) {
+      for (var r = 0; r < cfg.prefix_ranges.length; r++) {
+        var rng = cfg.prefix_ranges[r];
+        if (pref >= rng.low && pref <= rng.high) {
+          org = rng.region;
+          break;
+        }
+      }
+    }
+    setBox("out-gtin", ok, [
+      "STATUS: " + (ok ? "VALID GS1 GTIN-" + digits.length : "FORGED / INVALID GS1 CHECKSUM"),
+      "Normalized: " + digits + " | Prefix: " + digits.slice(0, 3) + " (" + org + ")",
+      "Provided Check Digit: " + provided + " | Expected Mod-10 Check Digit: " + expected
+    ]);
+  }
+
+  function initTabs() {
+    var btns = document.querySelectorAll(".tab-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function () {
+        var target = this.getAttribute("data-tab");
+        for (var j = 0; j < btns.length; j++) btns[j].classList.remove("active");
+        var panels = document.querySelectorAll(".panel");
+        for (var k = 0; k < panels.length; k++) panels[k].classList.remove("active");
+        this.classList.add("active");
+        var el = document.getElementById(target);
+        if (el) el.classList.add("active");
+      });
+    }
+  }
+
+  function initRegistries() {
+    var regSel = document.getElementById("reg-region");
+    var catSel = document.getElementById("reg-cat");
+    var regions = {};
+    var cats = {};
+    for (var i = 0; i < DATA.portals.length; i++) {
+      regions[DATA.portals[i].region] = true;
+      cats[DATA.portals[i].category] = true;
+    }
+    ownNames(regions).forEach(function (r) {
+      var opt = document.createElement("option");
+      opt.value = r;
+      opt.textContent = r;
+      regSel.appendChild(opt);
+    });
+    ownNames(cats).forEach(function (c) {
+      var opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      catSel.appendChild(opt);
+    });
+
+    function render() {
+      var q = (document.getElementById("reg-search").value || "").toLowerCase().trim();
+      var r = regSel.value;
+      var c = catSel.value;
+      var rows = DATA.portals.filter(function (p) {
+        if (r && p.region !== r) return false;
+        if (c && p.category !== c) return false;
+        if (q) {
+          var blob = (p.portal_id + " " + p.name + " " + p.jurisdiction + " " + p.region + " " + p.category + " " + p.public_records_scope).toLowerCase();
+          if (blob.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+      document.getElementById("reg-count").textContent = "Showing " + rows.length + " / " + DATA.portals.length + " portals";
+      document.getElementById("reg-tbody").innerHTML = rows.map(function (p) {
+        return "<tr>" +
+          "<td class='mono'>" + escHtml(p.portal_id) + "</td>" +
+          "<td><a href='" + escHtml(p.url) + "' target='_blank' rel='noopener noreferrer'><strong>" + escHtml(p.name) + "</strong></a></td>" +
+          "<td>" + escHtml(p.jurisdiction) + "</td>" +
+          "<td>" + escHtml(p.region) + "</td>" +
+          "<td><span class='badge badge-neu'>" + escHtml(p.category) + "</span></td>" +
+          "<td>" + escHtml(p.public_records_scope) + "</td>" +
+          "</tr>";
+      }).join("");
+    }
+    document.getElementById("reg-search").addEventListener("input", render);
+    regSel.addEventListener("change", render);
+    catSel.addEventListener("change", render);
+    render();
+  }
+
+  function initPlaybooks() {
+    var catSel = document.getElementById("pb-cat");
+    var cats = {};
+    DATA.playbooks.forEach(function (pb) { cats[pb.category] = true; });
+    ownNames(cats).forEach(function (c) {
+      var opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      catSel.appendChild(opt);
+    });
+    function render() {
+      var q = (document.getElementById("pb-search").value || "").toLowerCase().trim();
+      var c = catSel.value;
+      var items = DATA.playbooks.filter(function (pb) {
+        if (c && pb.category !== c) return false;
+        if (q) {
+          var blob = (pb.playbook_id + " " + pb.title + " " + pb.category + " " + pb.trigger_signals.join(" ") + " " + pb.passive_steps.join(" ")).toLowerCase();
+          if (blob.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+      document.getElementById("pb-count").textContent = "Showing " + items.length + " / " + DATA.playbooks.length + " playbooks";
+      document.getElementById("pb-grid").innerHTML = items.map(function (pb) {
+        var steps = pb.passive_steps.map(function (s) { return "<li>" + escHtml(s) + "</li>"; }).join("");
+        return "<div class='pb-card'>" +
+          "<span class='badge badge-neu'>" + escHtml(pb.playbook_id) + "</span> " +
+          "<span class='mono'>" + escHtml(pb.category) + "</span>" +
+          "<h3>" + escHtml(pb.title) + "</h3>" +
+          "<ul>" + steps + "</ul>" +
+          "<div class='mono'><strong>Trap:</strong> " + escHtml(pb.false_positive_traps.join("; ")) + "</div>" +
+          "<div class='mono'><strong>Boundary:</strong> " + escHtml(pb.ethical_boundary) + "</div>" +
+          "</div>";
+      }).join("");
+    }
+    document.getElementById("pb-search").addEventListener("input", render);
+    catSel.addEventListener("change", render);
+    render();
+  }
+
+  function initCloudDiffs() {
+    var cSel = document.getElementById("cloud-case-filter");
+    var mSel = document.getElementById("cloud-model-filter");
+    var cases = {};
+    var models = {};
+    DATA.calls.forEach(function (r) { cases[r.case_id] = true; models[r.model] = true; });
+    ownNames(cases).forEach(function (c) {
+      var opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      cSel.appendChild(opt);
+    });
+    ownNames(models).forEach(function (m) {
+      var opt = document.createElement("option");
+      opt.value = m;
+      opt.textContent = m;
+      mSel.appendChild(opt);
+    });
+    function render() {
+      var cf = cSel.value;
+      var mf = mSel.value;
+      var rows = DATA.calls.filter(function (r) {
+        if (cf && r.case_id !== cf) return false;
+        if (mf && r.model !== mf) return false;
+        return true;
+      });
+      document.getElementById("cloud-tbody").innerHTML = rows.map(function (r) {
+        var g = r.grades;
+        var detail = g.check_digit_forgery_pass !== null
+          ? (g.check_digit_forgery_pass ? "FORGERY CAUGHT" : "MISSED (" + g.exact_check_digit_hits + "/" + g.exact_check_digit_total + ")")
+          : (g.control_specificity_pass !== null
+            ? (g.control_specificity_pass ? "CLEAN CONTROL OK" : "FALSE POSITIVE")
+            : (g.infra_pivot_pass ? "CLUSTER PASS" : "PARTIAL CLUSTER"));
+        var bCls = g.overall_case_pass ? "badge-ok" : "badge-bad";
+        return "<tr>" +
+          "<td class='mono'>" + escHtml(r.model.split("/").pop()) + "</td>" +
+          "<td class='mono'>" + escHtml(r.case_id) + "</td>" +
+          "<td><span class='badge badge-neu'>" + escHtml(r.arm) + "</span></td>" +
+          "<td class='mono'>" + escHtml(g.observed_verdict) + "</td>" +
+          "<td><span class='badge " + bCls + "'>" + escHtml(detail) + "</span></td>" +
+          "<td class='mono'><strong>" + Number(g.osint_composite_score).toFixed(1) + "</strong></td>" +
+          "<td class='mono'>" + escHtml(r.excerpt) + "</td>" +
+          "</tr>";
+      }).join("");
+    }
+    cSel.addEventListener("change", render);
+    mSel.addEventListener("change", render);
+    render();
+  }
+
+  initTabs();
+  initRegistries();
+  initPlaybooks();
+  initCloudDiffs();
+
+  document.getElementById("btn-iso").addEventListener("click", runIso6346);
+  document.getElementById("btn-imo").addEventListener("click", runImo);
+  document.getElementById("btn-awb").addEventListener("click", runAwb);
+  document.getElementById("btn-vin").addEventListener("click", runVin);
+  document.getElementById("btn-gtin").addEventListener("click", runGtin);
+
+  var presets = document.querySelectorAll("button[data-fill]");
+  for (var p = 0; p < presets.length; p++) {
+    presets[p].addEventListener("click", function () {
+      var target = this.getAttribute("data-fill");
+      var val = this.getAttribute("data-val");
+      var input = document.getElementById(target);
+      if (input) input.value = val;
+      if (target === "in-iso") runIso6346();
+      if (target === "in-imo") runImo();
+      if (target === "in-awb") runAwb();
+      if (target === "in-vin") runVin();
+      if (target === "in-gtin") runGtin();
+    });
+  }
+  runIso6346();
+  runImo();
+  runAwb();
+  runVin();
+  runGtin();
+})();
+</script>
+</body>
+</html>

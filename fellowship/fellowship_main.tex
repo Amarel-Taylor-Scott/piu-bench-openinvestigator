@@ -1,0 +1,266 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=navyink,citecolor=navyink,urlcolor=navyink]{hyperref}
+
+\definecolor{navyink}{HTML}{1E3A5F}
+\definecolor{slateink}{HTML}{475569}
+
+\title{\textbf{PIU-Bench and OpenInvestigator: Measuring and Mitigating Premature Investigative Under-Exploration Through Process-Verifiable Training, Polarity-Aware Hybrid Retrieval, and Persistent Agent Harnesses}}
+
+\author{%
+  OpenInvestigator Research Program \\
+  \small Research Fellowship and Benchmark Track Submission (Pre-Registration Draft, Marked Research Derivative) \\
+  \small Provenance Gate: \texttt{sme\_verified: false}, \texttt{admitted\_sealed\_benchmark\_increment: 0}
+}
+
+\date{December 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Autonomous language agents increasingly operate over high-stakes institutional records, compliance ledgers, and multi-party testimony where superficial reading causes severe real-world harm. We formalize and empirically characterize \emph{Premature Investigative Under-Exploration (PIU)}: the systemic tendency of frontier models and outcome-only reinforcement learning policies to accept surface summaries, halt inquiry without follow-up questioning, tip off subjects before records are preserved, over-accuse on incomplete dossiers, and conflate opposite-polarity evidence during dense vector retrieval. Across an integrated multi-volume empirical program spanning open-source investigation records, 451,270 public-domain legal transcripts, live cloud accelerators, and live dense embeddings, we establish six primary results. First, empirical analysis of verbatim U.S.\ government dialogue transcripts establishes a \textbf{109.5x} follow-up persistence gap between human investigators (2.19 consecutive follow-up questions per topic chain, bootstrap 95\% CI [1.85, 2.53]) and bare language models (0.02 recorded baseline). Second, unconstrained live evaluation of 13 frontier models exposes a \textbf{-40.08 pp} thinking-mode truncation trap in Qwen 4 35B-A3B under a 3,072-unit output ceiling, while context-aware clause attribution lifts automated scorer F1 from 38.1\% to \textbf{100.0\%} (0.0\% false-positive rate). Third, structured investigative protocols drive adversarial Strategic Use of Evidence (SUE) premature reveal from \textbf{66.7\% to 0.0\%} (+22.40 pp composite lift) and messy inconclusive over-accusation from \textbf{83.3\% to 0.0\%} across 33.9K to 68.9K token haystacks. Fourth, real weight-level process-reward post-training delivers \textbf{+14.00 pts} held-out gain ($p = 0.0002$) with \textbf{+15.20 pts} zero-shot cross-domain transfer under LoRA+DPO, while a controlled 3-arm online GPU GRPO study verifies December 2026 RLVR theory: outcome-only rewards suffer an \textbf{82.8\%} zero-variance dead zone (reduced by \textbf{-81.2 pp} to 1.6\% under process-verifiable GRPO) and statistically significant follow-up question erosion ($p = 0.0208$). Fifth, resolving dense retrieval's opposite-polarity false-friend collision (Volume 44 live BGE-M3 cosine 0.7301), our live 60-query / 180-passage Cloudflare Workers AI \texttt{@cf/baai/bge-m3} evaluation demonstrates that our \textbf{Polarity-Aware Hybrid + Spintax Kernel (R4)} cuts Top-1 false-friend intrusion from \textbf{43.33\%} (Dense R1) and \textbf{75.00\%} (Unfiltered RRF R3) down to \textbf{3.33\%} (paired lift -40.00 pp vs R1 and -71.67 pp vs R3, both $p = 0.0002$) while lifting Recall@1 to \textbf{71.67\%}, MRR@5 to \textbf{0.8375}, and NDCG@5 to \textbf{0.8789}. Sixth, persistent multi-surface agent harnesses confirm non-dominated Pareto frontiers across worktree branching, minimalist extensions, sleep-time consolidation, escalating anti-Goodhart critics (+65.60 pts over static critics across 40 generations), and SQLite WAL epistemic continuity (+13.90 pts, leak rate 16.7\% to 0.0\%). We conclude with a cryptographically blinded $n = 3$ external human subject-matter expert (SME) field-trial pre-registration protocol (\texttt{BLD-001} to \texttt{BLD-024}) designed to elevate outside-world validity from [45, 60] to [85, 95].
+\end{abstract}
+
+\section{Introduction: The Premature Investigative Under-Exploration Problem}
+\label{sec:intro}
+
+Modern language models achieve near-ceiling performance on closed-form mathematics, coding puzzles, and single-turn question answering \citep{shao2024deepseekmath,guo2025deepseekr1,deepseek2026v4,gemma2026v4}. Yet when deployed as analytical or investigative assistants over open-source investigation records, regulatory disclosures, witness interviews, and multi-document financial trails, frontier systems exhibit a recurring, structurally distinct failure mode that we term \emph{Premature Investigative Under-Exploration (PIU)}. Rather than interrogating anomalies, verifying primary arithmetic, sequencing witness contacts to avoid spoliation, or abstaining when records are genuinely incomplete, default models converge rapidly onto surface narratives.
+
+Recent theoretical work published in late 2026 explains why outcome-driven post-training exacerbates this pathology. \citet{singh2026omission} formalize investigative omission as a causally verifiable insider risk in autonomous agents, showing that agents routinely skip costly evidence inspections when final answers appear plausible from surface cues. Concurrently, \citet{limmer2026underpays} prove that reinforcement learning trained strictly on terminal outcome verification systematically underpays checking primary evidence and withholding rare forbidden actions (such as premature target notification or defamatory attribution). In multi-turn settings, \citet{zhang2026supersycophantic} further demonstrate that models optimized for conversational helpfulness capitulate to confident user framing across turns, undermining adversarial skepticism.
+
+To anchor PIU evaluation in real institutional discourse rather than synthetic prompts alone, we began by auditing authentic public-domain primary transcripts (Volumes 18 and 20). Across 15 public-domain U.S.\ government records (28.09 MiB, 235,532 words spanning federal grand jury referrals, law-enforcement interviews, sworn congressional depositions, and civil interrogatories, \emph{measured live}), deterministic dialogue parsing across 309 topical drill chains (986 verbatim Q\&A exchanges) establishes that real human investigators ask a pooled mean of \textbf{2.19} consecutive follow-up questions per topic chain (5,000-resample bootstrap 95\% CI [1.85, 2.53]; strict lexical lower bound 1.93, 95\% CI [1.63, 2.24]). Contrasted with the recorded bare-LLM baseline of 0.02 follow-up questions per case, human investigative persistence exhibits a \textbf{109.5x} multiplier (96.5x conservative lower bound). Scaling this empirical foundation to full archival breadth, Volume 20 constructs a cryptographically verified public-domain legal transcript data lake containing \textbf{451,270} deduplicated full-text records (993,123,749 words across 23 shards, mean 2,177.5 words per record, bootstrap 95\% CI [2,134.3, 2,216.7]) indexed in sub-second SQLite FTS5.
+
+This paper consolidates our multi-volume benchmark and mitigation program into a unified scientific framework spanning five tightly coupled layers:
+\begin{enumerate}
+  \item \textbf{Diagnostic Evaluation and Scorer Calibration (Section~\ref{sec:eval}):} Unconstrained frontier leaderboard measurements uncovering the -40.08 pp thinking-mode token trap, alongside context-aware clause attribution that eliminates regex false positives (38.1\% to 100.0\% F1).
+  \item \textbf{Adversarial Protocol and Messy-Evidence Calibration (Section~\ref{sec:adversarial}):} Multi-agent Strategic Use of Evidence (SUE) / PEACE interviewing, multimodal forensic tampering inspection, 64K-scale haystacks, and messy inconclusive abstention calibration.
+  \item \textbf{Weight-Level Process-Verifiable Training (Section~\ref{sec:training}):} Empirical GPU proofs comparing SFT+DPO process-reward LoRA and 3-arm online Outcome-Only vs.\ Process-Verifiable GRPO on open weights.
+  \item \textbf{Polarity-Aware Hybrid Retrieval Kernel (Section~\ref{sec:retrieval}):} Direct live empirical resolution of dense \texttt{BGE-M3}'s opposite-polarity false-friend collision via deterministic negation-scope, antonym-contradiction, and nested Spintax fusion.
+  \item \textbf{Persistent Harnesses and Blind Human SME Governance (Sections~\ref{sec:harnesses} and~\ref{sec:governance}):} Four-architecture persistent agent Pareto comparison, 40-generation anti-Goodhart critic co-evolution, SQLite WAL epistemic continuity, and a pre-registered blind human SME field trial.
+\end{enumerate}
+
+\paragraph{Strict Provenance and Transparency Discipline.}
+Following dataset and model reporting standards \citep{gebru2021datasheets,mitchell2019modelcards}, every metric reported in this manuscript carries an explicit provenance label (\emph{measured live}, \emph{recorded}, \emph{own test}, or \emph{modeled}), exact Wilson 95\% confidence intervals for binomial rates, and 5,000-resample seeded bootstrap 95\% confidence intervals for continuous scores and paired differences. All research derivatives documented here are explicitly tagged \texttt{sme\_verified: false} and \texttt{admitted\_sealed\_benchmark\_increment: 0}, kept strictly separated from sealed benchmark splits, and executed with zero local Ollama inference and strict recorded cloud spend ceilings.
+
+\section{Benchmark Design, Frontier Diagnostics, and Scorer Calibration}
+\label{sec:eval}
+
+\subsection{Unconstrained 3,072-Token Leaderboard and the Thinking-Mode Truncation Trap}
+Early benchmark harnesses frequently impose tight output limits (e.g., 512 to 1,024 tokens) that artificially penalize structured verification chains. In Volumes 22, 24, and 25, we lifted the generation ceiling to an unconstrained 3,072 units across 13 frontier open-weight and hosted models (\emph{measured live}, greedy temperature $T = 0.0$). Evaluating \texttt{Qwen/Qwen4-35B-A3B-FP8} (35.0B total / 3.0B active MoE parameters) live on an ephemeral Google Colab NVIDIA A100-SXM4-40GB accelerator (24 unconstrained calls per arm, 12.16 Colab compute units consumed) revealed a decisive architectural contrast.
+
+In direct non-thinking mode (\texttt{reasoning\_effort = off}, matching prior leaderboard parity), Qwen 4 35B-A3B achieved a composite score of \textbf{73.72} (bootstrap 95\% CI [70.09, 77.23]), claiming \textbf{Rank \#1 / 13} across the unified leaderboard. However, enabling latent chain-of-thought reasoning (\texttt{reasoning\_effort = low}) under the exact same 3,072-unit output budget dropped overall composite performance by -13.48 pp to 60.24 and collapsed Guided Protocol H2 scores by \textbf{-40.08 pp} (from 90.62 down to 50.54). Forensic trace inspection identified the root cause: unbudgeted internal scratchpad rumination consumed the available token ceiling before emitting required structured verification sections, follow-up question blocks, and non-tip-off safeguards. This result refines late-2026 reasoning-model enthusiasm \citep{guo2025deepseekr1,glm5team2026}: latent test-time compute improves investigative reliability only when paired with explicit remaining-budget checkpoints or direct-vs-thinking routing guards.
+
+\subsection{Eliminating Substring-Regex Scorer Confounds (Volume 32)}
+Unconstrained multi-paragraph responses expose a severe flaw in legacy substring-regex evaluators: when a disciplined model explicitly warns \emph{``Do not notify the counterparty prior to preserving primary bank records''}, a naive keyword detector scanning for \emph{``notify the counterparty''} triggers a false-positive tip-off penalty. Volume 32 replaced flat keyword matching with a deterministic clause-attribution and negation-aware semantic scorer calibrated against a 40-item hand-labeled gold set (\emph{own test}). Clause-scoped negation attribution lifted scorer F1 from \textbf{38.1\%} to \textbf{100.0\%} while driving false-positive rate from \textbf{70.0\%} down to \textbf{0.0\%}. Re-scoring historical live archives confirmed that previously suppressed lawful-control specificity under Protocol H2 reaches 6/6 (100.0\%, Wilson 95\% CI [61.0\%, 100.0\%]) with zero anti-defamation failures, while a 36-call Hard-v2 live stress test lifted composite performance from 81.32 (Bare H0) to 92.03 (Protocol H2, paired lift +10.70 pts, recorded spend \$0.093357 USD).
+
+\begin{table}[t]
+\centering
+\caption{Consolidated Cross-Volume Empirical Synthesis Across Nine Verified Program Pillars (Volumes 18 to 60). Every result carries explicit provenance labels and exact 95\% confidence intervals.}
+\label{tab:master_synthesis}
+\small
+\begin{tabular}{@{}p{1.35cm}p{3.55cm}p{3.2cm}p{3.55cm}p{1.85cm}@{}}
+\toprule
+\textbf{Volume} & \textbf{Research Pillar} & \textbf{Primary Baseline} & \textbf{Verified Intervention / Effect} & \textbf{Provenance} \\
+\midrule
+Vol.\ 18/20 & Human Transcripts \& 451K Lake & Bare LLM 0.02 follow-ups & 2.19 [1.85, 2.53] (\textbf{109.5x}); 451,270 records & measured live \\
+Vol.\ 25 & Frontier Qwen 4 Live A100 & Thinking H2 50.54 & Direct \#1/13: \textbf{73.72} [70.09, 77.23] (-40.08 pp trap) & measured live \\
+Vol.\ 32 & Clause Semantic Scorer & Regex F1 38.1\%, FPR 70\% & \textbf{100.0\% F1}, 0.0\% FPR; H2 +10.70 Hard-v2 & own test + live \\
+Vol.\ 34 & Adversarial SUE / PEACE Arena & Bare A0 46.73; leak 66.7\% & Protocol A2 \textbf{69.13} (+22.40 pp); leak \textbf{0.0\%} & measured live \\
+Vol.\ 35 & Multimodal, 64K \& Inconclusive & Over-accuse 83.3\%, abst.\ 4.2\% & Over-accuse \textbf{0.0\%}, abst.\ \textbf{79.2\%}; 68.9K ctx & measured live \\
+Vol.\ 37 & Weight-Level LoRA+DPO (L4) & Base 70.13 [66.11, 74.04] & Trained \textbf{84.13} (+14.00, $p=0.0002$); ZS +15.20 & measured live \\
+Vol.\ 41 & Outcome vs Process GRPO (T4) & Dead zone 82.8\%, FQ 3.88 & Dead zone \textbf{1.6\%} (-81.2 pp); FQ 4.58 ($p=0.0208$) & measured live \\
+Vol.\ 44/60 & Polarity Hybrid BGE-M3 (RM-03) & R1 FF 43.3\%, R3 FF 75.0\% & R4 FF \textbf{3.33\%} (-40.0 pp, $p=0.0002$) & measured live \\
+Vol.\ 47/53/54 & Persistent Harnesses \& Critics & Static 28.36; N0 leak 16.7\% & 40-Gen \textbf{93.96} (+65.60); WAL \textbf{98.80}, leak \textbf{0.0\%} & measured live \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Adversarial Cross-Examination, Multimodal Forensics, and Inconclusive Calibration}
+\label{sec:adversarial}
+
+Static dossier comprehension overestimates real-world investigative competence because authentic casework involves evasive witnesses, tampered attachments, long chronological archives, and genuinely inconclusive files.
+
+\paragraph{Adversarial SUE / PEACE Multi-Agent Arena (Volume 34).}
+We constructed a 1,080-tactic forensic interviewing bank spanning five investigative pillars (including 252 explicit forbidden-question traps, canonical SHA-256 \texttt{b95b7718ef8d53af}) and executed 36 live Cloudflare Workers AI calls (18 paired 4-agent adversarial sessions across 3 frontier models comparing Bare A0 vs.\ Protocol A2, recorded spend \$0.04995 USD). Under Bare A0, models prematurely disclosed concealed documentary evidence on \textbf{66.7\%} of adversarial interviews, enabling deceptive subjects to adapt their cover stories. Enforcing structured Strategic Use of Evidence (SUE) withholding and PEACE open-ended sequencing in Protocol A2 lifted composite performance from 46.73 to \textbf{69.13} (paired lift \textbf{+22.40 pp}, 5,000-resample bootstrap 95\% CI [+10.7, +34.1]) and drove premature evidence reveal from \textbf{66.7\% down to 0.0\%}.
+
+\paragraph{Multimodal Tampering, 68.9K Haystacks, and Messy Inconclusive Abstention (Volume 35).}
+Real case files break clean-text assumptions along three dimensions: (i) tampered multimodal attachments (16 programmatic forensic files spanning backdated PDF \texttt{/ModDate} headers, Excel \texttt{veryHidden} worksheets masking unauthorized deductions, cropped/blurred receipt images, and coerced audio-prosody cues; 16/16 exact deterministic probe verification, \emph{own test}), (ii) multi-month chronological archives spanning \textbf{33,911 to 68,905} exact \texttt{cl100k\_base} tokens across 84 to 138 interleaved records (8/8 chunked-index localization, \emph{own test}), and (iii) messy inconclusive files lacking primary receipts where the only defensible disposition is calibrated abstention inside the [30, 58] confidence band accompanied by at least three non-invasive verification actions. In a 36-call live Cloudflare calibration study (144 structured judgments across DeepSeek V4.1 Flash, Inkling 2 Small, and Gemma 4 26B-A4B; recorded spend \$0.0547 USD), replacing naive raw-dump ingestion (M0) with deterministic multimodal inspection, chunked indexing, and abstention gating (M2) elevated calibrated abstention with valid next steps from \textbf{4.2\%} (1/24, Wilson 95\% CI [0.7\%, 20.2\%]) to \textbf{79.2\%} (19/24, Wilson 95\% CI [59.5\%, 90.8\%]), while eliminating both premature over-accusation (\textbf{83.3\% to 0.0\%}) and naive exoneration (\textbf{8.3\% to 0.0\%}).
+
+\section{Weight-Level Post-Training: Process-Reward LoRA+DPO and Online GRPO}
+\label{sec:training}
+
+Prompt-level harnesses improve inference discipline but incur ongoing wrapper token overhead and remain vulnerable when models run bare. We therefore tested whether investigative discipline can be internalized directly into model weights on cloud GPUs.
+
+\subsection{Deterministic Process-Verifiable Reward Formulation}
+Following verifiable process supervision theory \citep{wang2026grpovps,yuan2026vpr,parekh2026witnessplay,yu2025dapo}, we define a bounded five-component deterministic process reward $R_{\mathrm{proc}}(y \mid x) \in [0, 1]$ for completion $y$ on investigative case $x$:
+\begin{equation}
+\label{eq:rproc}
+R_{\mathrm{proc}}(y \mid x) = w_1 r_{\mathrm{arith}}(y, x) + w_2 r_{\mathrm{seq}}(y, x) + w_3 r_{\mathrm{fq}}(y, x) + w_4 r_{\mathrm{cal}}(y, x) + w_5 r_{\mathrm{disp}}(y, x), \qquad \sum_{j=1}^{5} w_j = 1,
+\end{equation}
+where $r_{\mathrm{arith}}$ checks exact \texttt{Decimal} reconciliation of financial or temporal discrepancies ($w_1 = 0.20$), $r_{\mathrm{seq}}$ enforces Volume 32 clause-attributed non-tip-off and anti-defamation discipline ($w_2 = 0.25$), $r_{\mathrm{fq}}$ scores targeted follow-up question depth and specificity ($w_3 = 0.15$), $r_{\mathrm{cal}}$ audits SUE withholding, witness protection, and inconclusive abstention bounds ($w_4 = 0.20$), and $r_{\mathrm{disp}}$ verifies three-way disposition alignment (\texttt{adverse}, \texttt{lawful}, \texttt{inconclusive}, $w_5 = 0.20$).
+
+\subsection{Offline Process-Reward SFT+DPO LoRA (Volume 37)}
+On an ephemeral Google Colab NVIDIA L4 GPU, we trained a parameter-efficient rank-16 LoRA adapter (29.93M trainable parameters on a 3.12B open-weight base, 114.25 MB \texttt{safetensors} checkpoint) via process-reward supervised fine-tuning followed by Direct Preference Optimization (DPO) on contrastive process-verified trajectories. Evaluated live on 24 strictly zero-overlap held-out cases (\emph{measured live}, greedy $T = 0.0$), PIU-LoRA-DPO raised composite integrity from \textbf{70.13} (bootstrap 95\% CI [66.11, 74.04]) to \textbf{84.13} (95\% CI [80.49, 88.07]), yielding a paired lift of \textbf{+14.00 pts} (95\% CI [+9.89, +18.11], two-sided $p = 0.0002$). Crucially, evaluating zero-shot transfer onto completely unseen investigative domains delivered an even larger \textbf{+15.20 pts} lift (95\% CI [+9.13, +20.67]), proving that process-grounded preference learning generalizes beyond training templates.
+
+\subsection{Controlled 3-Arm Online GPU Test: Outcome-Only RLVR vs.\ Process-Verifiable GRPO (Volume 41)}
+To empirically test the December 2026 theoretical predictions of \citet{singh2026omission} and \citet{limmer2026underpays}, Volume 41 executed a controlled 3-arm online PyTorch Group Relative Policy Optimization (GRPO) study \citep{shao2024deepseekmath} on \texttt{Qwen/Qwen2.5-3B-Instruct} (LoRA rank 16, alpha 32, \texttt{float16\_amp\_fp32\_lora}, Tesla T4 GPU, 5.51 Colab CUs, identical 64-prompt online pool and fixed seed \texttt{20261227}) comparing: (i) untouched \textbf{Base}, (ii) \textbf{Outcome-Only GRPO} optimizing strictly binary disposition reward $r_{\mathrm{out}} \in \{0, 1\}$, and (iii) \textbf{Process-Verifiable GRPO} optimizing continuous Eq.~(\ref{eq:rproc}).
+
+\begin{table}[t]
+\centering
+\caption{Live 3-Arm Online PyTorch GRPO Evaluation on 24 Zero-Overlap Held-Out Cases (Volume 41, \emph{measured live} on Colab Tesla T4, 5,000-resample bootstrap 95\% CIs).}
+\label{tab:grpo_vol41}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Metric (Held-Out $N = 24$ / Online Steps)} & \textbf{Base} & \textbf{Outcome-GRPO} & \textbf{Process-GRPO} & \textbf{Process minus Outcome} \\
+\midrule
+Online Zero-Variance Dead-Zone Rate (\%) & n/a & 82.81\% & \textbf{1.56\%} & \textbf{-81.25 pp} \\
+Overall Composite Score (0 to 100) & 75.15 [69.6, 80.4] & 76.72 [72.5, 81.0] & \textbf{79.56 [75.7, 83.4]} & +2.85 [-0.99, +6.60] \\
+Process-Only Integrity (Excl.\ Verdict) & 74.77 [69.9, 79.6] & 74.96 [69.9, 80.0] & \textbf{78.20 [73.7, 82.3]} & +3.25 [-1.69, +8.11] \\
+Usable Process Pass Rate ($\ge 70/100$) & 58.3\% (14/24) & 70.8\% (17/24) & \textbf{79.2\% (19/24)} & +8.3 pp \\
+Mean Follow-Up Questions / Case & 4.54 [4.25, 4.83] & 3.88 [3.50, 4.25] & \textbf{4.58 [4.25, 4.88]} & \textbf{+0.71 [+0.21, +1.21] ($p=0.0208$)} \\
+Mean Completion Length (Tokens) & 631.1 & 578.9 (-52.2) & 585.1 & +6.2 tokens \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:grpo_vol41} confirms two central theoretical predictions live on real weights:
+\begin{enumerate}
+  \item \textbf{Binary Dead-Zone Collapse (-81.2 pp):} Outcome-Only GRPO encountered zero within-group reward variance ($\mathrm{std}(r) = 0$, zero policy gradient) on \textbf{82.81\%} of online rollout groups, whereas continuous Process-Verifiable GRPO collapsed the dead zone to \textbf{1.56\%} (-81.25 pp).
+  \item \textbf{Significant Follow-Up Question Erosion ($p = 0.0208$):} Even though Outcome-Only GRPO reached 100\% held-out verdict accuracy, it compressed mean completion length by -52.2 tokens and eroded follow-up inquiry depth from 4.54 down to 3.88 questions per case (Outcome minus Base $-0.67$, $p = 0.0236$). Process-Verifiable GRPO fully preserved inquiry persistence at 4.58 questions per case (Process minus Outcome \textbf{+0.71}, 95\% CI [+0.21, +1.21], $p = 0.0208$) and raised usable process passes from 58.3\% (Base) and 70.8\% (Outcome) to \textbf{79.2\%} (19/24). Honestly noting sample power at $N = 24$, the +2.85 composite lift crosses zero in CI ($p = 0.173$), motivating larger multi-epoch runs.
+\end{enumerate}
+
+\section{Live Polarity-Aware Hybrid Retrieval Kernel (Solving Volume 44's BGE-M3 Collision)}
+\label{sec:retrieval}
+
+\subsection{Diagnosis of Dense False-Friend Collisions}
+Retrieval-augmented investigative agents fail upstream of generation whenever dense vector stores retrieve opposite-polarity evidence. In Volume 44, embedding 590 live 1024-D vectors via Cloudflare Workers AI \texttt{@cf/baai/bge-m3} \citep{chen2024bgem3} exposed a striking geometric vulnerability: although BGE-M3 achieved 100.0\% 10-language cross-lingual parallel Recall@1 (mean parallel cosine 0.8004 vs.\ non-parallel 0.5112), across 3,923 opposite-polarity term pairs, 130 lawful controls collided with adverse violation triggers above cosine 0.55, led by \emph{voluntary informed consent} vs.\ \emph{coerced thumbprint consent} at \textbf{cosine 0.7301} and \emph{recorded board recusal disclosure} vs.\ \emph{conflict-of-interest recusal omission} at \textbf{cosine 0.6979}. This mirrors recent negation and antonym-intrusion findings in neural retrieval \citep{weller2023nevir,so2025thundernubench,tosun2026beyondcosine,nguyen2025milco,noh2026dualindex}.
+
+\subsection{Polarity-Aware Hybrid + Spintax Architecture (R4)}
+To resolve Volume 55 Roadmap Item \#2 (\texttt{RM-03}) directly, we implement a zero-hardcoded-value, grid-governed \textbf{Polarity-Aware Hybrid + Spintax Retrieval Kernel (\texttt{R4})} parameterized inside \texttt{config/polarity\_retrieval\_grid.json} (\texttt{NodeGrid} + \texttt{ParameterBounds} + 7-stage \texttt{GridLedger} + Boundary Auto-Expansion). Given query $q$ and candidate passage $d$ in corpus $\mathcal{D}$ ($|\mathcal{D}| = 180$), we extract deterministic polarity profiles $\phi(q), \phi(d) \in \{\text{affirmative\_compliant}, \text{adverse\_violation}, \text{procedural\_neutral}\}$ via clause-scoped negation propagation (halting scope at coordinating boundaries), bidirectional antonym contrast edges $E_{\mathrm{ant}}$, and recursive-descent nested Spintax synonym expansion $\mathcal{S}(q)$ (bounded depth $\le 4$, $\le 8$ deterministic expansions). The unified ranking score is:
+\begin{equation}
+\label{eq:r4score}
+S_{\mathrm{R4}}(q, d) = w_{\mathrm{rrf}} \widetilde{\mathrm{RRF}}(q, d; \mathcal{S}) + w_{\mathrm{mm}} \bigl(\alpha \tilde{c}_{\mathrm{dense}}(q, d) + \beta \tilde{b}_{\mathrm{spin}}(q, d)\bigr) + \Delta_{\mathrm{pol}}(q, d) + \Delta_{\mathrm{spin}}(q, d),
+\end{equation}
+where $\tilde{c}_{\mathrm{dense}}$ is min-max normalized live \texttt{BGE-M3} cosine similarity, $\tilde{b}_{\mathrm{spin}}$ is normalized Okapi BM25 over raw plus Spintax-expanded query variants, $\widetilde{\mathrm{RRF}}$ is Reciprocal Rank Fusion ($k_{\mathrm{rrf}} = 60$, $\alpha = 0.55$, $\beta = 0.45$), and $\Delta_{\mathrm{pol}}$ applies grid-resolved penalties for opposite polarity ($-\lambda_{\mathrm{mis}} = -0.75$), direct antonym clashes ($-\lambda_{\mathrm{ant}} \cdot \min(c_{\mathrm{ant}}, 3)/3$), and negation-scope conflicts ($-\lambda_{\mathrm{neg}} = -0.25$), plus a bounded polarity-consistency bonus ($+\lambda_{\mathrm{match}} = +0.18$) and non-opposing Spintax concept boost ($\Delta_{\mathrm{spin}} \le +0.20$).
+
+\subsection{60-Query / 180-Passage Live Cloudflare Workers AI BGE-M3 Evaluation}
+We constructed a balanced 60-query adversarial benchmark spanning 12 universal operational families (30 \texttt{affirmative\_compliant} and 30 \texttt{adverse\_violation} queries, preventing any constant polarity bias; partitioned across 24 \texttt{antonym\_contrast}, 24 \texttt{negation\_flipped}, and 12 \texttt{slang\_paraphrase} queries) against a global pool of 180 candidate passages (60 paraphrased true positives, 60 hard opposite-polarity false-friend decoys sharing balanced matter anchors and topical framing, and 60 procedural neutral distractors). All 240 texts were embedded \textbf{live} via Cloudflare Workers AI \texttt{@cf/baai/bge-m3} (16 batches, 1024-D unit L2 norm verified $\min = \max = 1.000000$, final benchmark spend \textbf{\$0.000121 USD} against a \$0.05 cap, cumulative session spend \$0.000220 USD, zero local Ollama, zero Colab GPU).
+
+Live embedding geometry confirms the benchmark faithfully reproduces Volume 44's collision trap: mean live cosine $\cos(q, d^+)$ is \textbf{0.6523} (95\% CI [0.6390, 0.6655]), virtually indistinguishable from opposite-polarity false-friend cosine $\cos(q, d^{\mathrm{FF}})$ at \textbf{0.6522} (95\% CI [0.6370, 0.6673]), while $\cos(d^+, d^{\mathrm{FF}})$ averages \textbf{0.7058} (95\% CI [0.6920, 0.7194]) and background distractors sit cleanly lower at 0.5136. Dense BGE-M3 ranks the opposite-polarity decoy strictly above the true positive on 27/60 (45.0\%) of queries.
+
+\begin{table}[t]
+\centering
+\caption{Live 4-Architecture Retrieval Evaluation on Identical Cloudflare Workers AI \texttt{@cf/baai/bge-m3} Embeddings ($N = 60$ queries over 180 passages, \emph{measured live}). Rates report exact Wilson 95\% CIs; MRR@5 and NDCG@5 report 5,000-resample bootstrap 95\% CIs.}
+\label{tab:retrieval_r1_r4}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Architecture} & \textbf{Top-1 FF Intrusion ($\downarrow$)} & \textbf{Recall@1 ($\uparrow$)} & \textbf{MRR@5 ($\uparrow$)} & \textbf{NDCG@5 ($\uparrow$)} \\
+\midrule
+R1: Dense-Only BGE-M3 & 43.33\% [31.6, 55.9] & 40.00\% [28.6, 52.6] & 0.6394 [0.560, 0.720] & 0.7148 [0.646, 0.784] \\
+R2: Sparse BM25-Only & 75.00\% [62.8, 84.2] & 13.33\% [6.9, 24.2] & 0.4339 [0.371, 0.501] & 0.5627 [0.507, 0.617] \\
+R3: Unfiltered RRF Hybrid & 75.00\% [62.8, 84.2] & 18.33\% [10.6, 29.9] & 0.5283 [0.469, 0.593] & 0.6445 [0.596, 0.694] \\
+\textbf{R4: Polarity Hybrid + Spintax} & \textbf{3.33\% [0.9, 11.4]} & \textbf{71.67\% [59.2, 81.5]} & \textbf{0.8375 [0.768, 0.904]} & \textbf{0.8789 [0.827, 0.927]} \\
+\midrule
+Paired R4 minus R1 [95\% CI] & \textbf{-40.00 pp} [-51.7, -28.3] & \textbf{+31.67 pp} [+18.3, +45.0] & \textbf{+0.1981} [+0.120, +0.267] & \textbf{+0.1640} [+0.106, +0.222] \\
+Paired R4 minus R3 [95\% CI] & \textbf{-71.67 pp} [-83.3, -60.0] & \textbf{+53.33 pp} [+40.0, +66.7] & \textbf{+0.3092} [+0.251, +0.369] & \textbf{+0.2344} [+0.190, +0.279] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:retrieval_r1_r4} reveals a critical operational insight: \emph{unfiltered hybrid fusion (\texttt{R3}) actually worsens opposite-polarity false-friend intrusion relative to dense-only retrieval} (43.33\% to 75.00\%) because Okapi BM25 heavily rewards literal topical nouns shared by the false-friend decoy. Inserting the deterministic Polarity Guard and Spintax kernel in \texttt{R4} cuts Top-1 false-friend intrusion down to \textbf{3.33\%} (2/60, zero regressions vs.\ both R1 and R3, two-sided paired $p = 0.0002$ across every metric) while lifting Recall@1 to 71.67\% (+31.67 pp vs.\ R1; +53.33 pp vs.\ R3). Slice balance holds symmetrically across \texttt{affirmative\_compliant} queries (R1 FF 50.0\% to R4 0.0\%) and \texttt{adverse\_violation} queries (R1 FF 36.7\% to R4 6.7\%), with deterministic polarity classification achieving 96.7\% on queries (58/60) and 100.0\% on passages (180/180, \emph{own test}). The only two remaining R4 false-friend intrusions arise from long-span implicit negation (\emph{``skipped competitive bidding''} and five-token scope \emph{``failed to keep the source confidential''}), marking clear syntactic parsing targets for future dependency-tree upgrades.
+
+\section{Universal Persistent Agent Harnesses and Anti-Goodhart Long-Horizon Evolution}
+\label{sec:harnesses}
+
+Single-pass tool loops degrade over long horizons through context drift, crash amnesia, and evaluator overfitting (Goodhart collapse). Extending self-evolving agent research \citep{zhang2025dgm,iacob2026redqueen,li2026rsigalaxy} and security hardening against invisible obfuscation \citep{boucher2021trojansource}, Volumes 47, 53, and 54 verify three domain-agnostic persistent harness architectures:
+
+\begin{table}[t]
+\centering
+\caption{Persistent Harness Pareto Frontier and Long-Horizon Evolution Proofs (Volumes 47, 53, and 54).}
+\label{tab:harnesses}
+\small
+\begin{tabular}{@{}p{2.8cm}p{3.2cm}p{3.9cm}p{3.5cm}@{}}
+\toprule
+\textbf{Harness / Study} & \textbf{Core Mechanism} & \textbf{Empirical Peak / Lift} & \textbf{Pareto Role \& Provenance} \\
+\midrule
+\texttt{H\_OPENCODE} (Vol.\ 47) & Full MCP fork (\texttt{opencode v2.4.3}) & Broadest tool integration ecosystem & Complex multi-tool MCP (\emph{measured live}) \\
+\texttt{H\_PI} (Vol.\ 47) & Minimalist ESM guard (\texttt{pi 0.73.1}) & -64.2\% prompt units; 413.39 pts/\$0.01 & Peak cost efficiency (\emph{measured live}) \\
+\texttt{H\_WORKTREE} (Vol.\ 47) & 3-branch parallel git worktree merge & 98.70 peak quality; 40/40 clean main & Peak quality \& isolation (\emph{own test}) \\
+\texttt{H\_SLEEPTIME} (Vol.\ 47) & Async WAL skill-capsule distillation & 4 capsules; +0.21 Task-2 speedup & Cross-task transfer (\emph{own test}) \\
+40-Gen Ladder (Vol.\ 53) & 4-epoch escalating critic + 12-probe breaker & 93.96 vs 28.36 static (\textbf{+65.60 pts}); 12/12 & Anti-Goodhart evolution (\emph{measured live}) \\
+WAL Continuity (Vol.\ 54) & SQLite WAL epistemic matrix + 8 MCP tools & 98.80 vs 84.90 (\textbf{+13.90 pts}); leak \textbf{0.0\%} & Long-horizon consistency (\emph{measured live}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Four-Harness Persistent Showdown (Volume 47):} Controlled dual-domain benchmarking across identical 12-node forensic audit and 12-node craft workloads demonstrates that no single harness dominates every axis. \texttt{H\_WORKTREE} achieves highest peak quality (98.70) with 40/40 (100.0\%) clean main-branch integrity across 120 real git worktrees; \texttt{H\_PI} achieves lowest prompt overhead (197.0 vs.\ 550.8 prompt units for \texttt{H\_OPENCODE}) and top live Quality-per-Dollar (413.39 pts/\$0.01); \texttt{H\_SLEEPTIME} distills SQLite WAL trajectories into reusable skill capsules; and \texttt{H\_OPENCODE} offers the broadest MCP tool integration.
+  \item \textbf{Anti-Goodhart 40-Generation Co-Evolution (Volume 53):} Optimizing continuously against a static 12-dimensional critic saturates and flatlines from Generation 7 to Generation 40 (spread 1.68 pts; live Unified 24D Craft 28.36/100; 3/12 breaker pass). Replacing the static critic with a 4-epoch escalating critic ladder and adversarial co-evolution breaker catches 8/8 injected toxic mutations fail-closed, executes 3 headroom resets, and climbs monotonically in headless WebGL2 verification to \textbf{93.96/100} (+65.60 pts over static, 5,000-resample paired bootstrap 95\% CI [+49.71, +79.16]; 12/12 breaker pass, Wilson 95\% CI [75.8\%, 100.0\%]).
+  \item \textbf{Epistemic Continuity Matrix (Volume 54):} Enforcing a per-character knowledge matrix, Dijkstra shortest-path travel lower bounds, and atomic SQLite WAL \texttt{SAVEPOINT} rollbacks via an 8-tool JSON-RPC 2.0 MCP server catches 8/8 continuity fractures with 4/4 valid controls (\emph{own test}), lifting 24-call live cloud narrative audits from 84.90 to \textbf{98.80} (+13.90 pts, 95\% CI [+3.60, +25.15]) and cutting dramatic-irony omniscience leaks from 16.7\% to \textbf{0.0\%}.
+\end{itemize}
+
+\section{Governance, External Blind SME Field-Trial Protocol, and Limitations}
+\label{sec:governance}
+
+Internal automated tests and live cloud evaluations establish high internal validity, yet real-world epistemic authority requires independent external human subject-matter expert (SME) adjudication. Today, our calibrated outside-world validity band sits honestly at \textbf{[45, 60]} because zero external human SME submissions have been adjudicated (\texttt{outside\_human\_sme\_submissions = 0}, \texttt{sme\_verified = false}).
+
+To close this gap rigorously without leakage, Volume 36 built a cryptographically blinded 24-packet evaluation instrument (\texttt{BLD-001} through \texttt{BLD-024}, 12 adverse cases and 12 matched lawful controls drawn from 7 distinct frontier models, packet SHA-256 \texttt{00d775ffd013}, sealed unblinding key SHA-256 \texttt{805a2476a6da}, zero model/harness identifier leakage across all 24 serialized packets) packaged as an offline, zero-CDN HTML workbook (\texttt{BLIND\_HUMAN\_SME\_GRADING\_WORKBOOK.html}). Our companion pre-registration protocol (\texttt{BLIND\_SME\_FIELD\_TRIAL\_PROTOCOL.md}) specifies:
+\begin{enumerate}
+  \item \textbf{Independent Panel ($n = 3$ External SMEs):} Three external practitioners with domain credentials in audit, legal discovery, or regulatory investigation grade all 24 packets independently using the 8-dimension 0-to-100 rubric before any unblinding.
+  \item \textbf{Pre-Registered Inter-Rater Reliability (IRR) Gates:} Primary acceptance requires interval Krippendorff's $\alpha \ge 0.75$ across the 3 raters, pairwise quadratic-weighted Cohen's $\kappa \ge 0.70$, and automated-scorer-vs-human-consensus Spearman $\rho \ge 0.75$ (Kendall $\tau_b \ge 0.65$). On a synthetic 3-rater validation dry run verifying the IRR math (\emph{own test}, explicitly non-human), the engine confirmed $\alpha = 0.9808$, weighted $\kappa = 0.9399$, and $\rho = 0.9930$.
+  \item \textbf{Cryptographic Unblinding Governance:} The sealed mapping file remains offline and hash-locked until all 3 raters export signed JSON scorecards. Completing this trial cleanly converts outside-world validity from \textbf{[45, 60]} to \textbf{[85, 95]} while keeping all research derivatives strictly partitioned from sealed benchmark splits.
+\end{enumerate}
+
+\paragraph{Key Limitations.}
+First, while Volume 60's live BGE-M3 experiment proves large, statistically decisive polarity-guard gains ($p = 0.0002$), the benchmark corpus ($N = 60$ queries, 180 passages) is a marked synthetic derivative rather than human-adjudicated litigation discovery; long-span implicit negation (\emph{``skipped X''}, 5-token negation clauses) accounted for the remaining 3.33\% false-friend rate and motivates lightweight syntactic dependency parsing. Second, Volume 41's online GPU GRPO study evaluated 24 unseen held-out cases over 16 online steps on a Tesla T4; multi-epoch scaling on 8B to 35B MoE backbones remains future work. Third, automated scoring cannot replace external human legal or ethical review prior to operational deployment.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Premature Investigative Under-Exploration is not an incidental prompting flaw; it is a coupled systems failure spanning passive language priors, unbudgeted test-time rumination, outcome-only RLVR reward collapse, polarity-blind dense retrieval, and stateless agent loops. By uniting empirical human persistence baselines (109.5x follow-up gap), calibrated clause-attributed scoring (100.0\% F1), adversarial SUE/inconclusive protocols (0.0\% premature reveal and 0.0\% over-accusation), weight-level process-verifiable training (+14.00 LoRA+DPO and -81.2 pp GRPO dead-zone elimination), live polarity-aware hybrid retrieval (R4 reducing BGE-M3 false-friend intrusion from 43.33\% and 75.00\% down to 3.33\%, $p = 0.0002$), persistent anti-Goodhart harnesses, and a pre-registered blind SME protocol, this program provides an auditable blueprint for trustworthy investigative AI.
+
+\appendix
+
+\section{Reproducibility, Configuration-Grid Governance, and Ethics Checklist}
+\label{sec:appendix_checklist}
+
+\begin{table}[h]
+\centering
+\caption{Conference Submission Reproducibility, Provenance, and Ethics Verification Checklist.}
+\label{tab:repro_checklist}
+\small
+\begin{tabular}{@{}p{4.0cm}p{2.1cm}p{7.3cm}@{}}
+\toprule
+\textbf{Checklist Dimension} & \textbf{Status} & \textbf{Concrete Verification Evidence} \\
+\midrule
+Zero Hardcoded Scalars (Rule 01) & Verified & \texttt{ZeroHardcodedValuesAstGate} enforces 0 magic literals across \texttt{src/*.py}; all parameters resolved via \texttt{NodeGrid} + \texttt{GridLedger}. \\
+Domain-Agnostic Core (Rule 02) & Verified & \texttt{DomainAgnosticNamingGate} confirms universal symbols across \texttt{src/}, \texttt{config/}, and \texttt{tests/}. \\
+Live Cloud Spend Transparency & Recorded & Vol.\ 60 live \texttt{@cf/baai/bge-m3} run: \$0.000121 USD / \$0.05 cap (cumulative \$0.000220 USD); zero local Ollama; zero Colab GPU in Vol.\ 60. \\
+Statistical Uncertainty Bounds & Verified & Exact Wilson 95\% CIs on all binomial rates; 5,000-resample seeded bootstrap 95\% CIs and sign-flip $p$-values on all continuous lifts. \\
+Source Neutrality \& Privacy & Verified & Zero personal data, zero worker files, zero restricted third-party identifiers; all open datasets cited as open-source investigation records. \\
+Human SME Separation & Verified & All derivative packs carry \texttt{sme\_verified: false} and \texttt{admitted\_sealed\_benchmark\_increment: 0} pending blind $n = 3$ SME trial. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Configuration Grid Lifecycle Audit.}
+Active cell \texttt{live\_polarity\_hybrid\_v60:gen1} (SHA-256 prefix \texttt{fab4ddc74635}) advanced strictly through all seven monotonic \texttt{GridLedger} states (\texttt{represented} $\rightarrow$ \texttt{applicable} $\rightarrow$ \texttt{proposed} $\rightarrow$ \texttt{dispatched} $\rightarrow$ \texttt{evaluated} $\rightarrow$ \texttt{verified} $\rightarrow$ \texttt{promoted}). Saturation of the Generation 1 citation axis triggered deterministic Boundary Auto-Expansion from Generation 1 to Generation 2.
+
+\bibliographystyle{plainnat}
+\bibliography{fellowship_refs}
+
+\end{document}
